@@ -60,8 +60,21 @@ addEventListener('keyup', e => { if (RUCH[e.code]) kl[RUCH[e.code]] = 0; }); add
 let ts = -1e9, wSkoku = false, zegarInfo = 0;
 function info(t) { $('info').textContent = t; $('info').hidden = !t; clearTimeout(zegarInfo); if (t) zegarInfo = setTimeout(() => info(''), 5000); }
 function ustawLatanie(w) {
-  if (lot) { lot = false; gracz.p.y -= WYS; $('lot').textContent = 'Widok z lotu'; } lata = w; wSkoku = false; ts = -1e9; gracz.vy = 0; gracz.ziemia = false; $('dol').hidden = !w; $('skok').textContent = w ? 'W górę' : 'Skok';
-  info(!w ? 'Latanie wyłączone' : dotyk ? 'Latasz. Dwa szybkie dotknięcia „W górę” wyłączają latanie.' : 'Latasz: spacja w górę, Q w dół, Shift szybciej. Dwa razy spacja wyłącza latanie.');
+  if (lot) { lot = false; gracz.p.y -= WYS; $('lot').textContent = 'Widok z lotu'; } lata = w; wSkoku = false; ts = -1e9; gracz.vy = 0; gracz.ziemia = false; $('dol').hidden = !w; $('skok').textContent = w ? 'W górę' : 'Skok'; if (!w) wyladuj();
+  info(!w ? 'Latanie wyłączone' : dotyk ? 'Latasz, także przez ściany. Dwa szybkie dotknięcia „W górę” wyłączają latanie.' : 'Latasz, także przez ściany: spacja w górę, Q w dół, Shift szybciej. Dwa razy spacja wyłącza latanie.');
+}
+// koniec lotu: latanie nie zna przeszkód, więc postać mogła zostać w murze albo pod ziemią; trafia wtedy w najbliższe wolne miejsce
+function wolne(x, y, z) {
+  for (const h of [.52, .95, 1.5]) { let k = false; sf.center.set(x, y + h, z); sf.radius = PROM; bvh.shapecast({ intersectsBounds: q => q.intersectsSphere(sf), intersectsTriangle: t => { t.closestPointToPoint(sf.center, a); return k ||= a.distanceTo(sf.center) < PROM - .02; } }); if (k) return false; }
+  return true;
+}
+function wyladuj() {
+  const P = gracz.p, q = { x: 0, y: 0, z: 0 }; P.x = THREE.MathUtils.clamp(P.x, -118.5, 118.5); P.z = THREE.MathUtils.clamp(P.z, -58.5, 58.5);
+  for (let r = 0; r < 4; r += .15) for (let k = 0, n = r ? 16 : 1; k < n; k++) {
+    q.x = P.x + r * Math.cos(k * Math.PI / 8); q.z = P.z + r * Math.sin(k * Math.PI / 8); q.y = P.y; let g = pod(q, .5, 200), nowe = false; if (g === null) { g = nad(q, 0, 200); nowe = true; }
+    if (g === null || !wolne(q.x, g, q.z) || nad({ x: q.x, y: g, z: q.z }, .3, 1.5) !== null) continue; P.x = q.x; P.z = q.z; P.y = nowe ? g : Math.max(P.y, g); return;
+  }
+  idz(sale.find(w => w.id === tu?.id) || start());
 }
 function skok() {
   const t = performance.now(), dwa = t - ts < 380; ts = t;
@@ -71,13 +84,9 @@ function nad(p, od, na) { promien.origin.set(p.x, p.y + od, p.z); promien.direct
 function krok(dt) {
   let x = (kl.r || 0) - (kl.l || 0) + joy.x, z = (kl.p || 0) - (kl.t || 0) - joy.y; const n = Math.hypot(x, z); if (n > 1) { x /= n; z /= n; }
   const v = (kl.b ? 5.2 : 2.7) * (lot ? 4 : lata ? 2 : 1), s = Math.sin(gracz.yaw), c = Math.cos(gracz.yaw), P = gracz.p;
-  if (lot || lata) {
-    const cp = Math.cos(gracz.pitch), vx = (x * c - z * s * cp) * v, vz = (-x * s - z * c * cp) * v, vy = (z * Math.sin(gracz.pitch) + (kl.g || 0) - (kl.d || 0)) * v, il = lot ? 1 : Math.max(1, Math.ceil(Math.hypot(vx, vy, vz) * dt / .08));
-    for (let i = 0; i < il; i++) {
-      P.x += vx * dt / il; P.z += vz * dt / il; if (lata) wypchnij(P); const dy = vy * dt / il;
-      if (lata) { const g = pod(P, .9, .9 + Math.max(0, -dy)), q = nad(P, .9, .86 + Math.max(0, dy)); P.y += dy; if (q !== null) P.y = Math.min(P.y, q - 1.76); if (g !== null) P.y = Math.max(P.y, g); } else P.y += dy;
-    }
-    P.x = THREE.MathUtils.clamp(P.x, -190, 190); P.z = THREE.MathUtils.clamp(P.z, -130, 130); P.y = THREE.MathUtils.clamp(P.y, lot ? -1 : -3, 90); return;
+  if (lot || lata) {       // w locie nic nie zatrzymuje: ani ściany, ani stropy, ani teren
+    const cp = Math.cos(gracz.pitch); P.x += (x * c - z * s * cp) * v * dt; P.z += (-x * s - z * c * cp) * v * dt; P.y += (z * Math.sin(gracz.pitch) + (kl.g || 0) - (kl.d || 0)) * v * dt;
+    P.x = THREE.MathUtils.clamp(P.x, -190, 190); P.z = THREE.MathUtils.clamp(P.z, -130, 130); P.y = THREE.MathUtils.clamp(P.y, -3, 90); return;
   }
   const il = Math.max(1, Math.ceil(v * dt / .08)), d = dt / il;
   for (let i = 0; i < il; i++) {
