@@ -1,6 +1,6 @@
 # Model 3D ZSE w Bydgoszczy
 
-**[Zwiedzaj w przeglądarce](https://stasolejnik.github.io/zse/)**
+**[Zwiedzaj w przeglądarce](https://stasolejnik.github.io/zse-bydgoszcz-3d/)**
 
 Nieoficjalny model Zespołu Szkół Elektronicznych w Bydgoszczy do zwiedzania i do gier (Unity, Unreal, Godot, Blender).
 To wersja robocza: gotowe są wnętrza budynków A–D, a internat i hala są na razie prostymi bryłami.
