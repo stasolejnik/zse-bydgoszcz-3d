@@ -1,0 +1,510 @@
+"""Wyposażenie pomieszczeń: parametryczne meble i sprzęty (przód na +z, środek podstawy w zerze)."""
+import math
+import numpy as np
+from .elementy import element, _szyba, _fald
+from .siatka import Siatka
+from .szyldy import SZYLDY
+
+def nogi(s, w, d, h, kol='plastik_czarny', r=.014, wc=.04, n=6):
+    for x in (-w/2+wc, w/2-wc):
+        for z in (-d/2+wc, d/2-wc): s.walec((x, 0, z), (x, h, z), r, kol, n, denka=(False, False))
+def ramka(s, x0, x1, y0, y1, z, b, gr, kol):
+    for q in ((x0, x1, y0, y0+b), (x0, x1, y1-b, y1), (x0, x0+b, y0+b, y1-b), (x1-b, x1, y0+b, y1-b)): s.pudelko(*q, z, z+gr, kol, 't')
+
+# ------------------------------------------------------------------ SIEDZISKA
+@element('krzeslo')
+def krzeslo(typ='szkolne', kol=None):
+    s = Siatka()
+    if typ == 'szkolne':                                                # rurki + sklejka
+        k = kol or 'd:buk'; n = '#2c3f36|0.4' if k == 'd:buk' else 'plastik_czarny'
+        for x in (-.17, .17): s.rura([(x, 0, .18), (x, .44, .16), (x, .44, -.16), (x, 0, -.2)], .011, n, 6); s.rura([(x, .44, -.16), (x, .82, -.23)], .011, n, 6)
+        s.pudelko(-.19, .19, .44, .456, -.18, .19, k); s.czworokat([(-.19, .62, -.19), (.19, .62, -.19), (.19, .82, -.22), (-.19, .82, -.22)], k, dwustronny=True)
+    elif typ == 'czarne':                                               # tapicerowane na czarnym stelażu
+        k = kol or 'tapicerka_czarna'
+        for x in (-.22, .22): s.rura([(x, 0, .22), (x, .42, .2), (x, .42, -.18), (x, 0, -.24)], .011, 'plastik_czarny', 6); s.rura([(x, .42, -.18), (x, .8, -.26)], .011, 'plastik_czarny', 6)
+        s.pudelko(-.23, .23, .42, .475, -.2, .22, k); s.czworokat([(-.21, .53, -.205), (.21, .53, -.205), (.21, .82, -.25), (-.21, .82, -.25)], k); s.czworokat([(.21, .53, -.24), (-.21, .53, -.24), (-.21, .82, -.285), (.21, .82, -.285)], k); s.czworokat([(-.21, .82, -.25), (.21, .82, -.25), (.21, .82, -.285), (-.21, .82, -.285)], k)
+    elif typ == 'obrotowe':
+        k = kol or 'tapicerka_czarna'
+        for i in range(5): a = i*2*math.pi/5; x, z = .27*math.sin(a), .27*math.cos(a); s.rura([(0, .1, 0), (x, .07, z)], .016, 'plastik_czarny', 5); s.kula((x, .032, z), .03, 'plastik_czarny', 6, 4)
+        s.walec((0, .08, 0), (0, .43, 0), .024, 'plastik_czarny', 8); s.pudelko(-.23, .23, .43, .5, -.22, .23, k); s.pudelko(-.02, .02, .4, .7, -.27, -.25, 'plastik_czarny'); s.pudelko(-.2, .2, .6, .98, -.26, -.2, k)
+    elif typ == 'patyczak':
+        k = kol or 'd:sosna'
+        for x in (-.18, .18): s.walec((x*1.05, 0, .19), (x, .44, .16), .014, k, 6); s.walec((x*1.05, 0, -.2), (x, .92, -.22), .014, k, 6)
+        s.pudelko(-.2, .2, .43, .455, -.19, .2, k); s.pudelko(-.19, .19, .86, .93, -.235, -.205, k)
+        for x in (-.1, -.03, .04, .11): s.walec((x, .455, -.19), (x, .86, -.22), .008, k, 5)
+    elif typ == 'metalowe':
+        k = kol or '#3c4a5e|0.8'
+        for x in (-.2, .2): s.rura([(x, 0, .2), (x, .45, .2), (x, .45, -.2), (x, 0, -.24)], .012, 'chrom', 6); s.rura([(x, .45, -.2), (x, .86, -.25)], .012, 'chrom', 6)
+        s.pudelko(-.2, .2, .45, .49, -.2, .21, k); s.czworokat([(-.18, .62, -.205), (.18, .62, -.205), (.18, .84, -.235), (-.18, .84, -.235)], k, dwustronny=True)
+    elif typ == 'taboret': 
+        k = kol or 'd:brzoza'; nogi(s, .34, .34, .45, 'plastik_czarny', .012); s.pudelko(-.18, .18, .45, .475, -.18, .18, k)
+    return s
+
+@element('fotel_audytoryjny')
+def fotel_audytoryjny(n=5):
+    """rząd n połączonych drewnianych siedzisk z pulpitem na oparciu"""
+    s = Siatka(); w = .54; X0 = -n*w/2; k = 'd:sosna'
+    for i in range(n+1): x = X0+i*w; s.pudelko(x-.015, x+.015, 0, .62, -.3, .1, k); s.pudelko(x-.015, x+.015, .62, .82, -.3, -.2, k)
+    for i in range(n): x = X0+i*w; s.pudelko(x+.02, x+w-.02, .42, .445, -.2, .2, k); s.czworokat([(x+.02, .46, -.2), (x+w-.02, .46, -.2), (x+w-.02, .84, -.28), (x+.02, .84, -.28)], k, dwustronny=True)
+    s.pudelko(X0, -X0, .72, .74, -.58, -.3, k); return s
+
+@element('kanapa')
+def kanapa(w=1.6, kol='tapicerka_ziel', oparcie=True):
+    s = Siatka(); s.pudelko(-w/2, w/2, .08, .42, -.35, .35, kol, 'd'); 
+    if oparcie: s.pudelko(-w/2, w/2, .42, .78, -.35, -.17, kol, 'd')
+    for x in (-w/2+.08, w/2-.08):
+        for z in (-.28, .28): s.walec((x, 0, z), (x, .08, z), .02, 'plastik_czarny', 6)
+    return s
+@element('pufa')
+def pufa(kol='tapicerka_zolta', r=.26): s = Siatka(); s.toczone([(r*.94, 0), (r, .05), (r, .38), (r*.9, .43), (.001, .43)], kol, 16); return s
+@element('lawka_korytarz')
+def lawka_korytarz(w=1.5, kol='d:brzoza'):
+    s = Siatka(); s.pudelko(-w/2, w/2, .42, .45, -.16, .16, kol)
+    for x in (-w/2+.12, w/2-.12): ramka(s, x-.14, x+.14, 0, .42, -.012, .022, .024, 'plastik_czarny') if False else [s.pudelko(x-.012, x+.012, 0, .42, z-.012, z+.012, 'plastik_czarny') for z in (-.13, .13)] + [s.pudelko(x-.012, x+.012, .02, .044, -.13, .13, 'plastik_czarny'), s.pudelko(x-.012, x+.012, .396, .42, -.13, .13, 'plastik_czarny')]
+    return s
+
+# ------------------------------------------------------------------ STOŁY I BIURKA
+@element('stol')
+def stol(w=1.3, d=.5, h=.75, kol='d:buk', nogi_kol='plastik_czarny', styl='rurki', gr=.022):
+    s = Siatka(); s.pudelko(-w/2, w/2, h-gr, h, -d/2, d/2, kol)
+    if styl == 'rurki': 
+        nogi(s, w, d, h-gr, nogi_kol, .015); [s.walec((x, .12, -d/2+.04), (x, .12, d/2-.04), .011, nogi_kol, 6) for x in (-w/2+.04, w/2-.04)]; s.walec((-w/2+.04, h-.12, -d/2+.04), (w/2-.04, h-.12, -d/2+.04), .011, nogi_kol, 6)
+    elif styl == 'plyty': s.pudelko(-w/2+.02, -w/2+.04, 0, h-gr, -d/2+.03, d/2-.03, kol, 'g'); s.pudelko(w/2-.04, w/2-.02, 0, h-gr, -d/2+.03, d/2-.03, kol, 'g'); s.pudelko(-w/2+.04, w/2-.04, h-.35, h-gr, -d/2+.06, -d/2+.078, kol, 'g')
+    elif styl == 'T':
+        for x in (-w/2+.15, w/2-.15): s.pudelko(x-.03, x+.03, .04, h-gr, -.03, .03, nogi_kol, 'dg'); s.pudelko(x-.03, x+.03, 0, .04, -d/2+.03, d/2-.03, nogi_kol)
+        s.pudelko(-w/2+.15, w/2-.15, h-.1, h-.05, -.015, .015, nogi_kol)
+    return s
+@element('stol_owalny')
+def stol_owalny(w=3.2, d=1.2, h=.75, kol='d:sosna', n=28):
+    s = Siatka(); e = 2.6; p = []
+    for i in range(n): a = 2*math.pi*i/n; c, z = math.cos(a), math.sin(a); p.append((w/2*np.sign(c)*abs(c)**(2/e), d/2*np.sign(z)*abs(z)**(2/e)))
+    s.wielokat(p, h-.035, h, kol)
+    for x in (-w*.3, w*.3): s.pudelko(x-.03, x+.03, 0, h-.035, -d*.3, d*.3, kol, 'g')
+    s.pudelko(-w*.3, w*.3, .25, .45, -.02, .02, kol); return s
+@element('biurko')
+def biurko(w=1.4, d=.7, h=.76, kol='d:buk', szafka=True):
+    s = Siatka(); s.pudelko(-w/2, w/2, h-.028, h, -d/2, d/2, kol); s.pudelko(-w/2, -w/2+.02, 0, h-.028, -d/2+.02, d/2-.02, kol, 'g'); s.pudelko(w/2-.02, w/2, 0, h-.028, -d/2+.02, d/2-.02, kol, 'g'); s.pudelko(-w/2+.02, w/2-.02, .25, h-.028, d/2-.06, d/2-.042, kol, 'g')
+    if szafka:
+        s.pudelko(w/2-.46, w/2-.02, .06, h-.028, -d/2+.04, d/2-.08, kol, 'gp')
+        for i in range(4): y = .09+i*.155; s.pudelko(w/2-.45, w/2-.03, y, y+.145, -d/2+.025, -d/2+.04, kol, 'f'); s.pudelko(w/2-.3, w/2-.18, y+.07, y+.08, -d/2+.01, -d/2+.025, 'alu', 'f')
+    return s
+
+def _monitor(s, x, y, z, kat=0, nr=0, w=.52, wl=True):
+    m = Siatka(); h = w*.58; m.pudelko(-w/2, w/2, .10, .10+h, -.02, .02, 'plastik_czarny'); 
+    if wl: m.obraz(-w/2+.012, w/2-.012, .115, .088+h, .0215, SZYLDY.pulpit(nr))
+    else: m.czworokat([(-w/2+.012, .115, .0215), (w/2-.012, .115, .0215), (w/2-.012, .088+h, .0215), (-w/2+.012, .088+h, .0215)], 'ekran')
+    m.pudelko(-.03, .03, .01, .16, -.05, -.02, 'plastik_czarny'); m.pudelko(-.11, .11, 0, .012, -.1, .08, 'plastik_czarny'); s.wstaw(m, x, y, z, kat)
+def _klaw(s, x, y, z, kat=0): m = Siatka(); m.pudelko(-.22, .22, 0, .02, -.07, .07, 'plastik_czarny', 'd'); m.pudelko(-.205, .205, .02, .024, -.055, .055, '#3a3b3e|0.6', 'd'); m.pudelko(.27, .33, 0, .028, -.05, .05, 'plastik_czarny', 'd'); s.wstaw(m, x, y, z, kat)
+def _pc(s, x, z, h=.4): s.pudelko(x-.09, x+.09, .02, .02+h, z-.2, z+.2, 'plastik_czarny'); s.pudelko(x-.08, x+.08, h*.8, h*.92, z+.2, z+.204, 'szary', 't')
+
+@element('stanowisko')
+def stanowisko(w=1.2, d=.7, h=.75, kol='d:buk', nr=0, krzeslo_typ='obrotowe', nogi_kol='szary', boki=None, wl=True, pc=True, krzeslo_kol=None, styl='plyty', krzesla=1):
+    """biurko z komputerem; użytkownik siedzi od strony +z i patrzy w -z"""
+    s = Siatka(); s.wstaw(stol(w, d, h, kol, nogi_kol, styl)); _monitor(s, 0, h, -d*.18, 0, nr, wl=wl); _klaw(s, -.03, h, d*.22)
+    if pc: _pc(s, w/2-.16, -.03)
+    if boki:                                                            # przegrody boksu z zaokrąglonym narożem
+        for x in (-w/2, w/2):
+            p = [(-d/2-.02, 0), (d/2-.12, 0)] + [(d/2-.12+.14*math.sin(a), h+.12+.0-0+(.42)*(1-0)*0 + .30*math.sin(a*0)) for a in ()]; H = h+.42; q = [(-d/2, 0), (d/2-.18, 0), (d/2-.18, h-.05), (d/2-.02, h+.02), (d/2-.04, h+.16), (d/2-.12, h+.30), (d/2-.25, H), (-d/2, H)]
+            for zn in (1, -1):
+                from shapely.geometry import Polygon
+                from .rdzen import triangulacja
+                from .siatka import PALETA
+                P, T = triangulacja(Polygon(q)); X = np.full(len(P), x+zn*.012); V = np.stack([X, P[:, 1], P[:, 0]], 1); s._d('paleta', V, np.tile((zn, 0, 0), (len(P), 1)), np.tile(PALETA.uv(boki), (len(P), 1)), T if zn < 0 else T[:, ::-1])
+            for a, b in zip(q, q[1:]+q[:1]): s.czworokat([(x-.012, a[1], a[0]), (x+.012, a[1], a[0]), (x+.012, b[1], b[0]), (x-.012, b[1], b[0])], '#5d9a74|0.6')
+    for i in range(krzesla): s.wstaw(krzeslo(krzeslo_typ, krzeslo_kol), (i-(krzesla-1)/2)*.55, 0, d/2+.28, 180) if krzeslo_typ else None
+    return s
+@element('lawka_szkolna')
+def lawka_szkolna(w=1.3, d=.5, kol='d:buk', nogi_kol='#2c3f36|0.4', krzesla=2, krzeslo_typ='szkolne', krzeslo_kol=None):
+    """ławka dwuosobowa z krzesłami po stronie -z; uczeń patrzy w +z"""
+    s = Siatka(); s.wstaw(stol(w, d, .75, kol, nogi_kol), 0, 0, 0, 180)
+    for i in range(krzesla): s.wstaw(krzeslo(krzeslo_typ, krzeslo_kol), (i-(krzesla-1)/2)*.62, 0, -d/2-.18)
+    return s
+@element('monitor')
+def monitor(nr=0, w=.52, wl=True): s = Siatka(); _monitor(s, 0, 0, 0, 0, nr, w, wl); return s
+@element('klawiatura')
+def klawiatura(): s = Siatka(); _klaw(s, 0, 0, 0); return s
+@element('lada')
+def lada(w=3.0, d=.45, h=1.05, kol='d:orzech', blat='d:brzoza'): s = Siatka(); s.pudelko(-w/2, w/2, 0, h-.03, -d/2, d/2-.04, kol, 'dg'); s.pudelko(-w/2-.02, w/2+.02, h-.03, h, -d/2-.02, d/2, blat); return s
+
+# ------------------------------------------------------------------ SZAFY, REGAŁY, GABLOTY
+@element('szafa')
+def szafa(w=.9, h=1.9, d=.42, kol='d:buk', typ='pelna', n=2):
+    """typ: pelna, szklana (góra przeszklona), szuflady, rack"""
+    s = Siatka(); s.pudelko(-w/2, w/2, 0, h, -d/2, d/2-.02, kol, 'd' if typ != 'szklana' else 'df')
+    if typ == 'szklana':
+        s.pudelko(-w/2, w/2, 0, h*.42, -d/2+.01, d/2-.02, kol, 'dt'); s.czworokat([(-w/2+.02, h*.42, -d/2+.02), (w/2-.02, h*.42, -d/2+.02), (w/2-.02, h-.02, -d/2+.02), (-w/2+.02, h-.02, -d/2+.02)], kol)
+        for j in range(4):
+            y = h*.42+.02+j*(h*.58-.04)/4; s.pudelko(-w/2+.02, w/2-.02, y-.01, y+.01, -d/2+.02, d/2-.05, kol, 'lpt'); g = np.random.default_rng(int(w*100)+j); x = -w/2+.05
+            while x < w/2-.1: b = g.uniform(.03, .09); hh = g.uniform(.12, .24); s.pudelko(x, x+b, y+.01, y+.01+hh, -d/2+.05, d/2-.12, ['#c9b48a|0.7', '#8a5a48|0.7', '#5f7f98|0.7', '#e4e0d4|0.7', '#6f8a68|0.7', '#3f4a5e|0.7'][g.integers(6)], 'dt'); x += b+(g.uniform(.0, .06) if g.random() < .5 else .004)
+        _szyba(s, -w/2+.02, w/2-.02, h*.42, h-.02, d/2-.025); [s.pudelko(x-.02, x+.02, h*.42, h, d/2-.03, d/2-.012, kol, 't') for x in (-w/2+.02, 0, w/2-.02)]; s.pudelko(-w/2, w/2, h-.05, h, d/2-.03, d/2-.012, kol, 't')
+        for i in range(n): x0 = -w/2+i*w/n; s.pudelko(x0+.004, x0+w/n-.004, .06, h*.42-.004, d/2-.02, d/2, kol, 't')
+    elif typ == 'szuflady':
+        for i in range(n):
+            x0 = -w/2+i*w/n; m = max(3, int(h/.16))
+            for j in range(m): y = .06+j*(h-.08)/m; s.pudelko(x0+.006, x0+w/n-.006, y+.004, y+(h-.08)/m-.004, d/2-.02, d/2, kol, 't'); s.kula((x0+w/n/2, y+(h-.08)/m/2, d/2+.012), .013, 'alu', 6, 4)
+    elif typ == 'rack':
+        s.pudelko(-w/2+.05, w/2-.05, .1, h-.08, d/2-.02, d/2-.012, '#0f1012|0.3', 't')
+        for j in range(int((h-.3)/.09)): y = .15+j*.09; k = ['plastik_czarny', '#3b3f45|0.4', '#1f2a38|0.4', '#a7abb0|0.4'][j % 4]; s.pudelko(-w/2+.07, w/2-.07, y, y+.044, d/2-.012, d/2+.01, k, 't'); [s.pudelko(-w/2+.1+i*.03, -w/2+.11+i*.03, y+.018, y+.026, d/2+.01, d/2+.012, ['#58d06a|0.4|0|0.7', '#e0b43a|0.4|0|0.6'][i % 2], 't') for i in range(int((w-.25)/.03/2)) if j % 4 != 3]
+    else:
+        for i in range(n): x0 = -w/2+i*w/n; s.pudelko(x0+.004, x0+w/n-.004, .06, h-.01, d/2-.02, d/2, kol, 't'); x = x0+(w/n-.05 if i % 2 == 0 else .05); s.pudelko(x-.008, x+.008, h*.48, h*.56, d/2, d/2+.022, 'alu')
+    return s
+@element('regal')
+def regal(w=.9, h=2.0, d=.3, kol='d:buk', polki=5, tresc='ksiazki', ziarno=0):
+    s = Siatka(); t = .02; s.pudelko(-w/2, -w/2+t, 0, h, -d/2, d/2, kol, 'd'); s.pudelko(w/2-t, w/2, 0, h, -d/2, d/2, kol, 'd'); s.pudelko(-w/2+t, w/2-t, 0, h, -d/2, -d/2+.008, kol, 'dt'); s.pudelko(-w/2+t, w/2-t, h-t, h, -d/2, d/2, kol, 'lp'); g = np.random.default_rng(ziarno+7)
+    for j in range(polki):
+        y = .06+j*(h-.08)/polki; H = (h-.08)/polki; s.pudelko(-w/2+t, w/2-t, y-t, y, -d/2, d/2, kol, 'lpt'); x = -w/2+t+.01
+        if tresc == 'ksiazki':
+            while x < w/2-.07:
+                b = g.uniform(.02, .055); hh = min(H*.86, g.uniform(.19, .29)); s.pudelko(x, x+b-.002, y, y+hh, -d/2+.02, d/2-g.uniform(.03, .08), ['#8f3a33|0.7', '#2f5078|0.7', '#d8c69a|0.7', '#3f6b4c|0.7', '#5b4a6a|0.7', '#c98b43|0.7', '#e6e1d4|0.7', '#31363d|0.7', '#7d8f9c|0.7'][g.integers(9)], 'dt'); x += b
+                if g.random() < .06: x += g.uniform(.05, .18)
+        elif tresc == 'segregatory':
+            while x < w/2-.09: s.pudelko(x, x+.07, y, y+.3, -d/2+.02, d/2-.02, ['#23262b|0.6', '#2f5f9a|0.6', '#b3302a|0.6', '#d9d6cc|0.6'][g.integers(4)], 'dt'); s.pudelko(x+.015, x+.055, y+.14, y+.24, d/2-.02, d/2-.018, 'bialy', 't'); x += .078
+        elif tresc == 'sprzet':
+            while x < w/2-.2: b = g.uniform(.16, .34); s.pudelko(x, min(x+b, w/2-.03), y, y+g.uniform(.1, H*.7), -d/2+.03, d/2-.05, ['#cfd2d0|0.5', '#3a3d42|0.5', '#c4b89a|0.6', '#6d7f8c|0.5', '#b89b72|0.8'][g.integers(5)], 'dt'); x += b+g.uniform(.02, .1)
+    return s
+@element('gablota')
+def gablota(w=1.0, h=1.9, d=.35, kol='d:buk', tresc='puchary', ziarno=0):
+    s = Siatka(); s.pudelko(-w/2, w/2, 0, .4, -d/2, d/2, kol, 'd'); s.pudelko(-w/2, w/2, h-.06, h, -d/2, d/2, kol); s.pudelko(-w/2, w/2, .4, h-.06, -d/2, -d/2+.012, kol, 't'); [s.pudelko(x-.012, x+.012, .4, h-.06, z-.012, z+.012, kol, 'dg') for x in (-w/2+.012, w/2-.012) for z in (d/2-.012,)]; g = np.random.default_rng(ziarno+31)
+    for j in range(3):
+        y = .4+j*(h-.46)/3; 
+        if j: _szyba(s, -w/2+.02, w/2-.02, y-.004, y+.004, d/2-.03); s.pudelko(-w/2+.02, w/2-.02, y-.004, y, -d/2+.012, d/2-.03, '#cfdedb|0.2')
+        for x in np.linspace(-w/2+.14, w/2-.14, max(2, int(w/.24))):
+            if tresc == 'puchary': q = g.uniform(.7, 1.15); k = ['mosiadz', 'mosiadz', 'chrom'][g.integers(3)]; s.toczone([(.05*q, 0), (.05*q, .04*q), (.015*q, .06*q), (.015*q, .12*q), (.06*q, .17*q), (.07*q, .28*q)], k, 10, c=(x, y, 0))
+            else: s.pudelko(x-.08, x+.08, y+.02, y+.26, -.02, -.01, ['bialy', 'krem', '#9fb7c9|0.6'][g.integers(3)])
+    _szyba(s, -w/2+.02, w/2-.02, .4, h-.06, d/2-.008); return s
+
+# ------------------------------------------------------------------ TABLICE, EKRANY, DROBIAZGI NA ŚCIANIE
+@element('tablica')
+def tablica(w=3.0, h=1.2, typ='zielona', tekst='', skrzydla=0, ramka_kol=None):
+    """dolna krawędź w y=0; skrzydla>0 = rozkładane boki tablicy potrójnej"""
+    s = Siatka(); tlo = {'zielona': '#2f5648', 'biala': '#f6f7f7', 'czarna': '#22262a'}[typ]; uv = SZYLDY.tablica(tekst, 320, max(64, int(320*h/w)), tlo) if typ != 'biala' or tekst else None; r = ramka_kol or ('alu' if typ != 'zielona' else 'd:sosna')
+    if uv: s.obraz(-w/2, w/2, 0, h, .02, uv)
+    else: s.czworokat([(-w/2, 0, .02), (w/2, 0, .02), (w/2, h, .02), (-w/2, h, .02)], 'tablica_biala')
+    ramka(s, -w/2-.03, w/2+.03, -.03, h+.03, 0, .03, .03, r); s.pudelko(-w/2, w/2, -.05, -.03, .0, .08, r)
+    for zn in (-1, 1):
+        if skrzydla: 
+            b = skrzydla; m = Siatka(); m.czworokat([(0, 0, .02), (b, 0, .02), (b, h, .02), (0, h, .02)], '#2f5648|0.75'); m.czworokat([(b, 0, 0), (0, 0, 0), (0, h, 0), (b, h, 0)], '#2f5648|0.75'); ramka(m, 0, b, -.02, h+.02, 0, .025, .03, r)
+            if zn > 0: s.wstaw(m, w/2+.03, 0, .03, -28)
+            else: s.wstaw(m, -w/2-.03-b*math.cos(math.radians(28)), 0, .03+b*math.sin(math.radians(28)), 28)
+    return s
+@element('korkowa')
+def korkowa(w=1.6, h=1.0, nr=0, ramka_kol='d:buk'): s = Siatka(); s.obraz(-w/2, w/2, 0, h, .018, SZYLDY.korek(nr % 6, int(200*min(w/h, 2)), 200 if w/h < 2 else int(400*h/w))); ramka(s, -w/2-.03, w/2+.03, -.03, h+.03, 0, .035, .03, ramka_kol); return s
+@element('ekran_proj')
+def ekran_proj(w=2.0, h=1.5, tekst=None): 
+    s = Siatka(); s.walec((-w/2-.06, h+.05, .06), (w/2+.06, h+.05, .06), .045, 'bialy', 10); 
+    if tekst: s.obraz(-w/2, w/2, 0, h, .06, SZYLDY.ekran_tekst(tekst))
+    else: s.czworokat([(-w/2, 0, .06), (w/2, 0, .06), (w/2, h, .06), (-w/2, h, .06)], '#f3f4f3|0.7')
+    s.czworokat([(w/2, 0, .055), (-w/2, 0, .055), (-w/2, h, .055), (w/2, h, .055)], '#d5d6d5|0.7'); s.pudelko(-w/2, w/2, -.03, 0, .05, .07, 'plastik_czarny'); return s
+@element('tv')
+def tv(w=1.1, nr=2, stojak=False):
+    s = Siatka(); h = w*.57; y0 = 1.0 if stojak else 0; s.pudelko(-w/2, w/2, y0, y0+h, .03, .08, 'plastik_czarny'); s.obraz(-w/2+.015, w/2-.015, y0+.02, y0+h-.015, .081, SZYLDY.pulpit(nr))
+    if stojak: s.pudelko(-.03, .03, .05, y0+.3, -.02, .03, 'plastik_czarny'); s.pudelko(-.45, .45, 0, .05, -.05, .0, 'plastik_czarny'); [s.pudelko(x-.025, x+.025, 0, .05, -.3, .3, 'plastik_czarny') for x in (-.42, .42)]
+    return s
+@element('projektor')
+def projektor(): s = Siatka(); s.walec((0, -.12, 0), (0, 0, 0), .02, 'bialy', 8); s.pudelko(-.17, .17, -.24, -.12, -.13, .13, 'bialy'); s.walec((.07, -.18, .13), (.07, -.18, .15), .035, 'ekran', 10); return s
+@element('tablica_interaktywna')
+def tablica_interaktywna(w=1.7, nr=1): s = Siatka(); h = w*.72; s.pudelko(-w/2-.04, w/2+.04, -.04, h+.04, 0, .03, 'jasnoszary', 't'); s.obraz(-w/2, w/2, 0, h, .031, SZYLDY.pulpit(nr)); s.pudelko(-.04, .04, h+.04, h+.10, 0, .7, 'bialy'); s.pudelko(-.14, .14, h+.05, h+.2, .6, .85, 'bialy'); return s
+@element('gasnica')
+def gasnica(): s = Siatka(); s.toczone([(.07, .02), (.078, .05), (.078, .42), (.05, .49), (.022, .52), (.022, .56)], 'czerwony', 12, c=(0, 0, .09)); s.pudelko(-.02, .05, .55, .6, .06, .12, 'czarny'); s.rura([(.03, .54, .1), (.1, .45, .1), (.1, .15, .1)], .011, 'czarny', 6); return s
+@element('hydrant')
+def hydrant(): s = Siatka(); s.pudelko(-.35, .35, 0, .75, 0, .2, 'czerwony', 't'); s.pudelko(-.33, .33, .02, .73, .2, .206, '#c4352d|0.4', 't'); s.obraz(-.13, .13, .24, .55, .208, SZYLDY.hydrant()); return s
+@element('wyjscie')
+def wyjscie(): s = Siatka(); s.pudelko(-.17, .17, 0, .17, 0, .05, 'bialy', 't'); s.obraz(-.16, .16, .01, .16, .051, SZYLDY.wyjscie()); return s
+@element('zegar')
+def zegar(): s = Siatka(); s.walec((0, .15, 0), (0, .15, .035), .155, 'plastik_czarny', 20, denka=(False, True)); u0, v0, u1, v1 = SZYLDY.zegar(); from_ = [(math.cos(a), math.sin(a)) for a in np.linspace(0, 2*math.pi, 21)[:-1]]; P = np.array([(.14*c, .15+.14*q, .036) for c, q in from_]); U = np.array([(u0+(u1-u0)*(.5+.47*c), v0+(v1-v0)*(.5-.47*q)) for c, q in from_]); s._d('szyldy', P, np.tile((0, 0, 1), (20, 1)), U, [(0, i, i+1) for i in range(1, 19)]); return s
+@element('sygnalizator')
+def sygnalizator(): s = Siatka(); s.toczone([(.05, -.05), (.052, -.015), (.05, 0)], 'bialy', 10); s._pierscien((0, 0, 0), .05, .001, -.05, 'bialy', 10, 'paleta') if False else s.walec((0, -.052, 0), (0, -.05, 0), .05, 'bialy', 10, denka=(True, False)); return s
+@element('skrzynka')
+def skrzynka(w=.5, h=.7, d=.14, kol='jasnoszary'): s = Siatka(); s.pudelko(-w/2, w/2, 0, h, 0, d, kol, 't'); s.pudelko(-w/2+.015, w/2-.015, .015, h-.015, d, d+.006, kol, 't'); return s
+@element('klimatyzator')
+def klimatyzator(w=.9): s = Siatka(); s.pudelko(-w/2, w/2, 0, .29, 0, .2, 'bialy', 't'); s.pudelko(-w/2+.05, w/2-.05, .02, .06, .2, .204, 'ciemnoszary', 't'); return s
+@element('rura_scienna')
+def rura_scienna(L=3.0, r=.02, kol='zeliwo', pion=False): s = Siatka(); s.walec((0, 0, .05), (0, L, .05) if pion else (L, 0, .05), r, kol, 8); return s
+@element('kanal')
+def kanal(L=3.0, w=.12, h=.03, kol='plastik_czarny'): s = Siatka(); s.pudelko(0, L, 0, h, -w/2, w/2, kol, 'd'); return s
+@element('lustro')
+def lustro(w=3.0, h=1.8): s = Siatka(); s.czworokat([(-w/2, 0, .012), (w/2, 0, .012), (w/2, h, .012), (-w/2, h, .012)], '#c3ced3|0.05|1.0'); ramka(s, -w/2-.01, w/2+.01, -.01, h+.01, 0, .012, .016, 'alu'); return s
+@element('listwa')
+def listwa(L=2.0, h=.1, gr=.02, kol='d:bordo'): s = Siatka(); s.pudelko(-L/2, L/2, 0, h, 0, gr, kol, 't'); return s
+
+# ------------------------------------------------------------------ RÓŻNE
+@element('kosz')
+def kosz(kol='szary', r=.15, h=.35): s = Siatka(); s.toczone([(r*.8, 0), (r, h)], kol, 12); s.walec((0, .01, 0), (0, .02, 0), r*.8, kol, 12); s.walec((0, h-.02, 0), (0, h-.015, 0), r*.97, 'czarny', 12); return s
+@element('kosze_segregacja')
+def kosze_segregacja(n=3):
+    s = Siatka(); 
+    for i in range(n): x = (i-(n-1)/2)*.42; k = ['zolty', 'niebieski', 'zielony', 'braz', 'czarny'][i]; s.pudelko(x-.18, x+.18, 0, .72, -.16, .16, k, 'd'); s.pudelko(x-.19, x+.19, .72, .8, -.17, .17, k, 'd'); s.pudelko(x-.11, x+.11, .755, .785, .17, .172, 'czarny', 't')
+    return s
+@element('automat')
+def automat(kol='#9e1f24|0.4', h=1.83, w=.85, typ='przekaski'):
+    s = Siatka(); s.pudelko(-w/2, w/2, .06, h, -.4, .4, kol, 'd'); 
+    if typ == 'przekaski':
+        s.pudelko(-w/2+.05, w/2-.23, .55, h-.12, .4, .402, '#0f1114|0.2', 't')
+        for j in range(5):
+            for i in range(5): x = -w/2+.1+i*(w-.38)/5; y = .6+j*.215; s.pudelko(x, x+.075, y, y+.13, .403, .41, ['#d9a531|0.5', '#b3302a|0.5', '#2f5f9a|0.5', '#6f9a4a|0.5', '#c46a2c|0.5', '#e6e1d4|0.5'][(i*3+j*5) % 6], 't')
+        s.pudelko(w/2-.19, w/2-.05, .95, 1.4, .4, .41, 'ciemnoszary', 't'); s.pudelko(w/2-.17, w/2-.07, 1.28, 1.36, .41, .412, 'ekran_wl', 't'); s.pudelko(-w/2+.1, w/2-.28, .25, .42, .4, .404, 'czarny', 't')
+    else: s.pudelko(-w/2+.06, w/2-.06, .9, h-.1, .4, .404, '#5b3b28|0.4', 't'); s.pudelko(-.1, .1, .55, .8, .4, .404, 'czarny', 't'); s.pudelko(w/2-.2, w/2-.08, 1.0, 1.5, .404, .41, 'jasnoszary', 't')
+    return s
+@element('roslina')
+def roslina(h=1.4, r=.45, typ='wysoka', ziarno=0):
+    s = Siatka(); g = np.random.default_rng(ziarno+3); d = min(.17, h*.14); s.toczone([(d*.75, 0), (d, d*1.7)], ['doniczka', 'bialy', 'braz'][ziarno % 3], 12); s.walec((0, d*1.55, 0), (0, d*1.6, 0), d*.95, 'ziemia', 12); y0 = d*1.6
+    n = 16 if typ == 'wysoka' else 12
+    for i in range(n):
+        a = i*2.4+g.uniform(-.2, .2); t = (i+1)/n; b = y0+(h-y0)*t*.55 if typ == 'wysoka' else y0; L = r*g.uniform(.7, 1.1); e = min(h, b+(h-y0)*.42); k = ['lisc', 'lisc2'][i % 2]; w = .05*(1+h*.35); c, q = math.cos(a), math.sin(a); p0 = np.array([0, b, 0]); p1 = np.array([c*L*.55, e, q*L*.55]); p2 = np.array([c*L, e-.12*h, q*L]); sz = np.array([-q, 0, c])*w
+        s.czworokat([p0-sz*.3, p0+sz*.3, p1+sz, p1-sz], k, dwustronny=True); s.czworokat([p1-sz, p1+sz, p2+sz*.15, p2-sz*.15], k, dwustronny=True)
+    if typ == 'wysoka': s.walec((0, y0, 0), (0, y0+(h-y0)*.6, 0), .012, 'braz', 5)
+    return s
+@element('sztaluga')
+def sztaluga(nr=0):
+    s = Siatka(); k = 'd:brzoza'
+    for x in (-.24, .24): s.rura([(x*1.35, 0, .12), (x*.35, 1.75, -.06)], .014, k, 5)
+    s.rura([(0, 0, -.45), (0, 1.65, -.07)], .014, k, 5); s.pudelko(-.4, .4, .58, .61, .04, .1, k); m = Siatka()
+    def r(d, W, H, im):
+        from .szyldy import napis
+        d.rectangle((0, 0, W, H), fill='#24272b'); napis(d, ['HISTORIA\nSZKOŁY', 'ABSOLWENCI', 'KRONIKA'][nr % 3], (W*.1, H*.04, W*.9, H*.16), 'sans', '#d7d9da'); d.ellipse((W*.42, H*.17, W*.58, H*.29), outline='#d7d9da', width=4)
+        for i in range(3):
+            for j in range(3): d.rectangle((W*(.08+i*.3), H*(.34+j*.21), W*(.32+i*.3), H*(.50+j*.21)), fill=['#6f7478', '#8a8d90', '#5b6064'][(i+j) % 3]); d.line((W*(.08+i*.3), H*(.52+j*.21), W*(.28+i*.3), H*(.52+j*.21)), fill='#b9bcbe', width=2)
+    m.obraz(-.36, .36, 0, 1.0, .012, SZYLDY.daj(('sztaluga', nr % 3), 144, 200, r)); m.pudelko(-.37, .37, -.01, 1.01, -.01, .01, 'jasnoszary'); 
+    c, q = math.cos(math.radians(-7)), math.sin(math.radians(-7))
+    for mat in m.cz: P, N, U, T = m.tablice(mat); R = np.array([[1, 0, 0], [0, c, -q], [0, q, c]]); s._d(mat, P @ R.T+np.array([0, .62, .07]), N @ R.T, U, T)
+    return s
+@element('mata')
+def mata(w=2.0, d=1.2, kol='#2f3236|0.95'): s = Siatka(); s.pudelko(-w/2, w/2, 0, .012, -d/2, d/2, kol, 'd'); return s
+@element('donica')
+def donica(w=2.2, d=5.0, h=.45):
+    """obudowa „oczka wodnego”: niska ścianka z zielenią"""
+    s = Siatka(); t = .12; k = '#8f8a80|0.8'
+    for q in ((-w/2, w/2, -d/2, -d/2+t), (-w/2, w/2, d/2-t, d/2), (-w/2, -w/2+t, -d/2+t, d/2-t), (w/2-t, w/2, -d/2+t, d/2-t)): s.pudelko(q[0], q[1], 0, h, q[2], q[3], k, 'd')
+    s.czworokat([(-w/2+t, h-.1, d/2-t), (w/2-t, h-.1, d/2-t), (w/2-t, h-.1, -d/2+t), (-w/2+t, h-.1, -d/2+t)], 'ziemia'); g = np.random.default_rng(4)
+    for i in range(int(w*d*1.6)): s.wstaw(roslina(g.uniform(.5, 1.3), g.uniform(.25, .5), ['wysoka', 'niska'][i % 2], i), g.uniform(-w/2+.35, w/2-.35), h-.25, g.uniform(-d/2+.4, d/2-.4), g.uniform(0, 360))
+    return s
+@element('wieszak')
+def wieszak(L=2.4, h=1.75, dwu=True):
+    s = Siatka(); [s.pudelko(x-.02, x+.02, 0, h, -.02, .02, '#5b6a78|0.5') for x in (-L/2+.03, L/2-.03)]; [s.pudelko(x-.02, x+.02, 0, .03, -.25, .25, '#5b6a78|0.5') for x in (-L/2+.03, L/2-.03)]
+    for y in (h-.06, h-.5): s.pudelko(-L/2, L/2, y, y+.06, -.03, .03, 'd:brzoza')
+    for i in range(int(L/.14)):
+        x = -L/2+.1+i*.14
+        for z in ((-1, 1) if dwu else (1,)): s.rura([(x, h-.03, z*.03), (x, h-.05, z*.09), (x, h, z*.11)], .006, 'stal', 4)
+    return s
+@element('kurtki')
+def kurtki(L=2.4, h=1.7, n=10, ziarno=0):
+    s = Siatka(); g = np.random.default_rng(ziarno+11)
+    for i in range(n): x = -L/2+.15+(L-.3)*i/(n-1)+g.uniform(-.03, .03); z = g.choice([-.14, .14]); b = g.uniform(.18, .24); k = ['#23272f|0.9', '#2f4a6b|0.9', '#6d2f33|0.9', '#4c5a45|0.9', '#8a8d90|0.9', '#1d1e20|0.9', '#b08a4a|0.9'][g.integers(7)]; y1 = h-.12; y0 = y1-g.uniform(.65, .95); s.walec((x, y0, z), (x, y1-.12, z), b*.62, k, 7, b*.55); s.walec((x, y1-.12, z), (x, y1+.02, z), b*.55, k, 7, .04); [s.walec((x+q*b*.62, y0+.12, z), (x+q*b*.42, y1-.12, z), .045, k, 5) for q in (-1, 1)]
+    return s
+@element('sztandar')
+def sztandar(kol='#b3202a'):
+    s = Siatka(); s.walec((0, 0, 0), (0, 2.3, 0), .017, 'd:dab', 8); s.kula((0, 2.34, 0), .05, 'mosiadz', 8, 6)
+    def r(d, W, H, im):
+        from .szyldy import orzel
+        d.rectangle((0, 0, W, H/2), fill='#f4f2ee'); d.rectangle((0, H/2, W, H), fill=kol); orzel(d, W*.35, H*.22, W*.3, kol); d.rectangle((3, 3, W-4, H-4), outline='#d9ae3c', width=8)
+    s.obraz(.02, .98, 1.15, 2.15, 0, SZYLDY.daj('sztandar', 128, 128, r)); s.obraz(.02, .98, 1.15, 2.15, 0, SZYLDY.daj('sztandar', 128, 128, r), tyl=True); return s
+@element('godlo')
+def godlo(w=.42): s = Siatka(); s.obraz(-w/2, w/2, 0, w*1.25, .02, SZYLDY.godlo()); ramka(s, -w/2-.02, w/2+.02, -.02, w*1.25+.02, 0, .025, .03, 'd:sosna'); return s
+@element('kwietnik')
+def kwietnik(h=.4, ziarno=1): return roslina(h, .22, 'niska', ziarno)
+
+# ------------------------------------------------------------------ PRACOWNIE
+@element('stol_warsztatowy')
+def stol_warsztatowy(w=1.5, d=.75, h=.8, kol='d:brzoza', przyrzady=True, ziarno=0):
+    s = Siatka(); s.wstaw(stol(w, d, h, kol, 'ciemnoszary', 'rurki', .035)); g = np.random.default_rng(ziarno)
+    if przyrzady:
+        s.pudelko(-w/2+.05, w/2-.05, h+.18, h+.2, -d/2+.02, -d/2+.3, kol); [s.pudelko(x-.012, x+.012, h, h+.2, -d/2+.03, -d/2+.29, kol) for x in (-w/2+.07, w/2-.07)]
+        for x in np.linspace(-w/2+.28, w/2-.28, max(2, int(w/.5))): s.wstaw(przyrzad(['oscyloskop', 'zasilacz', 'generator'][g.integers(3)]), x, h+.2, -d/2+.16)
+    return s
+@element('przyrzad')
+def przyrzad(typ='oscyloskop'):
+    s = Siatka()
+    if typ == 'oscyloskop': s.pudelko(-.17, .17, 0, .17, -.11, .1, '#d6d3c6|0.5'); s.pudelko(-.155, .01, .025, .15, .1, .104, '#17324a|0.3|0|0.3', 't'); [s.walec((x, y, .1), (x, y, .118), .011, 'ciemnoszary', 6) for x in (.05, .095, .14) for y in (.04, .085, .13)]
+    elif typ == 'zasilacz': s.pudelko(-.12, .12, 0, .15, -.13, .11, '#c5c8c6|0.5'); [s.pudelko(x-.045, x+.045, .09, .13, .11, .113, '#2a0f10|0.3|0|0.2', 't') for x in (-.055, .055)]; [s.walec((x, .04, .11), (x, .04, .13), .012, k, 6) for x, k in ((-.08, 'czerwony'), (-.04, 'czarny'), (.04, 'czerwony'), (.08, 'czarny'))]
+    else: s.pudelko(-.14, .14, 0, .1, -.12, .1, '#e2dfd3|0.5'); s.pudelko(-.12, 0, .035, .08, .1, .103, '#103a24|0.3|0|0.25', 't'); [s.walec((x, .05, .1), (x, .05, .118), .013, 'ciemnoszary', 6) for x in (.04, .09)]
+    return s
+@element('panel_lab')
+def panel_lab(w=1.5, d=.75, h=.78, kol='#e4e1d6|0.5', monitor_=False, nr=0):
+    """stanowisko elektroniczne z pionowym panelem przyrządów"""
+    s = Siatka(); s.wstaw(stol(w, d, h, kol, 'ciemnoszary', 'rurki', .03)); s.pudelko(-w/2+.03, w/2-.03, h, h+.42, -d/2+.02, -d/2+.18, '#b9c0c4|0.5')
+    for i in range(int(w/.25)):
+        x = -w/2+.16+i*.25
+        if x > w/2-.1: break
+        s.pudelko(x-.1, x+.1, h+.05, h+.37, -d/2+.18, -d/2+.186, ['#dfe3e4|0.5', '#3e464e|0.5'][i % 2], 't'); s.pudelko(x-.07, x+.07, h+.25, h+.34, -d/2+.186, -d/2+.19, ['#14301f|0.3|0|0.3', '#17324a|0.3|0|0.3'][i % 2], 't'); [s.walec((x+q, h+.12, -d/2+.186), (x+q, h+.12, -d/2+.205), .012, ['czerwony', 'czarny', 'zolty'][j], 6) for j, q in enumerate((-.05, 0, .05))]
+    if monitor_: _monitor(s, w*.2, h, .02, 0, nr)
+    return s
+@element('stelaz_reeco')
+def stelaz_reeco(w=1.8, d=.8, h=.75, nr=0):
+    """biały blat na czarnych nogach T z aluminiowym stelażem i dwoma monitorami"""
+    s = Siatka(); s.wstaw(stol(w, d, h, '#f3f3f1|0.35', 'plastik_czarny', 'T', .03)); [s.pudelko(x-.02, x+.02, h, h+.75, -d/2+.04, -d/2+.08, 'alu') for x in (-w/2+.05, w/2-.05)]; s.pudelko(-w/2+.05, w/2-.05, h+.42, h+.445, -d/2+.0, -d/2+.3, 'jasnoszary'); s.pudelko(-w/2+.05, w/2-.05, h+.71, h+.75, -d/2+.04, -d/2+.08, 'alu')
+    for i, x in enumerate((-w*.24, w*.24)): _monitor(s, x, h, -.05, 0, nr+i); _klaw(s, x-.03, h, d*.25)
+    s.pudelko(-w*.35, -w*.1, h+.445, h+.53, -d/2+.03, -d/2+.25, '#2b2e33|0.5'); s.pudelko(w*.05, w*.3, h+.445, h+.51, -d/2+.03, -d/2+.25, '#8d9499|0.5'); [s.pudelko(-w*.33+j*.035, -w*.33+j*.035+.012, h+.47, h+.485, -d/2+.25, -d/2+.253, '#58d06a|0.4|0|0.7', 't') for j in range(6)]; return s
+@element('okablowanie')
+def okablowanie(L=.8, kol='zolty', ziarno=0):
+    s = Siatka(); g = np.random.default_rng(ziarno)
+    for i in range(7): x = g.uniform(-.2, .2); s.rura([(x, 0, .02), (x+g.uniform(-.1, .1), -L*.3, g.uniform(.04, .12)), (x+g.uniform(-.1, .1), -L*.7, g.uniform(.03, .1)), (x*.5, -L, .02)], .005, kol, 4)
+    return s
+
+# ------------------------------------------------------------------ ORKIESTRA
+@element('perkusja')
+def perkusja(kol='#7a1f24|0.3'):
+    s = Siatka(); s.walec((0, .28, -.2), (0, .28, .22), .28, kol, 18); s.walec((0, .28, .221), (0, .28, .222), .27, 'bialy', 18, denka=(False, True))
+    for x, z, r, y, h in ((-.2, -.05, .13, .62, .2), (.2, -.05, .14, .62, .2), (.55, -.35, .2, .32, .32), (-.48, -.38, .18, .5, .15)): s.walec((x, y, z), (x, y+h, z), r, kol, 14, denka=(True, False)); s.walec((x, y+h, z), (x, y+h+.004, z), r*.98, 'bialy', 14); [s.walec((x+r*.8*math.cos(a), 0, z+r*.8*math.sin(a)), (x+r*.6*math.cos(a), y+.03, z+r*.6*math.sin(a)), .008, 'chrom', 5) for a in (0, 2.1, 4.2)]
+    for x, z, y, r in ((-.75, -.1, 1.02, .2), (.7, .0, 1.15, .24)): s.walec((x, 0, z), (x, y, z), .01, 'chrom', 6); s.walec((x, y, z), (x, y+.025, z), r, 'mosiadz', 16, .02)
+    s.walec((0, 0, -.75), (0, .48, -.75), .02, 'chrom', 6); s.walec((0, .48, -.75), (0, .55, -.75), .17, 'czarny', 14); return s
+@element('kongi')
+def kongi(): 
+    s = Siatka(); 
+    for x, q in ((-.18, 1.0), (.18, .94)): s.toczone([(.11, .05), (.15, .35), (.165, .5), (.14, .75*q)], 'd:sosna' if False else '#c4823f|0.4', 14, c=(x, 0, 0)); s.walec((x, .75*q, 0), (x, .755*q, 0), .138, 'krem', 14)
+    return s
+@element('pulpit_nuty')
+def pulpit_nuty(): 
+    s = Siatka(); s.walec((0, 0, 0), (0, 1.0, 0), .01, 'chrom', 6); [s.rura([(0, .22, 0), (.24*math.cos(a), 0, .24*math.sin(a))], .007, 'chrom', 5) for a in (.5, 2.6, 4.7)]; s.czworokat([(-.24, 1.0, .06), (.24, 1.0, .06), (.24, 1.3, -.06), (-.24, 1.3, -.06)], 'plastik_czarny', dwustronny=True); s.czworokat([(-.15, 1.02, .056), (.13, 1.02, .056), (.13, 1.26, -.04), (-.15, 1.26, -.04)], 'bialy'); return s
+@element('gitara')
+def gitara(kol='#b5642c|0.3'):
+    s = Siatka(); s.toczone([(0.001, 0), (.001, 0)], kol, 6) if False else None
+    s.kula((0, .36, 0), .19, kol, 14, 8, 1.05); s.kula((0, .60, 0), .145, kol, 14, 8, 1.0); s.pudelko(-.024, .024, .7, 1.15, .02, .045, 'd:orzech'); s.pudelko(-.035, .035, 1.15, 1.3, .015, .035, 'd:orzech'); s.walec((0, .48, .13), (0, .48, .188), .05, 'czarny', 12); s.rura([(-.15, 0, .15), (0, .3, -.12), (.15, 0, .15)], .01, 'czarny', 5); s.rura([(0, .3, -.12), (0, 0, -.25)], .01, 'czarny', 5); return s
+@element('wzmacniacz')
+def wzmacniacz(w=.6, h=.55): s = Siatka(); s.pudelko(-w/2, w/2, .02, h, -.14, .14, 'czarny'); s.pudelko(-w/2+.03, w/2-.03, .05, h*.76, .14, .144, '#3c3d40|0.9', 't'); s.pudelko(-w/2+.03, w/2-.03, h*.8, h*.94, .14, .146, 'alu', 't'); return s
+@element('pianino')
+def pianino(): s = Siatka(); s.pudelko(-.73, .73, 0, 1.15, -.3, .05, 'd:mahon', 'd'); s.pudelko(-.73, .73, .6, .75, .05, .33, 'd:mahon'); s.pudelko(-.62, .62, .75, .765, .16, .32, 'bialy'); [s.pudelko(-.6+i*.05, -.578+i*.05, .765, .775, .16, .26, 'czarny') for i in range(24) if i % 7 not in (2, 6)]; [s.pudelko(x-.03, x+.03, 0, .6, .24, .3, 'd:mahon') for x in (-.7, .7)]; return s
+
+# ------------------------------------------------------------------ ELEMENTY Z KONKRETNYCH MIEJSC SZKOŁY
+@element('tablica_stojaca')
+def tablica_stojaca(w=1.6, h=1.05, nr=0, kol='plastik_czarny', tlo='#3a322c', y0=.75):
+    s = Siatka(); s.obraz(-w/2, w/2, y0, y0+h, .016, SZYLDY.korek(nr % 6+10, 220, 144, tlo)); s.pudelko(-w/2, w/2, y0, y0+h, -.012, .012, kol, 'f'); ramka(s, -w/2-.03, w/2+.03, y0-.03, y0+h+.03, -.015, .035, .035, kol)
+    for x in (-w/2-.01, w/2+.01): s.pudelko(x-.018, x+.018, .05, y0+h, -.018, .018, kol); s.pudelko(x-.02, x+.02, .03, .07, -.3, .3, kol); [s.kula((x, .03, z), .03, 'czarny', 6, 4) for z in (-.28, .28)]
+    return s
+@element('fotel')
+def fotel(w=.85, kol='tapicerka_zolta', n=1):
+    """boksowy fotel lub sofa z podłokietnikami"""
+    s = Siatka(); W = w*n if n > 1 else w; s.pudelko(-W/2, W/2, .1, .4, -.36, .36, kol, 'd'); s.pudelko(-W/2, W/2, .4, .7, -.36, -.2, kol, 'd'); [s.pudelko(x, x+.14, .4, .62, -.2, .36, kol, 'd') for x in (-W/2, W/2-.14)]; [s.walec((x, 0, z), (x, .1, z), .022, 'plastik_czarny', 6) for x in (-W/2+.07, W/2-.07) for z in (-.29, .29)]; return s
+@element('kostka')
+def kostka(b=.5, kol='#7fbf3a|0.9', h=.42): s = Siatka(); s.pudelko(-b/2, b/2, .02, h, -b/2, b/2, kol, 'd'); return s
+@element('wieszak_szatnia')
+def wieszak_szatnia(L=2.9, H=3.05, h=1.72):
+    """poziome belki z hakami między słupkami sięgającymi sufitu"""
+    s = Siatka(); k = '#4a2c25|0.5'; [s.pudelko(x-.03, x+.03, 0, H, -.03, .03, k, 'dg') for x in (-L/2+.06, L/2-.06)]
+    for z in (-.16, 0, .16): s.walec((-L/2, h, z), (L/2, h, z), .012, k, 6)
+    for i in range(int(L/.16)):
+        x = -L/2+.1+i*.16
+        for z in (-.16, 0, .16): s.rura([(x, h, z), (x+.03, h+.09, z+.03)], .007, 'stal', 4); s.rura([(x, h, z), (x-.03, h-.06, z+.04), (x-.03, h-.02, z+.07)], .006, 'stal', 4)
+    return s
+@element('gablota_scienna')
+def gablota_scienna(w=2.2, h=.85, nr=0): s = Siatka(); s.obraz(-w/2, w/2, 0, h, .015, SZYLDY.korek(20+nr % 4, 256, 100, '#2f3338')); ramka(s, -w/2-.09, w/2+.09, -.09, h+.2, 0, .09, .05, 'd:bordo'); s.pudelko(-w/2, w/2, h, h+.12, 0, .045, 'd:bordo', 't'); _szyba(s, -w/2, w/2, 0, h, .04); s.pudelko(-.012, .012, 0, h, .035, .046, 'alu', 't'); return s
+@element('slup_okragly')
+def slup_okragly(r=.2, h=3.05, kol='#ecd9c4|0.6', obwodka='#b7322b|0.5'):
+    s = Siatka(); s.walec((0, 0, 0), (0, h, 0), r, kol, 24, denka=(False, False))
+    if obwodka: n = 28; [s.czworokat([((r+b)*math.cos(t0), .003, (r+b)*math.sin(t0)), ((r+b)*math.cos(t1), .003, (r+b)*math.sin(t1)), ((r+a)*math.cos(t1), .003, (r+a)*math.sin(t1)), ((r+a)*math.cos(t0), .003, (r+a)*math.sin(t0))], obwodka) for a, b in ((.22, .16),) for t0, t1 in [(2*math.pi*i/n, 2*math.pi*(i+1)/n) for i in range(n)]]
+    return s
+@element('portal')
+def portal(w=4.5, h=3.0, b=.22, gr=.03, kol='#5a3429|0.5', gora=0.0):
+    """opaska dużego przejścia: dwa pionowe pasy i opcjonalna belka"""
+    s = Siatka(); [s.pudelko(x, x+b, 0, h, 0, gr, kol, 'td') for x in (-w/2-b, w/2)]
+    if gora: s.pudelko(-w/2-b, w/2+b, h, h+gora, 0, gr, kol, 't')
+    return s
+@element('belka_napis')
+def belka_napis(w=4.6, h=.42, tekst='50-LECIE ELEKTRONIKA'):
+    s = Siatka(); s.pudelko(-w/2, w/2, 0, h, 0, .06, '#4d2c24|0.5', 't')
+    def r(d, W, H, im):
+        from .szyldy import napis
+        d.rectangle((0, 0, W, H), fill='#4d2c24'); napis(d, tekst, (W*.03, H*.1, W*.97, H*.9), 'sansb', '#d5d3cc')
+    s.obraz(-w/2+.1, w/2-.1, .04, h-.04, .062, SZYLDY.daj(('belka', tekst), 384, 32, r)); return s
+@element('sciana_1968')
+def sciana_1968(w=3.4, h=2.95):
+    """boazeria z dyplomami i napisem 1968"""
+    s = Siatka(); n = int(w/.12); g = np.random.default_rng(68)
+    for i in range(n): x = -w/2+i*w/n; s.pudelko(x+.004, x+w/n-.004, 0, h, 0, .05+.008*(i % 2), ['d:sosna', 'd:olcha', 'd:dab'][i % 3], 'td')
+    def r(d, W, H, im):
+        from .szyldy import napis
+        d.rectangle((0, 0, W, H), fill='#b98a56'); napis(d, '1968', (W*.02, 0, W*.98, H), 'serif', '#3a2a20')
+    s.obraz(-.5, .5, 2.5, 2.8, .062, SZYLDY.daj('1968', 128, 40, r))
+    for i in range(3):
+        for j in range(3): x, y = -.95+i*.62+g.uniform(-.04, .04), 1.35+j*.37; s.obraz(x-.13, x+.13, y, y+.31, .068, SZYLDY.plakat((i*3+j) % 5)); ramka(s, x-.15, x+.15, y-.02, y+.33, .055, .02, .016, ['d:mahon', 'd:sosna', 'mosiadz'][(i+j) % 3])
+    s.pudelko(-1.1, .35, .35, 1.1, .058, .1, '#2d2a28|0.4', 't'); ramka(s, -1.13, .38, .32, 1.13, .058, .04, .05, 'd:orzech'); return s
+@element('emblemat')
+def emblemat(d=.9, gr=.04):
+    """okrągła tablica szkoły w uproszczeniu: atom w czerwonym polu (rysunek własny, nie oficjalne logo)"""
+    s = Siatka(); n = 28
+    def r(q, W, H, im):
+        q.rectangle((0, 0, W, H), fill='#9d2227'); q.ellipse((W*.02, H*.02, W*.98, H*.98), fill='#f1ece2'); q.ellipse((W*.05, H*.05, W*.95, H*.95), fill='#a8242a'); q.ellipse((W*.2, H*.2, W*.8, H*.8), fill='#f1ece2'); q.ellipse((W*.225, H*.225, W*.775, H*.775), fill='#a8242a')
+        for a in (0, 60, 120):
+            p = [(W*(.5+.25*math.cos(t)*math.cos(math.radians(a))-.09*math.sin(t)*math.sin(math.radians(a))), H*(.5+.25*math.cos(t)*math.sin(math.radians(a))+.09*math.sin(t)*math.cos(math.radians(a)))) for t in np.linspace(0, 6.284, 40)]; q.line(p, fill='#f6f2ea', width=7)
+        q.ellipse((W*.46, H*.46, W*.54, H*.54), fill='#f6f2ea')
+        for k in range(24): a = 2*math.pi*k/24; q.rectangle((W*(.5+.375*math.cos(a))-6, H*(.5+.375*math.sin(a))-6, W*(.5+.375*math.cos(a))+6, H*(.5+.375*math.sin(a))+6), fill='#f6f2ea')
+    u0, v0, u1, v1 = SZYLDY.daj('emblemat', 144, 144, r); t = np.linspace(0, 2*math.pi, n+1)[:-1]; P = np.stack([d/2*np.cos(t), d/2+d/2*np.sin(t), np.full(n, gr)], 1); U = np.stack([u0+(u1-u0)*(.5+.49*np.cos(t)), v0+(v1-v0)*(.5-.49*np.sin(t))], 1); s._d('szyldy', P, np.tile((0, 0, 1), (n, 1)), U, [(0, i, i+1) for i in range(1, n-1)]); s.walec((0, d/2, 0), (0, d/2, gr), d/2, 'd:mahon', n, denka=(True, False)); return s
+@element('stol_pierscien')
+def stol_pierscien(w=7.0, d=2.0, szer=.62, h=.75, kol='#c08a55|0.45', n=40):
+    """długi owalny stół z pustym środkiem (biblioteka, PC3)"""
+    from shapely.geometry import Polygon, LineString
+    from .rdzen import triangulacja
+    from .siatka import PALETA
+    s = Siatka(); o = LineString([(-w/2+d/2, 0), (w/2-d/2, 0)]).buffer(d/2, 10); i = LineString([(-w/2+d/2, 0), (w/2-d/2, 0)]).buffer(d/2-szer, 8); q = o.difference(i); P, T = triangulacja(q); uv = np.tile(PALETA.uv(kol), (len(P), 1)); g = np.stack([P[:, 0], np.full(len(P), h), P[:, 1]], 1); s._d('paleta', g, np.tile((0, 1, 0), (len(P), 1)), uv, T[:, ::-1]); g = g.copy(); g[:, 1] = h-.03; s._d('paleta', g, np.tile((0, -1, 0), (len(P), 1)), uv, T)
+    for r, zn in ((q.exterior, 1), (q.interiors[0], 1)):
+        c = list(r.coords); pole = sum(a[0]*b[1]-b[0]*a[1] for a, b in zip(c[:-1], c[1:])); c = c if (pole > 0) == (r is q.exterior) else c[::-1]
+        for a, b in zip(c[:-1], c[1:]): s.czworokat([(a[0], h-.03, a[1]), (b[0], h-.03, b[1]), (b[0], h, b[1]), (a[0], h, a[1])], kol)
+    m = max(2, int((w-d)/1.4)+1)
+    for x in np.linspace(-w/2+d/2, w/2-d/2, m): [s.walec((x, 0, zz), (x, h-.03, zz), .02, 'alu', 8, denka=(False, False)) for zz in (-d/2+.12, d/2-.12, -d/2+szer-.1, d/2-szer+.1)]
+    return s
+@element('stojak_prasa')
+def stojak_prasa(w=.6, h=1.7):
+    s = Siatka(); s.pudelko(-w/2, w/2, .03, .06, -.2, .2, 'alu'); [s.pudelko(x-.012, x+.012, .03, h, -.02, .02, 'alu') for x in (-w/2, w/2)]
+    for j in range(5): y = .3+j*.28; [s.obraz(x-.11, x+.11, y, y+.25, .03+.02*(j % 2), SZYLDY.plakat(j+i)) for i, x in enumerate((-.17, .1))]; s.pudelko(-w/2, w/2, y-.02, y, .0, .07, 'alu')
+    return s
+@element('flipchart')
+def flipchart(): s = Siatka(); [s.rura([(0, 1.2, 0), p], .012, 'ciemnoszary', 5) for p in ((-.4, 0, .25), (.4, 0, .25), (0, 0, -.4))]; s.pudelko(-.35, .35, .85, 1.85, -.01, .02, 'tablica_biala'); s.pudelko(-.35, .35, 1.8, 1.87, .02, .035, 'ciemnoszary', 't'); return s
+@element('glosnik')
+def glosnik(w=.2, h=.32, d=.2): s = Siatka(); s.pudelko(-w/2, w/2, 0, h, 0, d, 'czarny', 't'); s.walec((0, h*.35, d), (0, h*.35, d+.004), w*.36, 'ciemnoszary', 12); s.walec((0, h*.75, d), (0, h*.75, d+.004), w*.2, 'ciemnoszary', 10); return s
+@element('drukarka')
+def drukarka(): s = Siatka(); s.pudelko(-.23, .23, 0, .26, -.2, .2, '#d9dad6|0.5'); s.pudelko(-.2, .2, .26, .3, -.18, .1, 'ciemnoszary'); s.pudelko(-.17, .17, .06, .09, .2, .3, 'bialy'); return s
+@element('puchary')
+def puchary(w=1.4, n=7, ziarno=0, kol='#d9c08a|0.6'):
+    """skrzynia z pucharami na podłodze"""
+    s = Siatka(); s.pudelko(-w/2, w/2, 0, .2, -.18, .18, kol, 'd'); g = np.random.default_rng(ziarno)
+    for i in range(n): x = -w/2+.1+(w-.2)*i/(n-1); q = g.uniform(.7, 1.5); s.toczone([(.05*q, 0), (.05*q, .05*q), (.014*q, .07*q), (.014*q, .15*q), (.06*q, .2*q), (.075*q, .33*q)], ['mosiadz', 'chrom', 'mosiadz'][g.integers(3)], 10, c=(x, .2, g.uniform(-.06, .06)))
+    return s
+@element('tv_stary')
+def tv_stary(): s = Siatka(); s.pudelko(-.3, .3, .62, 1.1, -.2, .2, 'd:orzech'); s.pudelko(-.22, .14, .68, 1.04, .2, .206, '#5b6660|0.2', 't'); s.pudelko(.17, .27, .68, 1.04, .2, .204, 'ciemnoszary', 't'); s.pudelko(-.25, .25, .58, .62, -.2, .2, 'plastik_czarny'); [s.walec((x*.9, .58, z*.8), (x*1.2, 0, z), .012, 'plastik_czarny', 6) for x in (-.22, .22) for z in (-.18, .18)]; return s
+@element('kolumna_glosnikowa')
+def kolumna_glosnikowa(w=.5, h=1.0): s = Siatka(); s.pudelko(-w/2, w/2, .02, h, -.2, .2, 'czarny'); s.walec((0, h*.35, .2), (0, h*.35, .206), w*.38, 'ciemnoszary', 14); s.pudelko(-w*.3, w*.3, h*.7, h*.88, .2, .206, 'ciemnoszary', 't'); return s
+@element('plansza')
+def plansza(w=.9, h=1.1, nr=0, ramka_kol='d:sosna'):
+    s = Siatka(); s.obraz(-w/2, w/2, 0, h, .02, SZYLDY.korek(30+nr % 5, 128, 160, '#e9e4d6')); ramka(s, -w/2-.05, w/2+.05, -.05, h+.05, 0, .055, .035, ramka_kol); return s
+@element('statyw')
+def statyw(typ='lampa', h=1.9):
+    s = Siatka(); s.walec((0, .3, 0), (0, h, 0), .013, 'czarny', 6); [s.rura([(0, .75, 0), (.42*math.cos(a), 0, .42*math.sin(a))], .011, 'czarny' if typ != 'halogen' else '#d9a531|0.5', 5) for a in (.5, 2.6, 4.7)]
+    if typ == 'parasol':
+        n = 10; c = np.array([0, h+.05, .3]); [s.czworokat([c+np.array([0, 0, .22]), c+np.array([.5*math.cos(t0), .5*math.sin(t0), 0]), c+np.array([.5*math.cos((t0+t1)/2)*1.02, .5*math.sin((t0+t1)/2)*1.02, 0]), c+np.array([.5*math.cos(t1), .5*math.sin(t1), 0])], '#d3d5d6|0.4', dwustronny=True) for t0, t1 in [(2*math.pi*i/n, 2*math.pi*(i+1)/n) for i in range(n)]]; s.pudelko(-.07, .07, h-.05, h+.12, -.12, .1, 'czarny')
+    elif typ == 'halogen': [(s.pudelko(x-.12, x+.12, h-.02, h+.16, -.05, .05, '#5b5e60|0.5'), s.pudelko(x-.1, x+.1, h, h+.14, .05, .054, '#f2e2b0|0.3', 't')) for x in (-.18, .18)]
+    elif typ == 'kamera': s.pudelko(-.06, .06, h, h+.13, -.14, .12, 'czarny'); s.walec((0, h+.065, .12), (0, h+.065, .2), .035, 'ciemnoszary', 10)
+    else: s.pudelko(-.1, .1, h-.04, h+.16, -.12, .1, 'czarny'); [s.czworokat([(x, h-.04, .1), (x*1.9, h-.08, .24), (x*1.9, h+.2, .24), (x, h+.16, .1)], 'czarny', dwustronny=True) for x in (-.1, .1)]
+    return s
+@element('kurtyna')
+def kurtyna(w=3.0, h=2.9, kol='#6f8f9f|0.9'): s = Siatka(); s.walec((-w/2, h+.02, 0), (w/2, h+.02, 0), .015, 'alu', 6); _fald(s, -w/2, w/2, .03, h, 0, kol, .05, int(w/.13)); return s
+@element('szafki_uczniowskie')
+def szafki_uczniowskie(w=1.2, h=1.8, n=4, m=3, kol='d:sosna'):
+    s = Siatka(); s.pudelko(-w/2, w/2, 0, h, -.22, .2, kol, 'd'); [(s.pudelko(-w/2+i*w/n+.008, -w/2+(i+1)*w/n-.008, .04+j*(h-.05)/m+.006, .04+(j+1)*(h-.05)/m-.006, .2, .216, kol, 't'), s.kula((-w/2+(i+1)*w/n-.05, .04+(j+.5)*(h-.05)/m, .225), .012, 'czarny', 6, 4)) for i in range(n) for j in range(m)]; return s
+@element('kable_wieszak')
+def kable_wieszak(w=.9, h=1.1): s = Siatka(); g = np.random.default_rng(5); [s.rura([(x, h*j, .03), (x+.02, h*j-.22, .05), (x+.05, h*j-.42, .04), (x+.07, h*j-.2, .05), (x+.05, h*j, .03)], .006, ['czerwony', 'czerwony', 'czarny'][g.integers(3)], 4) for j in (1, .5) for x in np.linspace(-w/2, w/2-.08, 9)]; s.pudelko(-w/2-.03, w/2+.03, h, h+.03, 0, .04, 'd:sosna', 't'); s.pudelko(-w/2-.03, w/2+.03, h*.5, h*.5+.03, 0, .04, 'd:sosna', 't'); return s
+@element('polka_scienna')
+def polka_scienna(w=1.0, d=.2, tresc=True): s = Siatka(); s.pudelko(-w/2, w/2, 0, .025, 0, d, 'd:buk', 't'); g = np.random.default_rng(3); x = -w/2+.03; [s.pudelko(-w/2+.05+i*.07, -w/2+.1+i*.07, .025, .025+g.uniform(.16, .26), .03, .16, ['#8f3a33|0.7', '#2f5078|0.7', '#d8c69a|0.7', '#3f6b4c|0.7'][i % 4], 'd') for i in range(int((w-.2)/.07))] if tresc else None; return s
+@element('krata')
+def krata(w=1.6, h=2.6, kol='czarny'):
+    s = Siatka(); ramka(s, -w/2, w/2, 0, h, -.012, .025, .024, kol); g = np.random.default_rng(50); [s.pudelko(x-.007, x+.007, 0, h, -.007, .007, kol, 'dg') for x in np.linspace(-w/2, w/2, max(3, int(w/.22)))[1:-1]]
+    for i in range(int(w*h*2.2)):
+        c = np.array([g.uniform(-w/2+.2, w/2-.2), g.uniform(.2, h-.2), .01]); r = g.uniform(.1, .18); a0 = g.uniform(0, 6); s.rura([c+np.array([r*(1-t/14)*math.cos(a0+t*.6), r*(1-t/14)*math.sin(a0+t*.6), 0]) for t in range(12)], .006, kol, 4)
+    return s
+@element('slup_kw')
+def slup_kw(b=.4, h=3.05, kol='#ecd9c4|0.6'): s = Siatka(); s.pudelko(-b/2, b/2, 0, h, -b/2, b/2, kol, 'dg'); return s
+
+# ------------------------------------------------------------------ SPORT
+@element('drabinka')
+def drabinka(w=.95, h=2.6):
+    s = Siatka(); [s.pudelko(x-.02, x+.02, 0, h, 0, .1, 'd:buk', 't') for x in (-w/2+.02, w/2-.02)]; [s.walec((-w/2+.03, y, .08), (w/2-.03, y, .08), .017, 'd:brzoza', 6, denka=(False, False)) for y in np.arange(.15, h-.05, .165)]; return s
+@element('kosz_scienny')
+def kosz_scienny(wys=1.2, tab=(1.8, 1.05)):
+    """tablica do koszykówki na wsporniku; y=0 na wysokości dołu tablicy"""
+    s = Siatka(); w, h = tab; _szyba(s, -w/2, w/2, 0, h, wys); s.pudelko(-w/2, w/2, 0, h, wys-.02, wys-.005, '#e6ecee|0.2'); ramka(s, -w/2, w/2, 0, h, wys, .05, .012, 'bialy'); ramka(s, -.3, .3, .15, .6, wys, .05, .014, '#c2452f|0.5')
+    [s.rura([(x, .2, 0), (x, .2, wys-.02)], .025, 'niebieski', 6) for x in (-.5, .5)]; [s.rura([(x, h-.1, 0), (x, .2, wys-.05)], .02, 'niebieski', 6) for x in (-.5, .5)]
+    n = 14; c = [(.225*math.cos(2*math.pi*i/n), .15, wys+.38+.225*math.sin(2*math.pi*i/n)) for i in range(n+1)]; s.rura(c, .011, '#d9502e|0.5', 5); s.pudelko(-.05, .05, .1, .16, wys, wys+.16, '#d9502e|0.5')
+    for i in range(0, n, 1): a, b = c[i], c[(i+1) % n]; s.rura([a, ((a[0]+b[0])/2*.75, -.08, (a[2]-wys-.38)*.75+wys+.38), (b[0]*.55, -.28, (b[2]-wys-.38)*.55+wys+.38)], .004, 'bialy', 3)
+    return s
+@element('lawka_gim')
+def lawka_gim(w=3.6): s = Siatka(); s.pudelko(-w/2, w/2, .27, .3, -.12, .12, 'd:buk'); s.pudelko(-w/2, w/2, .1, .16, -.03, .03, 'd:buk'); [s.pudelko(x-.02, x+.02, 0, .27, -.11, .11, 'd:buk') for x in (-w/2+.25, 0, w/2-.25)]; return s
+@element('materac')
+def materac(w=2.0, d=1.2, h=.2, kol='#2f5f9a|0.7'): s = Siatka(); s.pudelko(-w/2, w/2, 0, h, -d/2, d/2, kol); return s

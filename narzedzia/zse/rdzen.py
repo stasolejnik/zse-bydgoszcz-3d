@@ -15,7 +15,7 @@ H0 = 37.0
 
 def sciezka(*a): return os.path.join(KATALOG, *a)
 def wczytaj(*a):
-    with open(sciezka(*a), encoding='utf-8') as f: return json.load(f)
+    with open(sciezka(*a), encoding='utf-8') as f: return json.load(f)   # ścieżki bezwzględne przechodzą bez zmian
 
 class Uklad:
     """Układ lokalny części budynku (x na wschód, y na północ, H bezwzględne)."""
@@ -135,7 +135,7 @@ class Zbior:
         st = np.stack([(p - p[0]) @ S, (p - p[0]) @ T], 1); o = st.min(0)
         pl = Polygon(st - o)
         return self.plat(p[0] + o[0]*S + o[1]*T, S, T, st - o, [(0, 1, 2), (0, 2, 3)], st / np.array(skala), mat, grupa, warstwa, poly=pl if pl.is_valid else None, **k)
-    def element(self, typ, u, p, h, obrot=0.0, warstwa='zdjecia', grupa=None, pok=None, **par):
+    def element(self, typ_, u, p, rz, obrot=0.0, warstwa="zdjecia", grupa=None, pok=None, **par):
         """Wyposażenie: typ, punkt lokalny, rzędna spodu, obrót w stopniach (przeciwnie do wskazówek, 0 = przód na południe lokalne)."""
-        e = dict(typ=typ, poz=u.gl(np.array(p, float), h), kat=math.radians(obrot + u.kat), warstwa=warstwa, grupa=grupa, pok=pok, par=par)
+        e = dict(typ=typ_, poz=u.gl(np.array(p, float), rz), kat=math.radians(obrot + u.kat), warstwa=warstwa, grupa=grupa, pok=pok, par=par)
         self.elementy.append(e); return e

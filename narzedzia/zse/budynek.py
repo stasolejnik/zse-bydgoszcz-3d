@@ -24,6 +24,13 @@ class Pokoj:
         po = Polygon(d['obrys']) if len(d['obrys'][0]) == 2 and len(d['obrys']) > 2 else box(*d['obrys'][0], *d['obrys'][1])
         for w in d.get('wneki', []): po = po.union(box(min(w[0], w[2]), min(w[1], w[3]), max(w[0], w[2]), max(w[1], w[3])))
         for w in d.get('slupy', []): po = po.difference(box(*w))
+        self.pilastry = []
+        for q in d.get('pilastry', []):          # {strona, os:[...], szer, gl}: występy ścian przy oknach
+            x0, y0, x1, y1 = po.bounds; b = q.get('szer', .4)/2; g = q.get('gl', .2)
+            for c in q['os']:
+                r = {'W': (x0, c-b, x0+g, c+b), 'E': (x1-g, c-b, x1, c+b), 'S': (c-b, y0, c+b, y0+g), 'N': (c-b, y1-g, c+b, y1)}[q['strona']] if 'x' not in q else (q['x'], c-b, q['x']+g, c+b)
+                po = po.difference(box(*r)); self.pilastry.append((r, q))
+        self.pil_n = {'W': (1, 0), 'E': (-1, 0), 'S': (0, 1), 'N': (0, -1)}
         if po.geom_type != 'Polygon': raise ValueError(f'{self.id}: obrys rozpada się na części (sprawdź wnęki)')
         self.poly = orient(po, 1.0)
         self.z0 = d.get('z0', kond['podloga'] + d.get('podloga_dz', 0)); self.z1 = d.get('z1', self.z0 + d.get('sufit', kond['sufit']))
@@ -41,7 +48,13 @@ class Czesc:
         U = wczytaj('dane', 'uklad.json')['czesci'][kod]; self.u = Uklad(U['p0'], U['os_x']); self.opis = U
         egib = {b['kod']: b['obrys_EN_m'][:-1] for b in wczytaj('dane', 'zrodla', 'budynki_egib.json')['budynki']}
         self.obrys = orient(Polygon(self.u.lok(np.array(egib[U['obrys_egib']]))), 1.0)
-        c = list(self.obrys.exterior.coords); self.el = []
+        c = [np.array(q) for q in list(self.obrys.exterior.coords)[:-1]]      # wierzchołki współliniowe (do 7 cm) scalamy
+        i = 0
+        while i < len(c) and len(c) > 4:
+            a, b, d = c[i-1], c[i], c[(i+1) % len(c)]; w = d-a; odl = abs(w[0]*(b-a)[1]-w[1]*(b-a)[0])/max(np.hypot(*w), 1e-9)
+            if odl < U.get('scal', .07) and (b-a) @ (d-b) > 0: c.pop(i); i = max(0, i-1)
+            else: i += 1
+        self.obrys = orient(Polygon(c), 1.0); c = list(self.obrys.exterior.coords); self.el = []
         for i in range(len(c)-1): self.el.append(Krawedz(c[i], c[i+1], 'elewacja', U['grunt'], U['attyka']))
         self.kond = []; self.pokoje = []; self.drzwi = []; self.okna = []
     # ---- wczytanie
@@ -87,6 +100,8 @@ class Czesc:
         self._oscieza(a, b, a2, b2, z0, z1, k1, k2, kond, d.get('warstwa', 'umowne'))
         d['_rama'] = (a, b, k1, k2, z0, z1)
         if drzwi: self.drzwi.append(d)
+        elif d.get('okno'):                  # przeszklenie wewnętrzne
+            n = k1.n; m = (a+b+a2+b2)/4; self.zb.element('okno', self.u, m+n*.035, z0, math.degrees(math.atan2(n[0], -n[1])), d.get('warstwa', 'umowne'), kond['grupa'], k1.wl.id, w=round(w, 3), h=round(z1-z0, 3), uklad=d['okno'], klamki=False)
     def _elewacja(self, p, k1):
         kand = [(abs(e.v(p)), i, e) for i, e in enumerate(self.el) if e.d @ k1.d > 0.985 and -0.05 < e.s(p) < e.L + 0.05 and e.v(p) > -0.05]
         return min(kand)[2] if kand else None
@@ -140,6 +155,17 @@ class Czesc:
                                          obrys=[[round(float(v), 3) for v in u.en(np.array(p))] for p in list(r.poly.exterior.coords)[:-1]], styl=r.styl))
             for k in r.kraw:
                 zb.sciana(u, k.a, k.b, k.z0, k.z1, st['sciana'], g, W, k.otwory, skala=st['skala_sciany'], s0=s0, pok=r.id); s0 += k.L
+                li = st.get('listwa')
+                if li and k.L > 0.5: self._listwa(r, k, li, g, W)
+            for (x0, y0, x1, y1), q in r.pilastry:       # drewniane panele na pilastrach pod parapetem
+                if not q.get('panel'): continue
+                t = .014; h0, h1 = r.z0+.10, r.z0+.97; P0 = box(x0, y0, x1, y1); n = r.pil_n[q['strona']]
+                rr = [x0-t*(n[0] <= 0), y0-t*(n[1] <= 0), x1+t*(n[0] >= 0), y1+t*(n[1] >= 0)]; c = list(orient(box(*rr), 1.0).exterior.coords)
+                for i in range(4):
+                    a, b = np.array(c[i]), np.array(c[i+1]); zew = np.array([(b-a)[1], -(b-a)[0]])
+                    if zew @ np.array(n) < -1e-6: continue
+                    zb.sciana(u, b, a, h0, h1, 'drewno_bordo', g, W, pok=r.id, kolizja=False)
+                zb.wielokat(u, orient(box(*rr).difference(P0), 1.0), h1, 'drewno_bordo', g, W, pok=r.id, kolizja=False)
             if not r.dane.get('bez_podlogi'):
                 po = r.poly; pas = st.get('pasek')
                 if pas and po.buffer(-pas['od'] - pas['szer'], join_style=2).area > 0.3:
@@ -148,8 +174,26 @@ class Czesc:
                     zb.wielokat(u, we.difference(wn), r.z0, pas['material'], g, W, skala=(1, 1), pok=r.id)
                     zb.wielokat(u, wn, r.z0, st['posadzka'], g, W, skala=st['skala_posadzki'], pok=r.id)
                 else: zb.wielokat(u, po, r.z0, st['posadzka'], g, W, skala=st['skala_posadzki'], pok=r.id, obrot=st.get('obrot_posadzki', 0))
+            for f in r.dane.get('posadzki', []):     # posadzki na własnych poziomach, także pochylnie
+                x0, y0, x1, y1 = f['obrys']; za, zz = f['z']; H = (lambda x, y: za + (zz-za)*((x-x0)/(x1-x0) if f.get('os', 'x') == 'x' else (y-y0)/(y1-y0)))
+                zb.czworokat([u.gl(np.array(p, float), H(*p)) for p in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))], st['posadzka'], g, W, skala=st['skala_posadzki'], pok=r.id)
+            for f in r.dane.get('podesty', []):
+                q = orient(Polygon(f['obrys']), 1.0); zb.wielokat(u, q, r.z0+f['h'], f.get('mat', st['posadzka']), g, W, skala=(2, 2), pok=r.id); c = list(q.exterior.coords)
+                for i in range(len(c)-1): zb.sciana(u, c[i+1], c[i], r.z0, r.z0+f['h'], f.get('krawedz', st['posadzka']), g, W, pok=r.id)
             if not r.dane.get('bez_sufitu'):
-                zb.wielokat(u, r.poly, r.z1, st['sufit'], g, W, gora=False, skala=st['skala_sufitu'], pok=r.id)
+                po = r.poly
+                for q in r.dane.get('sufit_dziury', []): po = po.difference(box(*q))
+                zb.wielokat(u, po, r.z1, st['sufit'], g, W, gora=False, skala=st['skala_sufitu'], pok=r.id)
+    def _listwa(self, r, k, li, g, W):
+        """listwa odbojowa na ścianie, przerwana przy otworach"""
+        zb, u = self.zb, self.u; z0, z1 = r.z0+li['z'][0], r.z0+li['z'][1]; t = li['gr']; wol = [(0.0, k.L)]
+        for q in k.otwory:
+            if q[3] > z0 and q[2] < z1: wol = [(a, b) for x, y in wol for a, b in ((x, min(y, q[0]-.07)), (max(x, q[1]+.07), y)) if b-a > .25]
+        for a, b in wol:
+            A, B = k.p(a), k.p(b); A2, B2 = A+k.n*t, B+k.n*t; m = li['mat']
+            zb.sciana(u, A2, B2, z0, z1, m, g, W, skala=(1, 1), pok=r.id, kolizja=False); q = orient(Polygon([A, B, B2, A2]), 1.0)
+            zb.wielokat(u, q, z1, m, g, W, pok=r.id, kolizja=False); zb.wielokat(u, q, z0, m, g, W, gora=False, pok=r.id, kolizja=False)
+            zb.sciana(u, A, A2, z0, z1, m, g, W, pok=r.id, kolizja=False); zb.sciana(u, B2, B, z0, z1, m, g, W, pok=r.id, kolizja=False)
     def buduj_okna(self):
         """glify, ramy, parapety; zewnętrzne 12 cm w materiale elewacji"""
         zb, u = self.zb, self.u; el = self.opis.get('mat_elewacji', 'elewacja'); G = self.kod + '_bryla'
@@ -168,7 +212,8 @@ class Czesc:
                 zb.wielokat(u, q, z0, 'parapet_wewn' if z0 > r.z0 + 0.1 else self.styl(r.styl)['posadzka'], g, W, pok=r.id)
             o['srodek'] = (ai + bi) / 2
             kat = math.degrees(math.atan2(e.d[1], e.d[0]))   # rama patrzy na zewnątrz (prawa strona a->b)
-            zb.element('okno', u, (ai + bi) / 2, z0, kat, W, G if o['k'] is None or o['d'].get('grupa_bryla') else G, w=round(float(o['w']), 3), h=round(z1 - z0, 3), uklad=o['d'].get('typ', '3x2'), slepe=o['k'] is None)
+            dod = {'z0': z0} if o['d'].get('typ') in ('szklana_klatka', 'szklana_glowna') else {}
+            zb.element('okno', u, (ai + bi) / 2, z0, kat, W, G, w=round(float(o['w']), 3), h=round(z1 - z0, 3), uklad=o['d'].get('typ', '3x2'), slepe=o['k'] is None, **dod)
     def buduj_elewacje(self, dach=True, pomin=()):
         zb, u = self.zb, self.u; G = self.kod + '_bryla'; O = self.opis; el = O.get('mat_elewacji', 'elewacja'); s0 = 0.0
         for i, e in enumerate(self.el):

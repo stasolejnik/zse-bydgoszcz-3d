@@ -1,0 +1,187 @@
+"""Elementy budowlane: okna, drzwi, ościeżnice, grzejniki, lampy, zasłony, balustrady.
+Każda funkcja zwraca Siatkę w układzie elementu (x w prawo, y w górę, z do przodu)."""
+import math
+import numpy as np
+from .siatka import Siatka
+from .szyldy import SZYLDY
+
+REJESTR = {}
+def element(nazwa):
+    def d(f): REJESTR[nazwa] = f; return f
+    return d
+
+# ------------------------------------------------------------------ OKNA
+OKNA = {  # kolumny i rzędy (od dołu) jako udziały, kolor ram
+ 'szkolne': dict(k=[.40, .40, .20], r=[.20, .56, .24]), '3x2': dict(k=[1, 1, 1], r=[.52, .48]), '2x2': dict(k=[1, 1], r=[.62, .38]), '1x2': dict(k=[1], r=[.68, .32]),
+ 'tele': dict(k=[1, 1], r=[.62, .38]), 'piwniczne': dict(k=[1, 1], r=[1]), 'sala_gim': dict(k=[1, 1, 1], r=[.25, .25, .25, .25], kol='#8d8f90'),
+ 'fasada3': dict(k=[1, 1, 1], r=[.40, .38, .22], kol='#4b3529', g=.06), 'fasada6': dict(k=[1]*6, r=[.40, .38, .22], kol='#4b3529', g=.06),
+ 'szklana_klatka': dict(k=[1, 1, 1, 1], zh=[42.15, 44.15, 45.65, 47.7, 49.1], kol='#2d2f31', g=.06), 'szklana_dol': dict(k=[1, 1, 1, 1], r=[.36, .64], kol='#2d2f31', g=.06),
+ 'szklana_glowna': dict(k=[1]*5, zh=[40.5, 42.5, 44.05, 46.1, 47.65], kol='#e8e8e5', g=.07),
+ 'internat': dict(k=[1, 1], r=[.70, .30]), 'internat3': dict(k=[1, 1, 1], r=[.70, .30]), 'internat_szer': dict(k=[1]*6, r=[.70, .30]), 'stolowka': dict(k=[1]*2, r=[.62, .38]),
+ 'hala_pas': dict(k=[1]*4, r=[1], kol='#26282b', g=.06), 'hala_wys': dict(k=[1, 1], r=[.25, .25, .25, .25], kol='#26282b', g=.06), 'hala_okno': dict(k=[1, 1], r=[.7, .3], kol='#26282b', g=.06), 'hala_witryna': dict(k=[1, 1, 1], r=[.30, .45, .25], kol='#26282b', g=.06),
+ 'pcv_sciana': dict(panel=.95), 'wejscie': dict(k=[1, 1], r=[1]), 'zapl_okno': dict(k=[1, 1, 1], r=[1], kol='#5a3429'),
+ 'wewn': dict(k=[1], r=[1]), 'wewn3': dict(k=[1, 1, 1], r=[1])}
+
+def _szyba(s, x0, x1, y0, y1, z, mat='szklo'):
+    s.czworokat([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], 'szary', mat, uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
+
+@element('okno')
+def okno(w, h, uklad='3x2', slepe=False, z0=None, klamki=True):
+    s = Siatka(); o = OKNA.get(uklad, OKNA['3x2']); kol = o.get('kol', 'bialy'); g = o.get('g', .075); d = .07; X0, X1 = -w/2, w/2
+    s.pudelko(X0, X0+g, 0, h, -d, 0, kol, 'ld'); s.pudelko(X1-g, X1, 0, h, -d, 0, kol, 'pd'); s.pudelko(X0+g, X1-g, 0, g, -d, 0, kol, 'lpd'); s.pudelko(X0+g, X1-g, h-g, h, -d, 0, kol, 'lpg')
+    kk = o.get('k') or [1]*max(1, round(w/.95)); k = np.cumsum([0]+kk)/sum(kk)*(w-g)+X0+g/2
+    r = [0]+[z-z0 for z in o['zh'] if z0+.2 < z < z0+h-.2]+[h] if 'zh' in o and z0 is not None else list(np.cumsum([0]+o.get('r', [1]))/sum(o.get('r', [1]))*(h-g)+g/2)
+    if 'panel' in o: r = [0, o['panel']]+([2.1] if h > 2.4 else [])+[h]; s.pudelko(X0+g, X1-g, g, o['panel'], -.045, -.025, kol, 'lpgd')
+    for x in k[1:-1]: s.pudelko(x-g*.6, x+g*.6, g, h-g, -d, .004, kol, 'gd')
+    for y in r[1:-1]:
+        for a, b in zip(k[:-1], k[1:]): s.pudelko(a+g*.5, b-g*.5, y-g*.55, y+g*.55, -d, .002, kol, 'lp')
+    if klamki and h < 3:                                           # klamki od środka
+        for x in k[1:-1:2]: s.pudelko(x-.012, x+.012, h*.35, h*.35+.12, -d-.035, -d-.012, kol, '')
+    _szyba(s, X0+g*.5, X1-g*.5, o.get('panel', g*.5), h-g*.5, -d*.5, 'szklo_slepe' if slepe else 'szklo')
+    return s
+
+# ------------------------------------------------------------------ DRZWI
+DRZWI = {'sosnowe': ('d:sosna', '#d9c9a0'), 'zolte': ('#dda14a', '#d9c9a0'), 'kremowe': ('#e9dcc0', '#cfc3a8'), 'zielone': ('#5f9168', '#5f9168'), 'brazowe': ('d:orzech', '#5b4334'), 'mahon': ('d:mahon', '#5a2c1f'), 'biale': ('bialy', 'bialy'),
+         'szare': ('#8f9498', '#7f8487'), 'ceglaste': ('#7f3b2f', '#6f3429'), 'dab': ('d:dab', '#a98357')}
+
+@element('oscieznica')
+def oscieznica(w, h, gl, typ='sosnowe', z=0.0):
+    """opaska z obu stron muru i futryna; światło w×h, mur od z=-gl do z=0"""
+    s = Siatka(); kol = DRZWI.get(typ, ('bialy', 'bialy'))[1]; o = .07; t = .018
+    if typ in ('pcv_przeszklone', 'automatyczne'): kol = 'bialy'
+    if typ == 'przeszklone_czarne': kol = '#26282b'
+    for zz, b in ((0, 't'), (-gl-t, 'f')):
+        s.pudelko(-w/2-o, -w/2, 0, h+o, zz, zz+t, kol, b+'d'); s.pudelko(w/2, w/2+o, 0, h+o, zz, zz+t, kol, b+'d'); s.pudelko(-w/2, w/2, h, h+o, zz, zz+t, kol, b+'lp')
+    for x, b in ((-w/2, 'l'), (w/2-.03, 'p')): s.pudelko(x, x+.03, 0, h, z-.06, z+.03, kol, b+'dg')
+    s.pudelko(-w/2+.03, w/2-.03, h-.03, h, z-.06, z+.03, kol, 'g'); return s
+
+@element('skrzydlo')
+def skrzydlo(w, h, typ='sosnowe', szyld=None, lewe=True):
+    """skrzydło z osią w x=0; rozciąga się w stronę +x (lewe) lub -x"""
+    s = Siatka(); q = 1 if lewe else -1; gr = .042; X = lambda a, b: (min(q*a, q*b), max(q*a, q*b)); P = lambda a, b, y0, y1, z0, z1, k, bez='': s.pudelko(*X(a, b), y0, y1, z0, z1, k, bez)
+    if typ in ('pcv_przeszklone', 'przeszklone_czarne', 'automatyczne'):
+        kol = 'bialy' if typ != 'przeszklone_czarne' else '#26282b'; f = .10; g2 = gr/2
+        P(0, f, 0, h, -g2, g2, kol); P(w-f, w, 0, h, -g2, g2, kol); P(f, w-f, h-f, h, -g2, g2, kol, 'lp'); P(f, w-f, 0, .12, -g2, g2, kol, 'lp'); a, b = X(f, w-f)
+        if typ == 'pcv_przeszklone': P(f, w-f, .12, .95, -.012, .012, kol, 'lpgd'); P(f, w-f, .95, 1.03, -g2, g2, kol, 'lp'); _szyba(s, a, b, 1.03, h-f, 0)
+        else: _szyba(s, a, b, .12, h-f, 0)
+    else:
+        kol = DRZWI[typ][0]; P(0.004, w-.004, .008, h, -gr/2, gr/2, kol)
+        if typ in ('sosnowe', 'mahon'):                               # płyciny; górna z łukiem
+            r = .11
+            for z in (1, -1):
+                zz = lambda t: (gr/2, gr/2+t) if z > 0 else (-gr/2-t, -gr/2)
+                for a, b, y0, y1 in ((0.006, r, .008, h), (w-r, w-.006, .008, h), (r, w-r, .008, .2), (r, w-r, .92, 1.02), (r, w-r, h-.13, h)): P(a, b, y0, y1, *zz(.012), kol, ('t' if z > 0 else 'f')+'d')
+                n = 6; xs = np.linspace(r, w-r, n+1)
+                for i in range(n):
+                    u0, u1 = xs[i], xs[i+1]; f = lambda x: h-.13-.12*(abs((x-w/2)/(w/2-r))**2)
+                    A = [(q*u0, f(u0), z*(gr/2+.012)), (q*u1, f(u1), z*(gr/2+.012)), (q*u1, h-.129, z*(gr/2+.012)), (q*u0, h-.129, z*(gr/2+.012))]; s.czworokat(A if q*z > 0 else A[::-1], kol)
+                P(r+.07, w-r-.07, .28, .84, *zz(.008), kol, 't' if z > 0 else 'f'); P(r+.07, w-r-.07, 1.10, h-.36, *zz(.008), kol, 't' if z > 0 else 'f')
+    if typ != 'automatyczne':
+        for z in (1, -1):                                             # klamka z szyldem
+            km = '#4a3728|0.4|0.4' if typ in ('sosnowe', 'mahon', 'zolte', 'dab') else 'alu'; x = w-.065; zz = gr/2+.012
+            P(x-.02, x+.02, .94, 1.16, z*gr/2, z*(zz+.006), km); s.walec((q*x, 1.06, z*zz), (q*x, 1.06, z*(zz+.045)), .009, km, 6); s.walec((q*x, 1.06, z*(zz+.045)), (q*(x-.11), 1.06, z*(zz+.045)), .009, km, 6)
+    if szyld: 
+        uv = SZYLDY.tabliczka(szyld); b = .13 if len(szyld) < 5 else .2; s.obraz(q*w/2-b/1.0, q*w/2+b/1.0, 1.58, 1.58+b, gr/2+.016, uv)
+    return s
+
+# ------------------------------------------------------------------ OGRZEWANIE, ŚWIATŁO, ZASŁONY
+@element('grzejnik')
+def grzejnik(w=1.2, h=.6, typ='zeliwny', kol='zeliwo'):
+    s = Siatka()
+    if typ == 'zeliwny':
+        n = max(4, int(w/.06)); x0 = -n*.03
+        for i in range(n):
+            x = x0+i*.06; 
+            for z in (.045, .115): s.pudelko(x+.008, x+.052, .10, .10+h, z-.022, z+.022, kol, '')
+        s.pudelko(x0, x0+n*.06, .14, .20, .05, .11, kol, ''); s.pudelko(x0, x0+n*.06, h+.0, h+.06, .05, .11, kol, '')
+        for y in (.17, h+.03): s.walec((x0+n*.06, y, .08), (x0+n*.06+.22, y, .08), .013, kol, 6); s.walec((x0-.22, y, .08), (x0, y, .08), .013, kol, 6)
+    else:
+        s.pudelko(-w/2, w/2, .12, .12+h, .035, .135, 'grzejnik', '')
+        for k in range(int(w/.05)): s.pudelko(-w/2+.02+k*.05, -w/2+.045+k*.05, .16, .08+h, .135, .141, '#dedcd6', 'tgd')
+        s.walec((w/2-.05, .02, .08), (w/2-.05, .12, .08), .01, 'grzejnik', 6)
+    return s
+
+@element('lampa')
+def lampa(typ='raster', w=1.2, gl=.3):
+    """oprawa sufitowa; y=0 to płaszczyzna sufitu, oprawa schodzi w dół"""
+    s = Siatka()
+    if typ in ('raster', 'raster_poprzeczne'):
+        s.pudelko(-w/2, w/2, -.085, 0, -gl/2, gl/2, 'bialy', 'gd'); s.czworokat([(-w/2+.02, -.07, -gl/2+.02), (w/2-.02, -.07, -gl/2+.02), (w/2-.02, -.07, gl/2-.02), (-w/2+.02, -.07, gl/2-.02)], 'lampa')
+        for k in range(9): x = -w/2+w*(k+.5)/9; s.pudelko(x-.004, x+.004, -.085, -.071, -gl/2+.01, gl/2-.01, 'alu', 'gtf')
+        s.pudelko(-w/2, w/2, -.087, -.071, -.012, .012, 'bialy', 'g')
+        for z in (-gl/2, gl/2-.014): s.pudelko(-w/2, w/2, -.087, -.084, z, z+.014, 'bialy', 'g')
+    elif typ == 'led60': s.pudelko(-.3, .3, -.025, 0, -.3, .3, 'bialy', 'gd'); s.pudelko(-.3, .3, -.027, -.0249, -.3, .3, 'bialy', 'gd'); s.czworokat([(-.28, -.027, -.28), (.28, -.027, -.28), (.28, -.027, .28), (-.28, -.027, .28)], 'lampa'); s.czworokat([(-.3, -.0262, -.3), (.3, -.0262, -.3), (.3, -.0262, .3), (-.3, -.0262, .3)], 'bialy')
+    elif typ == 'kaseton_raster':
+        s.pudelko(-.3, .3, -.012, 0, -.3, .3, 'bialy', 'gd'); s.czworokat([(-.28, -.006, -.28), (.28, -.006, -.28), (.28, -.006, .28), (-.28, -.006, .28)], 'lampa')
+        for k in range(5): a = -.3+.12*(k+.5); s.pudelko(a-.005, a+.005, -.013, -.007, -.28, .28, 'alu', 'gtf'); s.pudelko(-.28, .28, -.013, -.007, a-.005, a+.005, 'alu', 'glp')
+        for a, b, c, d in ((-.3, .3, -.3, -.28), (-.3, .3, .28, .3), (-.3, -.28, -.28, .28), (.28, .3, -.28, .28)): s.czworokat([(a, -.013, c), (b, -.013, c), (b, -.013, d), (a, -.013, d)], 'bialy')
+    elif typ == 'swietlowka': s.pudelko(-w/2, w/2, -.05, 0, -.06, .06, 'bialy', 'g'); s.walec((-w/2+.02, -.075, 0), (w/2-.02, -.075, 0), .026, 'lampa', 8)
+    elif typ == 'liniowe': s.pudelko(-w/2, w/2, -.055, 0, -.05, .05, 'bialy', 'gd'); s.czworokat([(-w/2, -.055, -.05), (w/2, -.055, -.05), (w/2, -.055, .05), (-w/2, -.055, .05)], 'lampa')
+    elif typ == 'oczka': s.walec((0, -.012, 0), (0, 0, 0), .11, 'bialy', 14, denka=(False, False)); s.walec((0, -.010, 0), (0, -.009, 0), .10, 'lampa', 14, denka=(True, False))
+    elif typ == 'kule':
+        s.walec((0, -.55, 0), (0, 0, 0), .012, 'mosiadz', 6); s.kula((0, -.55, 0), .05, 'mosiadz', 8, 5)
+        for k in range(5): a = k*2*math.pi/5; x, z = .27*math.cos(a), .27*math.sin(a); s.walec((0, -.55, 0), (x, -.6, z), .009, 'mosiadz', 5); s.kula((x, -.68, z), .075, 'lampa', 10, 6)
+    elif typ == 'plafon': s.toczone([(.04, -.12), (.13, -.09), (.17, -.03), (.17, 0)], 'lampa', 14); s.walec((0, -.02, 0), (0, 0, 0), .185, 'bialy', 14, denka=(True, False))
+    elif typ == 'arena': s.pudelko(-.45, .45, -.16, -.04, -.2, .2, '#d7d8d8', 'd'); s.czworokat([(-.43, -.16, -.18), (.43, -.16, -.18), (.43, -.16, .18), (-.43, -.16, .18)], 'lampa'); [s.walec((x, -.04, 0), (x, .25, 0), .008, 'stal', 5) for x in (-.4, .4)]
+    return s
+
+ZASLONY = {'bordo': ('#6a2433|0.9', None), 'granat': ('#28385e|0.9', None), 'zielone': ('#3e6b4b|0.9', None), 'ciemne': ('#3a3440|0.9', None), 'brazowe': ('#6b4a39|0.9', None), 'firana': (None, '#f3f1ea|0.95'), 'firana_pelna': ('#efece2|0.95', '#f3f1ea|0.95'), 'lambrekin': (None, '#f2f0e8|0.95'), 'zolte': ('#d9b45c|0.9', None)}
+def _fald(s, x0, x1, y0, y1, z, kol, a=.035, fale=None):
+    n = fale or max(3, int((x1-x0)/.055)); xs = np.linspace(x0, x1, n*2+1); zs = z+a*np.where(np.arange(n*2+1) % 2, 1, -1)*(.75+.25*np.sin(np.arange(n*2+1)*1.7))
+    for i in range(n*2): s.czworokat([(xs[i], y0, zs[i]), (xs[i+1], y0, zs[i+1]), (xs[i+1], y1, zs[i+1]*.4+z*.6), (xs[i], y1, zs[i]*.4+z*.6)], kol, dwustronny=True)
+@element('zaslona')
+def zaslona(w, h, typ='bordo', dol=.05):
+    """zasłony na jedno okno: w szerokość okna, h wysokość nad podłogą górnej krawędzi (y=0 to podłoga)"""
+    s = Siatka(); W = w/2+.12
+    if typ == 'zaluzje' :
+        s.pudelko(-w/2, w/2, h-.04, h, .02, .06, '#d9cdb4')
+        for k in range(int((h-dol)/.05)): y = h-.05-k*.05; s.czworokat([(-w/2, y-.028, .055), (w/2, y-.028, .055), (w/2, y, .028), (-w/2, y, .028)], '#dccfb2|0.6', dwustronny=True)
+        return s
+    if typ == 'wertikale':
+        s.pudelko(-w/2, w/2, h-.04, h, .02, .07, 'bialy'); n = int(w/.11)
+        for k in range(n): x = -w/2+(k+.5)*w/n; s.czworokat([(x-.045, dol, .025), (x+.03, dol, .07), (x+.03, h-.04, .07), (x-.045, h-.04, .025)], '#e4ddc9|0.8', dwustronny=True)
+        return s
+    if typ == 'rolety':
+        s.pudelko(-w/2, w/2, h-.07, h, .01, .08, 'bialy'); s.czworokat([(-w/2+.02, h-.75, .05), (w/2-.02, h-.75, .05), (w/2-.02, h-.06, .05), (-w/2+.02, h-.06, .05)], '#7fae62|0.85', dwustronny=True); return s
+    z, f = ZASLONY[typ]; s.walec((-W, h+.03, .09), (W, h+.03, .09), .012, 'bialy', 6)
+    if typ == 'lambrekin': _fald(s, -W, W, h-.42, h+.02, .09, f, .02); return s
+    if f: _fald(s, -W, W, max(dol, h-1.75), h+.02, .055, f, .014, int(w/.07))
+    if z: b = w*.15; _fald(s, -W, -W+b, dol, h+.02, .11, z); _fald(s, W-b, W, dol, h+.02, .11, z)
+    return s
+
+# ------------------------------------------------------------------ BALUSTRADY I DROBIAZGI
+@element('balustrada')
+def balustrada(L, dh=0.0, typ='szkolna', h=1.05, prety=.13):
+    """wzdłuż x od 0 do L, wznosi się o dh; słupki pionowe"""
+    s = Siatka(); y = lambda x: dh*x/L; pr, po = {'szkolna': ('#4a2622|0.5', '#3f7a55|0.5'), 'drewno': ('#4a2622|0.5', 'd:sosna'), 'nierdzewna': ('stal', 'chrom'), 'daszek': ('#6b4638|0.6', '#6b4638|0.6')}[typ]
+    def pas(y0, y1, z0, z1, k):
+        A = [(0, y0, z1), (L, y0+dh, z1), (L, y1+dh, z1), (0, y1, z1)]; B = [(L, y0+dh, z0), (0, y0, z0), (0, y1, z0), (L, y1+dh, z0)]; s.czworokat(A, k); s.czworokat(B, k); s.czworokat([(0, y1, z1), (L, y1+dh, z1), (L, y1+dh, z0), (0, y1, z0)], k); s.czworokat([(0, y0, z0), (L, y0+dh, z0), (L, y0+dh, z1), (0, y0, z1)], k)
+        s.czworokat([(0, y0, z0), (0, y0, z1), (0, y1, z1), (0, y1, z0)], k); s.czworokat([(L, y0+dh, z1), (L, y0+dh, z0), (L, y1+dh, z0), (L, y1+dh, z1)], k)
+    pas(h-.045, h, -.028, .028, po if not po.startswith('d:') else '#b9854f|0.45'); pas(h-.075, h-.045, -.02, .02, pr); pas(.09, .115, -.015, .015, pr)
+    if typ == 'nierdzewna':
+        for k in range(1, 5): pas(.115+k*.17, .127+k*.17, -.006, .006, pr)
+        for x in np.linspace(.03, L-.03, max(2, int(L/1.1)+1)): s.walec((x, y(x), 0), (x, y(x)+h-.05, 0), .02, pr, 8, denka=(False, False))
+    elif typ == 'daszek':
+        for x in np.linspace(.02, L-.02, max(2, int(L/1.5)+1)): s.pudelko(x-.02, x+.02, y(x), y(x)+h, -.02, .02, pr)
+        n = int(L/.11); 
+        for k in range(n):
+            x0 = k*L/n; x1 = x0+L/n
+            for a, b in ((x0, x1), (x1, x0)): s.czworokat([(a-.004, .11, 0), (a+.004, .11, 0), (b+.004, h-.08, 0), (b-.004, h-.08, 0)], pr, dwustronny=True)
+    else:
+        for x in np.linspace(.02, L-.02, max(2, int(L/1.2)+1)): s.pudelko(x-.018, x+.018, y(x), y(x)+h-.06, -.018, .018, pr, 'dg')
+        n = max(1, int(L/prety))
+        for k in range(n): x = (k+.5)*L/n; s.pudelko(x-.006, x+.006, y(x)+.11, y(x)+h-.07, -.006, .006, pr, 'dg')
+    return s
+
+@element('szyld')
+def szyld(w, h, wzor, arg=None, gr=.02, ramka=None):
+    """płaska tablica na ścianie: tył w z=0, y=0 na dolnej krawędzi"""
+    s = Siatka(); uv = getattr(SZYLDY, wzor)(*(arg if isinstance(arg, (list, tuple)) else [arg] if arg is not None else [])); s.obraz(-w/2, w/2, 0, h, gr, uv)
+    if ramka: 
+        b = .025; [s.pudelko(*q, 0, gr+.008, ramka, 't') for q in ((-w/2-b, w/2+b, -b, 0), (-w/2-b, w/2+b, h, h+b), (-w/2-b, -w/2, 0, h), (w/2, w/2+b, 0, h))]
+    elif gr > .004: s.pudelko(-w/2, w/2, 0, h, 0, gr-.001, 'jasnoszary', 'ft')
+    return s
+
+@element('parapet')
+def parapet(w, gl=.045):
+    s = Siatka(); s.pudelko(-w/2, w/2, -.035, .004, -.005, gl, '#eae7df|0.4', 't'); return s

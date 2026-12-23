@@ -3,7 +3,7 @@
   "poczatek_EPSG2180": {"E": 434780.0, "N": 584660.0, "H": 37.0},
   "gltf": "x = E - 434780, y = H - 37, z = -(N - 584660); metry, oś Y w górę",
   "czesci": {
-    "A": {"nazwa": "Szkoła – skrzydło A (wzdłuż ulicy)", "p0": [69.2087, -40.5066], "os_x": [0.962984, -0.269558], "obrys_egib": "A",
+    "A": {"nazwa": "Szkoła – skrzydło A (wzdłuż ulicy)", "p0": [69.2087, -40.5066], "os_x": [0.962984, -0.269558], "obrys_egib": "A", "scal": 0.125,
           "grunt": 36.3, "dach": 52.3, "attyka": 52.55},
     "B": {"nazwa": "Szkoła – skrzydło B (półpiętra)", "p0": [47.818, 30.898], "os_x": [0.965758, -0.259446], "obrys_egib": "B",
           "grunt": 36.6, "dach": 50.7, "attyka": 50.95},
