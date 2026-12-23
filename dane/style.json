@@ -24,7 +24,7 @@
     "sala_316": {"kolor_grzejnika": "#8fae85|0.5", "sciana": "w_316", "posadzka": "pcv_szarozielone", "sufit": "kaseton", "skala_sufitu": [1.2, 1.2], "zaslony": "lambrekin", "lampy": "kaseton_raster"},
     "sala_tele1": {"sciana": "w_tele1", "posadzka": "pcv_morskie", "listwa": {"z": [0.85, 1.1], "gr": 0.02, "mat": "drewno_buk"}},
     "sala_tele2": {"sciana": "w_tele2", "posadzka": "pcv_biel", "sufit": "kaseton", "skala_sufitu": [1.2, 1.2], "lampy": "led60"},
-    "cim": {"sciana": "w_cim", "posadzka": "wykladzina_morska", "sufit": "kaseton", "skala_sufitu": [1.2, 1.2], "listwa": {"z": [0.78, 1.02], "gr": 0.02, "mat": "drewno_buk"}, "zaslony": "firana_pelna", "lampy": "kaseton_raster"},
+    "cim": {"grzejnik": "plytowy", "sciana": "w_cim", "posadzka": "wykladzina_morska", "sufit": "kaseton", "skala_sufitu": [1.2, 1.2], "listwa": {"z": [0.78, 1.02], "gr": 0.02, "mat": "drewno_buk"}, "zaslony": "firana_pelna", "lampy": "kaseton_raster"},
     "izba": {"sciana": "w_mahon", "posadzka": "wykladzina_braz", "zaslony": "wertikale_zamkniete", "lampy": "kule"},
     "pc1": {"sciana": "w_jasna", "posadzka": "pcv_szare", "zaslony": "wertikale", "lampy": "liniowe"},
     "pc2": {"sciana": "w_jasna", "posadzka": "pcv_jasne", "zaslony": "brazowe", "lampy": "led60"},
@@ -50,7 +50,9 @@
     "hala_zaplecze": {"sciana": "w_hala_jasna", "posadzka": "tarkett", "sufit": "kaseton", "skala_sufitu": [1.2, 1.2], "lampy": "led60", "grzejnik": "plytowy"},
     "hala_klatka": {"sciana": "w_hala", "posadzka": "tarkett", "sufit": "sufit_bialy", "skala_sciany": [2.4, 3.65], "lampy": null},
     "hala_winda": {"sciana": "w_winda", "posadzka": "guma_czarna", "sufit": "w_winda", "skala_sciany": [1, 1], "lampy": "oczka"},
-    "hala_plyta_widownia": {"sciana": "w_arena", "posadzka": "pcv_widownia", "sufit": "sufit_hali", "lampy": null, "skala_sciany": [2, 2]}
+    "hala_plyta_widownia": {"sciana": "w_arena", "posadzka": "pcv_widownia", "sufit": "sufit_hali", "lampy": null, "skala_sciany": [2, 2]},
+    "korytarzyk": {"sciana": "w_zolta", "posadzka": "panele", "lampy": "plafon"},
+    "przeds_tele": {"bazowy": "hol_sklep", "sufit": "kaseton", "lampy": "led60"}
   },
   "materialy": {
     "tynk_bialy": {"typ": "tynk", "kolor": "#f1f0ec"},
@@ -61,10 +63,10 @@
     "blacha_attyka": {"typ": "gladki", "kolor": "#8f8c86"},
     "papa": {"typ": "papa", "kolor": "#7f7e7b", "skala": [4, 4]},
     "beton": {"typ": "beton", "kolor": "#b3aea4", "skala": [3, 3]},
-    "elewacja": {"typ": "tynk_gruby", "kolor": "#cdbda3", "skala": [3, 3]},
+    "elewacja": {"typ": "tynk_gruby", "kolor": "#d2c3b4", "skala": [3, 3]},
     "elewacja_szczyt": {"typ": "tynk_gruby", "kolor": "#bdb09a", "skala": [3, 3]},
-    "el_pilaster": {"typ": "tynk_gruby", "kolor": "#dcd5c6", "skala": [3, 3]},
-    "el_panel": {"typ": "tynk_gruby", "kolor": "#cba982", "skala": [3, 3]},
+    "el_pilaster": {"typ": "tynk_gruby", "kolor": "#dfdbd2", "skala": [3, 3]},
+    "el_panel": {"typ": "tynk_gruby", "kolor": "#d0b5a4", "skala": [3, 3]},
     "el_cokol": {"typ": "beton", "kolor": "#8d877d", "skala": [3, 3]},
     "el_krem": {"typ": "tynk_gruby", "kolor": "#eadfb4", "skala": [3, 3]},
     "el_int_panel": {"typ": "tynk_gruby", "kolor": "#e0bf73", "skala": [3, 3]},
@@ -73,7 +75,7 @@
     "w_korytarz": {"typ": "sciana", "pasy": [[0, 0.12, "#cdbfa6"], [0.12, 1.1, "#ead2c2"], [1.1, 2.55, "#e8ccae"], [2.55, 3.3, "#f3f2ee"]]},
     "w_losos": {"typ": "sciana", "pasy": [[0, 0.12, "#cdbfa6"], [0.12, 2.35, "#eec4a4"], [2.35, 3.3, "#f3f2ee"]]},
     "w_hol": {"typ": "sciana", "pasy": [[0, 0.12, "#c3b8a4"], [0.12, 2.5, "#efe3cb"], [2.5, 3.3, "#f4f3ef"]]},
-    "w_pomarancz": {"typ": "sciana", "pasy": [[0, 0.1, "#cf8f55"], [0.1, 2.3, "#f0b878"], [2.3, 3.3, "#f3f1ec"]]},
+    "w_pomarancz": {"typ": "sciana", "pasy": [[0, 0.1, "#c98440"], [0.1, 2.3, "#ecab55"], [2.3, 3.3, "#f3efe4"]]},
     "w_wiatrolap": {"typ": "boazeria", "kolor": "#e9ebe5", "deska": 0.1, "gora": 3.3, "fuga": 0.88},
     "w_klatka": {"typ": "sciana", "pasy": [[0, 3.3, "#f0e2d2"]]},
     "w_biuro": {"typ": "sciana", "pasy": [[0, 0.08, "#b7ab97"], [0.08, 2.2, "#ece5d5"], [2.2, 3.3, "#f4f3ef"]]},
@@ -158,6 +160,11 @@
     "el_int_bialy": {"typ": "tynk_gruby", "kolor": "#e7e4db"},
     "el_int_pole": {"typ": "tynk_gruby", "kolor": "#e2cf9b"},
     "sufit_hali": {"typ": "tynk", "kolor": "#f0e9e2", "skala": [2, 2]},
-    "zolto_czarny": {"typ": "gladki", "kolor": "#d8b21e"}
+    "zolto_czarny": {"typ": "gladki", "kolor": "#d8b21e"},
+    "plytki_schody": {"typ": "plytki", "kolor": "#8c5847", "fuga": "#6b4236", "plytka": 0.3, "skala": [1.5, 1.5]},
+    "nosek_braz": {"typ": "gladki", "kolor": "#70463a"},
+    "plytki_wejscie": {"typ": "plytki", "kolor": "#b8ad9b", "fuga": "#8d8576", "plytka": 0.25, "skala": [2, 2]},
+    "el_zolty": {"typ": "tynk", "kolor": "#e9da98"},
+    "w_zolta": {"typ": "sciana", "pasy": [[0, 0.08, "#b79a6a"], [0.08, 2.3, "#f0d9a0"], [2.3, 3.3, "#f3f1ec"]]}
   }
 }

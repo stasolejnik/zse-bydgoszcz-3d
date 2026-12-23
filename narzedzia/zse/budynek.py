@@ -24,6 +24,7 @@ class Pokoj:
         self.id = d['id']; self.dane = d; self.kond = kond
         po = Polygon(d['obrys']) if len(d['obrys'][0]) == 2 and len(d['obrys']) > 2 else box(*d['obrys'][0], *d['obrys'][1])
         for w in d.get('wneki', []): po = po.union(box(min(w[0], w[2]), min(w[1], w[3]), max(w[0], w[2]), max(w[1], w[3])))
+        if d.get('wneki'): po = po.simplify(1e-6)          # wnęka w linii ściany nie dzieli jej na dwie, więc okno na styku zostaje oknem
         for w in d.get('slupy', []): po = po.difference(box(*w))
         self.pilastry = []
         for q in d.get('pilastry', []):          # {strona, os:[...], szer, gl}: występy ścian przy oknach

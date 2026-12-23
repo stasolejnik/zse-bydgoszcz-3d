@@ -16,7 +16,7 @@ def lisc(s, p0, az, dl, szer, wznios=60.0, zwis=80.0, kol='lisc', seg=3):
 @element('krzew')
 def krzew(h=.5, r=.35, n=14, dl=.32, szer=.06, kol='lisc|lisc2', ziarno=0):
     """kępa liści wyrastająca z ziemi"""
-    s = Siatka(); g = np.random.default_rng(ziarno+71); k = kol.split('|') if not kol.startswith('#') else [kol]
+    s = Siatka(); g = np.random.default_rng(ziarno+71); k = kol if isinstance(kol, (list, tuple)) else kol.split('|') if not kol.startswith('#') else [kol]
     for i in range(n):
         a = i*2.399+g.uniform(-.25, .25); u = (i+.5)/n; b = r*.35*math.sqrt(u); y = h*.45*(1-u)*g.uniform(.6, 1.1); p = (b*math.cos(a), y, b*math.sin(a))
         if y > .06: s.walec((p[0]*.4, 0, p[2]*.4), p, .006, '#5d7a45|0.7', 4, denka=(False, False))
@@ -41,17 +41,17 @@ def oczko_wodne(w=1.9, d=3.87, a=.5, b=.88, cx=-.08, cz=-.35):
     for i in range(24):                                                # otoczaki na brzegu
         t = (i+g.uniform(-.3, .3))*2*math.pi/24; r = g.uniform(.055, .115); s.kula((cx+(a+.05)*math.cos(t), zi+r*.12, cz+(b+.05)*math.sin(t)), r, ['#8c8880|0.8', '#6f6d69|0.8', '#a59d90|0.8', '#7d746a|0.8'][g.integers(4)], 7, 4, g.uniform(.45, .7))
     wolne = lambda x, z, m: ((x-cx)/(a+m))**2+((z-cz)/(b+m))**2 > 1 and abs(x) < X-.07 and abs(z) < Z-.08
-    for x, z, h in ((.62, -1.66, .5), (.28, -1.7, .42), (.74, -1.25, .46), (-.1, -1.72, .34)): s.wstaw(krzew(h, .4, 13, .36, .062, 'lisc|lisc2', int(x*100) % 50), x, zi, z)       # szerokolistne przy obrzeżu od strony holu
+    for x, z, h in ((.62, -1.66, .5), (.28, -1.7, .42), (.74, -1.25, .46), (-.1, -1.72, .34)): s.wstaw(krzew(h, .4, 15, .36, .066, ('#3a6231|0.7', '#4b7639|0.7'), int(x*100) % 50), x, zi, z)       # szerokolistne przy obrzeżu od strony holu
     n = 0
-    while n < 30:                                                       # zwarta, ciemniejsza zieleń dookoła wody
+    while n < 46:                                                       # zwarta, ciemniejsza zieleń dookoła wody
         x, z = g.uniform(-X, X), g.uniform(-Z, Z)
         if not wolne(x, z, .16): continue
-        h = g.uniform(.2, .34)+(.22 if z > 1.0 else 0); s.wstaw(krzew(h, .3, 9, g.uniform(.15, .24), .038, ['#3e6335|0.75', '#4a7340|0.75', '#345730|0.75'][n % 3], n), x, zi, z); n += 1
-    for i in range(170):                                               # drobne liście płożące
+        h = g.uniform(.2, .34)+(.22 if z > 1.0 else 0); s.wstaw(krzew(h, .3, 9, g.uniform(.15, .24), .038, ['#2f5229|0.75', '#3b6334|0.75', '#274824|0.75'][n % 3], n), x, zi, z); n += 1
+    for i in range(240):                                               # drobne liście płożące
         x, z = g.uniform(-X, X), g.uniform(-Z, Z)
         if not wolne(x, z, .03): continue
         t = g.uniform(0, 6.28); r = g.uniform(.03, .055); y = zi+g.uniform(.02, .09); c, q = math.cos(t)*r, math.sin(t)*r
-        s.czworokat([(x-c, y, z-q), (x+q*.6, y+.012, z-c*.6), (x+c, y+.004, z+q), (x-q*.6, y+.012, z+c*.6)], ['#4f7d3f|0.75', '#3c6a38|0.75', '#6b9450|0.75'][i % 3], dwustronny=True)
+        s.czworokat([(x-c, y, z-q), (x+q*.6, y+.012, z-c*.6), (x+c, y+.004, z+q), (x-q*.6, y+.012, z+c*.6)], ['#3b6431|0.75', '#2f562c|0.75', '#50783d|0.75'][i % 3], dwustronny=True)
     return s
 
 @element('ryba')

@@ -36,16 +36,18 @@ def polska(d, x, y, s, wyp, obr, gr=2):
 
 class Szyldy:
     def __init__(self, W=2048, H=2048):
-        self.W, self.H = W, H; self.im = Image.new('RGB', (W, H), (214, 212, 206)); self.x = 2; self.y = 2; self.wys = 0; self.r = {}
+        self.W, self.H = W, H; self.im = Image.new('RGB', (W, H), (214, 212, 206)); self.y = 2; self.polki = []; self.r = {}
     def daj(self, klucz, w, h, rysuj):
         """zwraca (u0,v0,u1,v1); rysuj(obraz_d, w, h, im) wywoływane raz"""
         if klucz in self.r: return self.r[klucz]
         w, h = int(w), int(h)
-        if self.x + w + 2 > self.W: self.x = 2; self.y += self.wys + 4; self.wys = 0
-        if self.y + h + 2 > self.H: raise RuntimeError(f'atlas szyldów pełny przy {klucz}')
+        P = min((q for q in self.polki if h <= q[1] <= h*1.3+6 and q[2]+w+2 <= self.W), key=lambda q: q[1], default=None)      # półki [y, wysokość, zajęte x]
+        if P is None: P = [self.y, h, 2]; self.polki.append(P); self.y += h+4
+        x, y = P[2], P[0]; P[2] += w+4
+        if y + h + 2 > self.H: raise RuntimeError(f'atlas szyldów pełny przy {klucz}')
         im = Image.new('RGB', (w*2, h*2), 'white'); d = ImageDraw.Draw(im); im2 = rysuj(d, w*2, h*2, im); im = (im2 or im).resize((w, h), Image.LANCZOS)
-        a = np.asarray(im); b = np.pad(a, ((2, 2), (2, 2), (0, 0)), 'edge'); self.im.paste(Image.fromarray(b), (self.x-2, self.y-2))
-        self.r[klucz] = ((self.x+.5)/self.W, (self.y+.5)/self.H, (self.x+w-.5)/self.W, (self.y+h-.5)/self.H); self.x += w + 4; self.wys = max(self.wys, h); return self.r[klucz]
+        a = np.asarray(im); b = np.pad(a, ((2, 2), (2, 2), (0, 0)), 'edge'); self.im.paste(Image.fromarray(b), (x-2, y-2))
+        self.r[klucz] = ((x+.5)/self.W, (y+.5)/self.H, (x+w-.5)/self.W, (y+h-.5)/self.H); return self.r[klucz]
     # ------- gotowe wzory
     def tabliczka(self, tekst, tlo='#1f3f7a', kol='white', w=96, h=48, font='sansb'):
         def r(d, W, H, im): d.rectangle((0, 0, W, H), fill=tlo); d.rectangle((3, 3, W-4, H-4), outline=kol, width=2); napis(d, tekst, (W*.07, H*.1, W*.93, H*.9), font, kol)
@@ -105,6 +107,13 @@ class Szyldy:
             im.paste(w2, (0, 0), msk); d.line(q+[q[0]], fill='#a03a2c', width=6)
             for x, y in ((.43, .31), (.63, .44), (.47, .09), (.33, .4), (.35, .66), (.55, .83), (.53, .55)): d.ellipse((W*x-7, H*y-7, W*x+7, H*y+7), fill='#b3302a')
         return self.daj(('mapa', nr), w, h, r)
+    def krajobraz(self, nr=0, w=72, h=48):
+        def r(d, W, H, im):
+            g = np.random.default_rng(nr % 6+40); a, b, c = [('#7fb2dd', '#e8eef2', '#4f7f4a'), ('#e58a5a', '#f6d79a', '#5a4a5e'), ('#4f8fcf', '#cfe4f4', '#8a7a5a'), ('#8f5f9a', '#f2b58a', '#2f3a52'), ('#6fa8d8', '#f4f4ee', '#3f7f8a'), ('#3f6fa8', '#bfd8ea', '#6f8f4a')][nr % 6]; k = [np.array(Image.new('RGB', (1, 1), q).getpixel((0, 0)), float) for q in (a, b)]
+            for y in range(H): u = min(1, y/(H*.62)); d.line((0, y, W, y), fill=tuple(int(v) for v in k[0]*(1-u)+k[1]*u))
+            for t in range(3): y0 = H*(.55+.12*t); q = [(0, H)]+[(W*i/10, y0+H*.12*g.uniform(-1, 1)) for i in range(11)]+[(W, H)]; d.polygon(q, fill=tuple(int(v*(1-.18*t)) for v in Image.new('RGB', (1, 1), c).getpixel((0, 0))))
+            if nr % 2: [d.rectangle((W*(.1+.12*i), H*g.uniform(.3, .55), W*(.18+.12*i), H*.75), fill=c) for i in range(7)]
+        return self.daj(('kraj', nr % 6), w, h, r)
     def zegar(self):
         def r(d, W, H, im):
             d.rectangle((0, 0, W, H), fill='#f4f3ef'); 

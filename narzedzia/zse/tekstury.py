@@ -65,8 +65,8 @@ def tekstura(nazwa, m, px=512):
         n = np.repeat(szum(rng, 16, 512, 1.0), 16, 0)*0.02 + np.repeat(szum(rng, 256, 32, 0.6), 16, 1)*0.055
         return (np.clip(k*(1 + n[..., None]), 0, 1)*255).round().astype(np.uint8)
     if t == 'pcv':
-        k2 = hexrgb(m['kolor2']); a = szum(rng, H, W, 0.7, 20); b = szum(rng, H, W, 0.5, 40); img = np.ones((H, W, 3))*k
-        img = np.where((a > 0.9)[..., None], k2, img); img = np.where((b > 1.6)[..., None], np.minimum(k*1.08, 1), img)
+        k2 = k+(hexrgb(m['kolor2'])-k)*.55; a = szum(rng, H, W, 0.7, 20); b = szum(rng, H, W, 0.5, 40); img = np.ones((H, W, 3))*k
+        img = np.where((a > 0.9)[..., None], k2, img); img = np.where((b > 1.6)[..., None], np.minimum(k*1.035, 1), img)
         img *= 1 + szum(rng, H, W, 2.2)[..., None]*0.010; return (np.clip(img, 0, 1)*255).round().astype(np.uint8)
     if t == 'wykladzina':
         n = szum(rng, H, W, 0.2, 60)*0.10 + szum(rng, H, W, 1.5)*0.03; return (np.clip(k*(1 + n[..., None]), 0, 1)*255).round().astype(np.uint8)

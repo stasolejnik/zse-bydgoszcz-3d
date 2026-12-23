@@ -18,7 +18,7 @@ def buduj_schody(cz, k, grupa=None):
                 q, r = (r, q) if self_lewa(q, r, np.array(P(-zw, 0))) < 0 else (q, r)
                 zb.sciana(u, q, r, zt-dz, zt, mat, G, W, skala=(1.5, 1.5), pok=pok, kolizja=False)
                 # noski
-                nl, nh = (x0, x0+zw*.045) ; nl, nh = min(nl, nh), max(nl, nh); zb.wielokat(u, box(*P(nl, w0), *P(nh, w1)) if os_x else box(w0, nl, w1, nh), zt+.002, 'nosek', G, W, pok=pok, kolizja=False)
+                nl, nh = (x0, x0+zw*.045) ; nl, nh = min(nl, nh), max(nl, nh); zb.wielokat(u, box(*P(nl, w0), *P(nh, w1)) if os_x else box(w0, nl, w1, nh), zt+.002, S.get('listwa', 'nosek') if i == n-1 else S.get('nosek', 'nosek'), G, W, pok=pok, kolizja=False)
             # spód i boki
             gl = lambda a, w, z: u.gl(np.array(P(a, w), float), z)
             A, B, C, D = gl(a0, w0, z0-GR*.2), gl(a0, w1, z0-GR*.2), gl(a1, w1, z1-GR), gl(a1, w0, z1-GR); q = [A, B, C, D]; nrm = np.cross(q[1]-q[0], q[2]-q[0])
@@ -32,7 +32,7 @@ def buduj_schody(cz, k, grupa=None):
             w = w1-.04 if np.mean(b[sz]) < sr else w0+.04; L = abs(a1-a0); 
             if S.get('balustrada', 'szkolna'): zb.element('balustrada', u, P(a0, w), z0+dz*.5, 0 if (os_x and zw > 0) else 180 if os_x else (90 if zw > 0 else -90), W, G, pok, L=round(L, 3), dh=round(z1-z0, 3), typ=S.get('balustrada', 'szkolna'))
         for s in S.get('spoczniki', []):
-            x0, y0, x1, y1 = s['obrys']; pl = box(x0, y0, x1, y1); zb.wielokat(u, pl, s['z'], mat, G, W, skala=(1.5, 1.5), pok=pok); zb.wielokat(u, pl, s['z']-GR, 'tynk_bialy', G, W, gora=False, skala=(2, 2), pok=pok)
+            x0, y0, x1, y1 = s['obrys']; pl = box(x0, y0, x1, y1); zb.wielokat(u, pl, s['z'], s.get('mat', mat), G, W, skala=(2, 2) if 'mat' in s else (1.5, 1.5), pok=pok); zb.wielokat(u, pl, s['z']-GR, 'tynk_bialy', G, W, gora=False, skala=(2, 2), pok=pok)
             if os_x: xk = x0 if min(b['x0'] for b in S['biegi']) < x0 else x1; a, b = (xk, y0), (xk, y1); kier = (-1 if xk == x0 else 1, 0)
             else: yk = y0 if min(b['y0'] for b in S['biegi']) < y0 else y1; a, b = (x0, yk), (x1, yk); kier = (0, -1 if yk == y0 else 1)
             a, b = np.array(a, float), np.array(b, float)

@@ -134,13 +134,17 @@ def lada(w=3.0, d=.45, h=1.05, kol='d:orzech', blat='d:brzoza'): s = Siatka(); s
 
 # ------------------------------------------------------------------ SZAFY, REGAŁY, GABLOTY
 @element('szafa')
-def szafa(w=.9, h=1.9, d=.42, kol='d:buk', typ='pelna', n=2, tresc='ksiazki'):
+def szafa(w=.9, h=1.9, d=.42, kol='d:buk', typ='pelna', n=2, tresc='ksiazki', tlo=None):
     """typ: pelna, szklana (góra przeszklona), szuflady, rack"""
     s = Siatka(); s.pudelko(-w/2, w/2, 0, h, -d/2, d/2-.02, kol, 'd' if typ != 'szklana' else 'df')
     if typ == 'szklana':
-        s.pudelko(-w/2, w/2, 0, h*.42, -d/2+.01, d/2-.02, kol, 'dt'); s.czworokat([(-w/2+.02, h*.42, -d/2+.02), (w/2-.02, h*.42, -d/2+.02), (w/2-.02, h-.02, -d/2+.02), (-w/2+.02, h-.02, -d/2+.02)], kol)
+        s.pudelko(-w/2, w/2, 0, h*.42, -d/2+.01, d/2-.02, kol, 'dt'); s.czworokat([(-w/2+.02, h*.42, -d/2+.02), (w/2-.02, h*.42, -d/2+.02), (w/2-.02, h-.02, -d/2+.02), (-w/2+.02, h-.02, -d/2+.02)], tlo or kol)
         for j in range(4):
             y = h*.42+.02+j*(h*.58-.04)/4; s.pudelko(-w/2+.02, w/2-.02, y-.01, y+.01, -d/2+.02, d/2-.05, kol, 'lpt'); g = np.random.default_rng(int(w*100)+j); x = -w/2+.05
+            if tresc == 'zdjecia':
+                m = max(1, int((w-.08)/.36)); b = (w-.08)/m
+                for i in range(m): q = -w/2+.04+(i+.5)*b; s.obraz(q-.14, q+.14, y+.03, y+.03+min(.19, h*.145-.05), -d/2+.03, SZYLDY.krajobraz(i*3+j+int(w*10))); (i+j) % 3 == 0 and s.pudelko(q-.06, q+.08, y+.01, y+.05+.05*g.random(), .0, .1, ['#d9d6cc|0.6', '#b98f45|0.5', '#7d8f9c|0.6'][g.integers(3)], 'd')
+                continue
             while x < w/2-.26 and tresc == 'sprzet': b = g.uniform(.14, .3); s.pudelko(x, x+b, y+.01, y+.01+g.uniform(.1, h*.145-.06), -d/2+.05, d/2-.1, ['#cfd2d0|0.5', '#3a3d42|0.5', '#c4b89a|0.6', '#6d7f8c|0.5', '#d9d3c2|0.6'][g.integers(5)], 'dt'); x += b+g.uniform(.02, .08)
             while x < w/2-.1 and tresc != 'sprzet': b = g.uniform(.03, .09); hh = g.uniform(.12, .24); s.pudelko(x, x+b, y+.01, y+.01+hh, -d/2+.05, d/2-.12, ['#c9b48a|0.7', '#8a5a48|0.7', '#5f7f98|0.7', '#e4e0d4|0.7', '#6f8a68|0.7', '#3f4a5e|0.7'][g.integers(6)], 'dt'); x += b+(g.uniform(.0, .06) if g.random() < .5 else .004)
         _szyba(s, -w/2+.02, w/2-.02, h*.42, h-.02, d/2-.025); [s.pudelko(x-.02, x+.02, h*.42, h, d/2-.03, d/2-.012, kol, 't') for x in (-w/2+.02, 0, w/2-.02)]; s.pudelko(-w/2, w/2, h-.05, h, d/2-.03, d/2-.012, kol, 't')
@@ -195,7 +199,7 @@ def tablica(w=3.0, h=1.2, typ='zielona', tekst='', skrzydla=0, ramka_kol=None):
             else: s.wstaw(m, -w/2-.03-b*math.cos(math.radians(28)), 0, .03+b*math.sin(math.radians(28)), 28)
     return s
 @element('korkowa')
-def korkowa(w=1.6, h=1.0, nr=0, ramka_kol='d:buk'): s = Siatka(); s.obraz(-w/2, w/2, 0, h, .018, SZYLDY.korek(nr % 6, int(200*min(w/h, 2)), 200 if w/h < 2 else int(400*h/w))); ramka(s, -w/2-.03, w/2+.03, -.03, h+.03, 0, .035, .03, ramka_kol); return s
+def korkowa(w=1.6, h=1.0, nr=0, ramka_kol='d:buk'): s = Siatka(); s.obraz(-w/2, w/2, 0, h, .018, SZYLDY.korek(nr % 6, max(160, round(2.5*min(w/h, 2))*80), 200 if w/h < 2 else max(80, round(10*h/w)*40))); ramka(s, -w/2-.03, w/2+.03, -.03, h+.03, 0, .035, .03, ramka_kol); return s
 @element('ekran_proj')
 def ekran_proj(w=2.0, h=1.5, tekst=None): 
     s = Siatka(); s.walec((-w/2-.06, h+.05, .06), (w/2+.06, h+.05, .06), .045, 'bialy', 10); 
@@ -203,8 +207,8 @@ def ekran_proj(w=2.0, h=1.5, tekst=None):
     else: s.czworokat([(-w/2, 0, .06), (w/2, 0, .06), (w/2, h, .06), (-w/2, h, .06)], '#f3f4f3|0.7')
     s.czworokat([(w/2, 0, .055), (-w/2, 0, .055), (-w/2, h, .055), (w/2, h, .055)], '#d5d6d5|0.7'); s.pudelko(-w/2, w/2, -.03, 0, .05, .07, 'plastik_czarny'); return s
 @element('tv')
-def tv(w=1.1, nr=2, stojak=False, tekst=None):
-    s = Siatka(); h = w*.57; y0 = 1.0 if stojak else 0; s.pudelko(-w/2, w/2, y0, y0+h, .03, .08, 'plastik_czarny'); s.obraz(-w/2+.015, w/2-.015, y0+.02, y0+h-.015, .081, SZYLDY.ekran_tekst(tekst) if tekst else SZYLDY.pulpit(nr))
+def tv(w=1.1, nr=2, stojak=False, tekst=None, wyl=False):
+    s = Siatka(); h = w*.57; y0 = 1.0 if stojak else 0; s.pudelko(-w/2, w/2, y0, y0+h, .03, .08, 'plastik_czarny'); s.czworokat([(-w/2+.015, y0+.02, .081), (w/2-.015, y0+.02, .081), (w/2-.015, y0+h-.015, .081), (-w/2+.015, y0+h-.015, .081)], 'ekran') if wyl else s.obraz(-w/2+.015, w/2-.015, y0+.02, y0+h-.015, .081, SZYLDY.ekran_tekst(tekst) if tekst else SZYLDY.pulpit(nr))
     if stojak: s.pudelko(-.03, .03, .05, y0+.3, -.02, .03, 'plastik_czarny'); s.pudelko(-.45, .45, 0, .05, -.05, .0, 'plastik_czarny'); [s.pudelko(x-.025, x+.025, 0, .05, -.3, .3, 'plastik_czarny') for x in (-.42, .42)]
     return s
 @element('projektor')
@@ -338,18 +342,6 @@ def panel_lab(w=1.5, d=.75, h=.76, kol='#e4e1d6|0.5', monitor_=False, nr=0):
 def laptop(nr=0):
     s = Siatka(); s.pudelko(-.17, .17, 0, .02, -.02, .22, '#3a3d42|0.5', 'd'); s.pudelko(-.155, .155, .02, .022, .02, .14, 'plastik_czarny', 'd'); u0, v0, u1, v1 = SZYLDY.pulpit(nr); b = -.09
     s.czworokat([(-.17, .02, -.02), (.17, .02, -.02), (.17, .24, b), (-.17, .24, b)], 'plastik_czarny', dwustronny=True); s.czworokat([(-.16, .032, -.0195), (.16, .032, -.0195), (.16, .232, b+.0045), (-.16, .232, b+.0045)], None, 'szyldy', uv=np.array([(u0, v1), (u1, v1), (u1, v0), (u0, v0)])); return s
-@element('stojak_rack')
-def stojak_rack(h=2.0, w=.55, ziarno=0):
-    """otwarty stojak 19 cali z urządzeniami sieciowymi i kablami"""
-    s = Siatka(); g = np.random.default_rng(ziarno+5); k = '#2b2d31|0.5'
-    for x in (-w/2, w/2-.04): s.pudelko(x, x+.04, .05, h, -.04, .04, k); s.pudelko(x-.02, x+.06, 0, .05, -.32, .32, k)
-    s.pudelko(-w/2, w/2, h-.05, h, -.04, .04, k); y = .22
-    while y < h-.2:
-        b = g.choice([.044, .044, .088]); q = ['plastik_czarny', '#2d5f8a|0.4', '#c9ccca|0.45', '#3f454c|0.45'][g.integers(4)]; s.pudelko(-w/2+.045, w/2-.045, y, y+b-.004, -.2, .05, q)
-        for i in range(8): x = -w/2+.08+i*.045; s.pudelko(x, x+.03, y+.012, y+.03, .05, .052, '#14161a|0.4', 't')
-        if g.random() < .6: x = g.uniform(-w/4, w/4); s.rura([(x, y+.02, .055), (x+g.uniform(-.05, .05), y-.08, .12), (w/2-.05, y-.2, .08)], .005, ['zolty', '#3b7dc4|0.6', '#d9d9d4|0.6'][g.integers(3)], 4)
-        y += b+g.choice([0, .0, .05, .11])
-    return s
 @element('wozek_narzedziowy')
 def wozek_narzedziowy(w=.9, h=1.55):
     """stolik na kółkach z perforowaną płytą na narzędzia"""
@@ -359,12 +351,6 @@ def wozek_narzedziowy(w=.9, h=1.55):
         for j in range(5): x = -w/2+.06+i*.09; y = .93+j*.12; s.pudelko(x-.012, x+.012, y-.012, y+.012, -.225, -.224, '#5c6469|0.6', 't')
     for i, q in enumerate((-.3, -.18, -.05, .1, .24)): s.pudelko(q*w-.012, q*w+.012, 1.12, 1.12+.12+.03*(i % 3), -.224, -.2, ['czerwony', 'niebieski', 'zolty', 'czarny', 'czerwony'][i], 't')
     return s
-@element('stelaz_reeco')
-def stelaz_reeco(w=1.8, d=.8, h=.75, nr=0):
-    """biały blat na czarnych nogach T z aluminiowym stelażem i dwoma monitorami"""
-    s = Siatka(); s.wstaw(stol(w, d, h, '#f3f3f1|0.35', 'plastik_czarny', 'T', .03)); [s.pudelko(x-.02, x+.02, h, h+.75, -d/2+.04, -d/2+.08, 'alu') for x in (-w/2+.05, w/2-.05)]; s.pudelko(-w/2+.05, w/2-.05, h+.42, h+.445, -d/2+.0, -d/2+.3, 'jasnoszary'); s.pudelko(-w/2+.05, w/2-.05, h+.71, h+.75, -d/2+.04, -d/2+.08, 'alu')
-    for i, x in enumerate((-w*.24, w*.24)): _monitor(s, x, h, -.05, 0, nr+i); _klaw(s, x-.03, h, d*.25)
-    s.pudelko(-w*.35, -w*.1, h+.445, h+.53, -d/2+.03, -d/2+.25, '#2b2e33|0.5'); s.pudelko(w*.05, w*.3, h+.445, h+.51, -d/2+.03, -d/2+.25, '#8d9499|0.5'); [s.pudelko(-w*.33+j*.035, -w*.33+j*.035+.012, h+.47, h+.485, -d/2+.25, -d/2+.253, '#58d06a|0.4|0|0.7', 't') for j in range(6)]; return s
 @element('okablowanie')
 def okablowanie(L=.8, kol='zolty', ziarno=0):
     s = Siatka(); g = np.random.default_rng(ziarno)
@@ -431,10 +417,10 @@ def portal(w=4.5, h=3.0, b=.22, gr=.03, kol='#5a3429|0.5', gora=0.0):
     return s
 @element('belka_napis')
 def belka_napis(w=4.6, h=.42, tekst='50-LECIE ELEKTRONIKA'):
-    s = Siatka(); s.pudelko(-w/2, w/2, 0, h, 0, .06, '#4d2c24|0.5', 't')
+    s = Siatka(); s.pudelko(-w/2, w/2, 0, h, 0, .06, '#241c1b|0.5', 't')
     def r(d, W, H, im):
         from .szyldy import napis
-        d.rectangle((0, 0, W, H), fill='#4d2c24'); napis(d, tekst, (W*.03, H*.1, W*.97, H*.9), 'sansb', '#d5d3cc')
+        d.rectangle((0, 0, W, H), fill='#241c1b'); napis(d, tekst, (W*.03, H*.1, W*.97, H*.9), 'sansb', '#c8463c')
     s.obraz(-w/2+.1, w/2-.1, .04, h-.04, .062, SZYLDY.daj(('belka', tekst), 384, 32, r)); return s
 @element('sciana_1968')
 def sciana_1968(w=3.4, h=2.95):

@@ -25,6 +25,7 @@ function wczytaj(gltf, lm) {
     const k = m.uuid + arch; if (mat.has(k)) return mat.get(k); let n;
     if (m.map) m.map.anisotropy = 8;
     if (m.name.startsWith('szklo') || m.name === 'woda') { n = new THREE.MeshPhongMaterial({ color: m.color, transparent: m.transparent, opacity: m.opacity, side: m.side, shininess: 120, specular: '#8899aa', depthWrite: !m.transparent }); }
+    else if (m.name === 'firana') n = new THREE.MeshLambertMaterial({ color: m.color, transparent: true, opacity: m.opacity, side: THREE.DoubleSide, depthWrite: false });
     else if (arch) n = new THREE.MeshBasicMaterial({ map: m.map, lightMap: lm, lightMapIntensity: 1.2 * Math.PI });
     else n = new THREE.MeshLambertMaterial({ map: m.map, emissive: m.emissive, emissiveMap: m.emissiveMap, side: m.side });
     mat.set(k, n); return n;
@@ -35,7 +36,8 @@ function wczytaj(gltf, lm) {
     const arch = !!o.geometry.attributes.uv1, gr = (o.parent.name.match(/^(A|B|C|D)/) || ['x'])[0], k = [o.material.uuid, arch, w].join(), g = o.geometry.clone().applyMatrix4(o.matrixWorld);
     if (!kosze.has(k)) kosze.set(k, { m: material(o.material, arch), w, l: [] }); kosze.get(k).l.push(g);
   });
-  for (const { m, w, l } of kosze.values()) { const o = new THREE.Mesh(mergeGeometries(l), m); o.matrixAutoUpdate = false; o.renderOrder = m.transparent ? 2 : 0; (warstwy[w] ||= new THREE.Group()).add(o); }
+  const zwolnij = function () { this.array = null; };       // po wysłaniu do karty graficznej kopia w pamięci jest zbędna
+  for (const q of kosze.values()) { const { m, w, l } = q, geo = mergeGeometries(l), o = new THREE.Mesh(geo, m); q.l = null; geo.computeBoundingSphere(); for (const at of [...Object.values(geo.attributes), geo.index]) at?.onUpload(zwolnij); o.matrixAutoUpdate = false; o.renderOrder = m.transparent ? 2 : 0; (warstwy[w] ||= new THREE.Group()).add(o); }
   Object.values(warstwy).forEach(g => scena.add(g));
   for (const o of [...drzwi, ...ryby]) { let w = 'zdjecia'; for (let q = o; q; q = q.parent) if (q.userData.warstwa) w = q.userData.warstwa; (o.isMesh ? [o] : o.children).forEach(c => c.material = material(c.material, false)); (warstwy[w] ||= new THREE.Group()).add(o); o.updateMatrixWorld(); }
   for (const o of drzwi) { o.k0 = o.rotation.y; o.p0 = o.position.clone(); o.s = 0; o.sr = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()); }

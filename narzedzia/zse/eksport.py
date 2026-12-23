@@ -67,7 +67,7 @@ def swiatlo(zb, prob=48):
             q = shapely.contains_xy(p.poly, s, t)
             if q.any(): s, t, px, py = s[q], t[q], px[q], py[q]
         O.append(p.o+s[:, None]*p.S+t[:, None]*p.T); N.append(np.tile(p.n, (len(s), 1))); X.append(px); Y.append(py); uv2[i] = np.stack([(a+p.st[:, 0]/m[0]*w)/SZER, (b+p.st[:, 1]/m[1]*h)/H], 1)
-    O, N, X, Y = np.vstack(O), np.vstack(N), np.concatenate(X), np.concatenate(Y); sc = Scena(zb, pomin=('ryba', 'skrzydlo')); rng = np.random.default_rng(7); I = np.zeros(len(O))
+    O, N, X, Y = np.vstack(O), np.vstack(N), np.concatenate(X), np.concatenate(Y); sc = Scena(zb, pomin=('ryba', 'skrzydlo', 'tiul')); rng = np.random.default_rng(7); I = np.zeros(len(O))
     a = np.where(np.abs(N[:, 1:2]) < .9, [[0, 1., 0]], [[1., 0, 0]]); e1 = np.cross(a, N); e1 /= np.linalg.norm(e1, axis=1)[:, None]; e2 = np.cross(N, e1)
     for k in range(prob):
         r, f = (k+rng.random(len(O)))/prob, (k*.61803+rng.random(len(O))*.15)*2*np.pi; q = np.sqrt(r); D = e1*(q*np.cos(f))[:, None]+e2*(q*np.sin(f))[:, None]+N*np.sqrt(1-r)[:, None]; id_, t, _, _ = sc.traf(O+N*.012, D); tr = id_ >= 0
@@ -76,7 +76,7 @@ def swiatlo(zb, prob=48):
     L = np.clip(A/1.2, 0, 1); S = np.where(L <= .0031308, L*12.92, 1.055*L**(1/2.4)-.055); print('  światło', len(O), 'tekseli', SZER, H); return Image.fromarray((S*255).round().astype(np.uint8)), uv2
 
 # ---------------------------------------------------------------- zapis
-BEZ_KOLIZJI = {'skrzydlo', 'oscieznica', 'lampa', 'parapet', 'krzeslo', 'kosz', 'portal', 'zaslona', 'ryba', 'grzejnik', 'mata', 'wycieraczka', 'szyld', 'okablowanie'}
+BEZ_KOLIZJI = {'skrzydlo', 'oscieznica', 'lampa', 'parapet', 'krzeslo', 'kosz', 'portal', 'zaslona', 'ryba', 'grzejnik', 'mata', 'wycieraczka', 'szyld', 'okablowanie', 'tiul', 'porecz_scienna', 'skrzydlo_przesuwne', 'kinkiet', 'daszek_wejscia'}
 def pudla(zb):
     """uproszczone kolizje mebli: obrócone prostopadłościany"""
     V = []; T = []; rzut = []; F = np.array([(0, 1, 3), (0, 3, 2), (4, 6, 7), (4, 7, 5), (0, 4, 5), (0, 5, 1), (2, 3, 7), (2, 7, 6), (0, 2, 6), (0, 6, 4), (1, 5, 7), (1, 7, 3)])
@@ -106,6 +106,7 @@ def eksport(zrodla, wyj):
     kol, mr, em = PALETA.obrazy(); szk = dict(pbrMetallicRoughness=dict(baseColorFactor=[.72, .84, .88, .16], metallicFactor=0, roughnessFactor=.08), alphaMode='BLEND', doubleSided=True)
     M = dict(paleta=g.material('paleta', pbrMetallicRoughness=dict(baseColorTexture=dict(index=g.tekstura('paleta', png(kol), 'image/png', False)), metallicRoughnessTexture=dict(index=g.tekstura('paleta_mr', png(mr), 'image/png', False))), emissiveTexture=dict(index=g.tekstura('paleta_em', png(em), 'image/png', False)), emissiveFactor=[1, 1, 1]),
              szyldy=g.material('szyldy', **pbr(g.tekstura('szyldy', jpg(SZYLDY.im, 90), 'image/jpeg', False), .6)), szklo=g.material('szklo', **szk), szklo_slepe=g.material('szklo_slepe', pbrMetallicRoughness=dict(baseColorFactor=[.12, .16, .19, 1], metallicFactor=0, roughnessFactor=.15)),
+             firana=g.material('firana', pbrMetallicRoughness=dict(baseColorFactor=[.93, .93, .91, .58], metallicFactor=0, roughnessFactor=.95), alphaMode='BLEND', doubleSided=True),
              woda=g.material('woda', pbrMetallicRoughness=dict(baseColorFactor=[.1, .27, .25, .5], metallicFactor=0, roughnessFactor=.05), alphaMode='BLEND'))
     kor = g.wezel('ZSE'); W = {}
     def wezel(G, w):

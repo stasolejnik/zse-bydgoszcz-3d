@@ -17,6 +17,7 @@ OKNA = {  # kolumny i rzędy (od dołu) jako udziały, kolor ram
  'fasada3': dict(k=[1, 1, 1], r=[.40, .38, .22], kol='#4b3529', g=.06), 'fasada6': dict(k=[1]*6, r=[.40, .38, .22], kol='#4b3529', g=.06),
  'szklana_klatka': dict(k=[1, 1, 1, 1], zh=[42.15, 44.15, 45.65, 47.7, 49.1], kol='#2d2f31', g=.06), 'szklana_dol': dict(k=[1, 1, 1, 1], r=[.36, .64], kol='#2d2f31', g=.06),
  'szklana_glowna': dict(k=[1]*4, zh=[39.35, 40.35, 41.35, 42.4, 43.45, 44.5, 45.55, 46.6, 47.65, 48.7], kol='#33363a', g=.06), 'szczeble': dict(k=[1, 1], r=[1, 1, 1], kol='#33363a', g=.06),
+ 'szklana_zach': dict(k=[1]*4, zh=[39.5, 40.5, 41.5, 42.5, 43.5, 44.5, 45.5, 46.55, 47.55, 48.55], kol='#66737f', g=.06), 'szklana_lobby': dict(k=[1]*3, zh=[47.55, 48.55], kol='#66737f', g=.06),
  'internat': dict(k=[1, 1], r=[.70, .30]), 'internat3': dict(k=[1, 1, 1], r=[.70, .30]), 'internat_szer': dict(k=[1]*6, r=[.70, .30]), 'stolowka': dict(k=[1]*2, r=[.62, .38]),
  'hala_pas': dict(k=[1]*4, r=[1], kol='#26282b', g=.06), 'hala_wys': dict(k=[1, 1], r=[.25, .25, .25, .25], kol='#26282b', g=.06), 'hala_okno': dict(k=[1, 1], r=[.7, .3], kol='#26282b', g=.06), 'hala_witryna': dict(k=[1, 1, 1], r=[.30, .45, .25], kol='#26282b', g=.06),
  '2x2h': dict(k=[1, 1], r=[1, 1], kol='#26282b', g=.07), '1x1h': dict(k=[1], r=[1], kol='#26282b', g=.07), 'wewn_cz': dict(k=[1, 1], r=[1], kol='#26282b', g=.05), 'hala_waski': dict(k=[1], r=[.85, .15], kol='#26282b', g=.05),
@@ -43,7 +44,7 @@ def okno(w, h, uklad='3x2', slepe=False, z0=None, klamki=True):
     return s
 
 # ------------------------------------------------------------------ DRZWI
-DRZWI = {'sosnowe': ('d:sosna', '#d9c9a0'), 'zolte': ('#dda14a', '#d9c9a0'), 'kremowe': ('#e9dcc0', '#cfc3a8'), 'zielone': ('#5f9168', '#5f9168'), 'brazowe': ('#a8683c|0.5', '#7a4a30|0.5'), 'mahon': ('d:mahon', '#5a2c1f'), 'biale': ('bialy', 'bialy'),
+DRZWI = {'sosnowe': ('d:sosna', '#d9c9a0'), 'zolte': ('#dda14a', '#d9c9a0'), 'kremowe': ('#e9dcc0', '#cfc3a8'), 'zielone': ('#5f9168', '#5f9168'), 'brazowe': ('#a8683c|0.5', '#7a4a30|0.5'), 'mahon': ('d:mahon', '#5a2c1f'), 'wc': ('#e2c878|0.5', '#6b3b26|0.5'), 'biale': ('bialy', 'bialy'),
          'szare': ('#8f9498', '#7f8487'), 'ceglaste': ('#7f3b2f', '#6f3429'), 'dab': ('d:dab', '#a98357'),
          'limonkowe': ('#c5c96f|0.5', '#4f7f55|0.5'), 'bukowe': ('#a9714d|0.5', '#8d5a3d|0.5'), 'rozowobrazowe': ('#8a5f52|0.5', '#6f4a40|0.5'), 'jasnozielone': ('#dfe8cf|0.5', '#c6d3b4|0.5')}
 
@@ -132,7 +133,7 @@ def lampa(typ='raster', w=1.2, gl=.3, zwis=0.0):
     elif typ == 'arena': s.pudelko(-.45, .45, -.16, -.04, -.2, .2, '#d7d8d8', 'd'); s.czworokat([(-.43, -.16, -.18), (.43, -.16, -.18), (.43, -.16, .18), (-.43, -.16, .18)], 'lampa'); [s.walec((x, -.04, 0), (x, .25, 0), .008, 'stal', 5) for x in (-.4, .4)]
     return s
 
-ZASLONY = {'bordo': ('#6a2433|0.9', None), 'granat': ('#28385e|0.9', None), 'zielone': ('#3e6b4b|0.9', None), 'ciemne': ('#3a3440|0.9', None), 'brazowe': ('#6b4a39|0.9', None), 'firana': (None, '#f3f1ea|0.95'), 'firana_pelna': ('#efece2|0.95', '#f3f1ea|0.95'), 'lambrekin': (None, '#f2f0e8|0.95'), 'zolte': ('#d9b45c|0.9', None)}
+ZASLONY = {'bordo': ('#6a2433|0.9', None), 'granat': ('#28385e|0.9', None), 'zielone': ('#27463a|0.9', None), 'ciemne': ('#3a3440|0.9', None), 'brazowe': ('#6b4a39|0.9', None), 'firana': (None, '#f3f1ea|0.95'), 'firana_pelna': ('#efece2|0.95', '#f3f1ea|0.95'), 'lambrekin': (None, '#f2f0e8|0.95'), 'zolte': ('#d9b45c|0.9', None)}
 def _fald(s, x0, x1, y0, y1, z, kol, a=.035, fale=None):
     n = fale or max(3, int((x1-x0)/.055)); xs = np.linspace(x0, x1, n*2+1); zs = z+a*np.where(np.arange(n*2+1) % 2, 1, -1)*(.75+.25*np.sin(np.arange(n*2+1)*1.7))
     for i in range(n*2): s.czworokat([(xs[i], y0, zs[i]), (xs[i+1], y0, zs[i+1]), (xs[i+1], y1, zs[i+1]*.4+z*.6), (xs[i], y1, zs[i]*.4+z*.6)], kol, dwustronny=True)
@@ -164,7 +165,7 @@ def zaslona(w, h, typ='bordo', dol=.05):
 @element('balustrada')
 def balustrada(L, dh=0.0, typ='szkolna', h=1.05, prety=.13):
     """wzdłuż x od 0 do L, wznosi się o dh; słupki pionowe"""
-    s = Siatka(); y = lambda x: dh*x/L; pr, po = {'szkolna': ('#4a2622|0.5', '#3f7a55|0.5'), 'drewno': ('#4a2622|0.5', 'd:sosna'), 'nierdzewna': ('stal', 'chrom'), 'nierdzewna_pion': ('stal', 'chrom'), 'daszek': ('#6b4638|0.6', '#6b4638|0.6')}[typ]
+    s = Siatka(); y = lambda x: dh*x/L; pr, po = {'szkolna': ('#5e2b28|0.5', '#2f8258|0.45'), 'drewno': ('#4a2622|0.5', 'd:sosna'), 'nierdzewna': ('stal', 'chrom'), 'nierdzewna_pion': ('stal', 'chrom'), 'daszek': ('#6b4638|0.6', '#6b4638|0.6')}[typ]
     def pas(y0, y1, z0, z1, k):
         A = [(0, y0, z1), (L, y0+dh, z1), (L, y1+dh, z1), (0, y1, z1)]; B = [(L, y0+dh, z0), (0, y0, z0), (0, y1, z0), (L, y1+dh, z0)]; s.czworokat(A, k); s.czworokat(B, k); s.czworokat([(0, y1, z1), (L, y1+dh, z1), (L, y1+dh, z0), (0, y1, z0)], k); s.czworokat([(0, y0, z0), (L, y0+dh, z0), (L, y0+dh, z1), (0, y0, z1)], k)
         s.czworokat([(0, y0, z0), (0, y0, z1), (0, y1, z1), (0, y1, z0)], k); s.czworokat([(L, y0+dh, z1), (L, y0+dh, z0), (L, y1+dh, z0), (L, y1+dh, z1)], k)

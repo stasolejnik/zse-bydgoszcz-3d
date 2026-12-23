@@ -7,7 +7,7 @@ from .rdzen import wczytaj
 from .elementy import REJESTR
 from .siatka import PALETA
 from .szyldy import SZYLDY
-from . import tekstury, meble, przyroda, sport, zewn, internat      # noqa: F401  (rejestrują swoje elementy)
+from . import tekstury, meble, przyroda, sport, zewn, internat, szkola      # noqa: F401  (rejestrują swoje elementy)
 
 _PAM = {}
 def siatka_elementu(e):
@@ -44,6 +44,7 @@ class Scena:
             for n in self.nazwy:
                 if n == '_paleta': self.tex.append((lin(np.asarray(kol)/255.), lin(np.asarray(em)/255.)))
                 elif n == '_szyldy': self.tex.append((lin(np.asarray(SZYLDY.im)/255.), None))
+                elif n == '_firana': self.tex.append((np.full((1, 1, 3), .82, np.float32), None))
                 elif n.startswith('_'): self.tex.append((np.full((1, 1, 3), .02, np.float32), None))
                 else: self.tex.append((lin(tekstury.tekstura(n, self.maty[n])/255.), None))
         return self.tex
