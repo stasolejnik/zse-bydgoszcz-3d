@@ -14,7 +14,7 @@ const rozmiar = () => { R.setSize(innerWidth, innerHeight, false); kam.aspect = 
 
 let sale = [], bvh, gotowe = false, lot = false, tu = null, warstwy = {};
 const drzwi = [], ryby = [], gracz = { p: new THREE.Vector3(), vy: 0, yaw: 0, pitch: 0, ziemia: false }, WYS = 1.62, PROM = .24;
-const pietro = g => ({ A0: 'Parter A', A1: 'I piętro A', A2: 'II piętro A', A3: 'III piętro A', Ak: 'Klatki schodowe', Bk: 'Klatki schodowe', B0: 'Piwnica B', B1: 'I półpiętro B', B2: 'II półpiętro B', B3: 'III półpiętro B', C0: 'TELE i łącznik (C)', D0: 'Dawna sala gimnastyczna i orkiestra (D)', G0: 'Hala sportowa – parter', G1: 'Hala sportowa – piętro', Gk: 'Hala sportowa – klatki schodowe' }[g] || g);
+const pietro = g => ({ A0: 'Parter A', A1: 'I piętro A', A2: 'II piętro A', A3: 'III piętro A', Ak: 'Klatki schodowe', Bk: 'Klatki schodowe', B0: 'Piwnica B', B1: 'I półpiętro B', B2: 'II półpiętro B', B3: 'III półpiętro B', C0: 'TELE i łącznik (C)', D0: 'Dawna sala gimnastyczna i orkiestra (D)', G0: 'Hala sportowa – parter', G1: 'Hala sportowa – piętro', Gk: 'Hala sportowa – klatki schodowe', F0: 'Internat – niski parter', F1: 'Internat – stołówka', E0: 'Internat – dolny hol', E1: 'Internat – parter', Ek: 'Internat – schody' }[g] || g);
 const WAR = { pomiar: 'zmierzone', zdjecia: 'odtworzone ze zdjęć', umowne: 'układ umowny, bez zdjęć' };
 
 function wczytaj(gltf, lm) {

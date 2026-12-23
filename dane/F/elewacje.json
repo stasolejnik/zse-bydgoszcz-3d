@@ -1,0 +1,36 @@
+{
+  "budynek": "F",
+  "nazwa": "Elewacje internatu – stołówka",
+  "zrodla": ["LiDAR 2024", "EGiB", "pano:51", "pano:52", "film:98-100s"],
+  "dach": false,
+  "okna": [
+    {"strona": "S", "poz": [1.75, 4.2, 6.65, 9.1, 11.55, 14.0], "szer": 1.9, "z": [36.4, 37.5], "typ": "internat3", "cof": 0.12, "mat": "el_int_dol", "warstwa": "zdjecia"},
+    {"strona": "S", "poz": [16.95], "szer": 1.6, "z": [36.4, 37.5], "typ": "internat3", "cof": 0.12, "mat": "el_int_dol", "warstwa": "zdjecia"},
+    {"strona": "S", "poz": [1.9, 4.9, 7.9, 10.9, 13.9, 16.9], "szer": 2.6, "z": [39.4, 41.15], "typ": "internat3", "cof": 0.2, "mat": "el_krem", "warstwa": "zdjecia"},
+    {"strona": "S", "poz": [19.15], "szer": 1.9, "z": [39.4, 41.15], "typ": "internat3", "cof": 0.2, "mat": "el_krem", "warstwa": "zdjecia"},
+    {"strona": "N", "poz": [5.5, 8.5, 11.5, 14.5, 17.5], "szer": 1.8, "z": [39.3, 40.8], "typ": "internat3", "cof": 0.12, "mat": "el_krem", "warstwa": "umowne"},
+    {"strona": "N", "poz": [1.95], "szer": 1.5, "z": [37.05, 39.1], "typ": "wejscie", "cof": 0.12, "mat": "el_int_dol", "warstwa": "umowne"}
+  ],
+  "mury": [
+    {"strona": "S", "z": [34.8, 39.3], "mat": "el_int_dol", "gdzie": [-0.5, 0.5]},
+    {"strona": "S", "z": [39.3, 42.3], "mat": "el_krem", "gdzie": [-0.5, 0.5]},
+    {"strona": "N", "z": [35.5, 39.15], "mat": "el_int_dol", "gdzie": [12, 13.5]},
+    {"strona": "N", "z": [39.15, 41.66], "mat": "el_krem", "gdzie": [12, 13.5]}
+  ],
+  "dachy": [
+    {"obrys": [0, -1.5, 21.95, 12.95], "z": [42.33, 41.65], "spod": "tynk_bialy"}
+  ],
+  "bryly": [
+    {"obrys": [0, -1.52, 21.6, -1.42], "z": [42.05, 42.36], "mat": "el_int_bialy", "dach": "blacha_attyka", "bez": ""},
+    {"obrys": [0.6, 12.85, 3.3, 14.2], "z": [39.15, 39.35], "mat": "beton", "bez": "S"}
+  ],
+  "wyposazenie": [
+    {"typ": "krata_okienna", "p": [1.75, 0], "h_": 36.42, "w": 1.86, "h": 1.06, "warstwa": "zdjecia"},
+    {"typ": "krata_okienna", "p": [4.2, 0], "h_": 36.42, "w": 1.86, "h": 1.06, "warstwa": "zdjecia"},
+    {"typ": "krata_okienna", "p": [6.65, 0], "h_": 36.42, "w": 1.86, "h": 1.06, "warstwa": "zdjecia"},
+    {"typ": "krata_okienna", "p": [9.1, 0], "h_": 36.42, "w": 1.86, "h": 1.06, "warstwa": "zdjecia"},
+    {"typ": "krata_okienna", "p": [11.55, 0], "h_": 36.42, "w": 1.86, "h": 1.06, "warstwa": "zdjecia"},
+    {"typ": "krata_okienna", "p": [14.0, 0], "h_": 36.42, "w": 1.86, "h": 1.06, "warstwa": "zdjecia"},
+    {"typ": "krata_okienna", "p": [16.95, 0], "h_": 36.42, "w": 1.56, "h": 1.06, "warstwa": "zdjecia"}
+  ]
+}

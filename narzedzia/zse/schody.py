@@ -30,7 +30,7 @@ def buduj_schody(cz, k, grupa=None):
             # balustrada po stronie duszy
             inne = [c for c in S['biegi'] if c is not b]; sr = np.mean([np.mean(c[sz]) for c in S['biegi']]) if inne else w1+1
             w = w1-.04 if np.mean(b[sz]) < sr else w0+.04; L = abs(a1-a0); 
-            zb.element('balustrada', u, P(a0, w), z0+dz*.5, 0 if (os_x and zw > 0) else 180 if os_x else (90 if zw > 0 else -90), W, G, pok, L=round(L, 3), dh=round(z1-z0, 3), typ=S.get('balustrada', 'szkolna'))
+            if S.get('balustrada', 'szkolna'): zb.element('balustrada', u, P(a0, w), z0+dz*.5, 0 if (os_x and zw > 0) else 180 if os_x else (90 if zw > 0 else -90), W, G, pok, L=round(L, 3), dh=round(z1-z0, 3), typ=S.get('balustrada', 'szkolna'))
         for s in S.get('spoczniki', []):
             x0, y0, x1, y1 = s['obrys']; pl = box(x0, y0, x1, y1); zb.wielokat(u, pl, s['z'], mat, G, W, skala=(1.5, 1.5), pok=pok); zb.wielokat(u, pl, s['z']-GR, 'tynk_bialy', G, W, gora=False, skala=(2, 2), pok=pok)
             if os_x: xk = x0 if min(b['x0'] for b in S['biegi']) < x0 else x1; a, b = (xk, y0), (xk, y1); kier = (-1 if xk == x0 else 1, 0)

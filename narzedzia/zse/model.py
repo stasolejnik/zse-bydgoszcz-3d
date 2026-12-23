@@ -114,7 +114,7 @@ def wyposaz(cz):
                 for i in range(nx):
                     for j in range(ny): zb.element(typ, u, p + np.array([i*dx, j*dy]), h, ob, W, r.kond['grupa'], r.id, **w)
 
-GOTOWE = 'ABCDG'
+GOTOWE = 'ABCDEFG'
 def zbuduj(czesci=GOTOWE, gadaj=True):
     style = wczytaj('dane', 'style.json'); zb = Zbior(); zb.czesci = {}
     for kod in czesci:

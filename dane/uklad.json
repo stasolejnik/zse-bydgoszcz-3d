@@ -14,7 +14,7 @@
     "E": {"nazwa": "Internat", "p0": [-43.128, -12.983], "os_x": [0.971945, -0.235210], "obrys_egib": "E",
           "grunt": 35.7, "dach": 50.5, "attyka": 50.75},
     "F": {"nazwa": "Internat – stołówka", "p0": [-60.092, 9.089], "os_x": [0.969761, -0.244058], "obrys_egib": "F",
-          "grunt": 36.4, "dach": 41.9, "attyka": 42.1},
+          "grunt": 35.7, "dach": 41.9, "attyka": 42.1},
     "G": {"nazwa": "Hala sportowa z łącznikiem", "p0": [-106.730, 6.508], "os_x": [0.970080, -0.242784], "obrys_egib": "G",
           "grunt": 36.6, "dach": 48.6, "attyka": 49.5}
   }

@@ -3,7 +3,7 @@
 **[Zwiedzaj w przeglądarce](https://stasolejnik.github.io/zse-bydgoszcz-3d/)**
 
 Nieoficjalny model Zespołu Szkół Elektronicznych w Bydgoszczy do zwiedzania i do gier (Unity, Unreal, Godot, Blender).
-To wersja robocza: gotowe są wnętrza szkoły (budynki A–D) i hali sportowej z łącznikiem. Internat jest na razie prostą bryłą.
+Można przejść całą szkołę (budynki A–D), halę sportową z łącznikiem oraz część internatu: PC3, stołówkę, hol i PC4. Piętra internatu mają tylko elewacje, bo nie ma ich zdjęć.
 
 ## Sterowanie
 

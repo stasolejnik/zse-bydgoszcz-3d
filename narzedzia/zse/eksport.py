@@ -30,7 +30,7 @@ def odczyt(r, e, n):
 def otoczenie(zb, zrodla):
     """teren z NMT z wyciętymi budynkami, drzewa z LiDAR, bryły internatu i hali z obrysów EGiB"""
     u0 = Uklad((0, 0), (1, 0)); obr = {b['kod']: Polygon(b['obrys_EN_m']) for b in wczytaj('dane', 'zrodla', 'budynki_egib.json')['budynki']}
-    nmt, nmpt = raster(zrodla+'/05_dane/nmt_2024.asc'), raster(zrodla+'/05_dane/nmpt_2024.asc'); szk = unary_union([obr[k].buffer(-.2) for k in GOTOWE]+[Polygon(cz.u.en(np.array([(a, b), (c, b), (c, d), (a, d)], float))) for cz in zb.czesci.values() for a, b, c, d in cz.wytnij]); P = []; T = []; ile = 0
+    nmt, nmpt = raster(zrodla+'/05_dane/nmt_2024.asc'), raster(zrodla+'/05_dane/nmpt_2024.asc'); szk = unary_union([unary_union([obr[k].buffer(.06, join_style=2) for k in GOTOWE]).buffer(-.26, join_style=2)]+[Polygon(cz.u.en(np.array([(a, b), (c, b), (c, d), (a, d)], float))) for cz in zb.czesci.values() for a, b, c, d in cz.wytnij]); P = []; T = []; ile = 0
     for i in range(-120, 120, 2):
         for j in range(-60, 60, 2):
             q = box(i, j, i+2, j+2)

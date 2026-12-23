@@ -1,0 +1,13 @@
+{
+  "budynek": "E",
+  "kondygnacja": "k",
+  "nazwa": "Internat – klatka schodowa",
+  "podloga": 35.98,
+  "sufit": 5.27,
+  "pomieszczenia": [
+    {"id": "E_klatka", "nazwa": "Schody między holami internatu", "obrys": [[3.35, 25.4], [6.0, 29.0]], "styl": "internat_klatka", "warstwa": "umowne", "zrodla": ["pano:50"], "otwory": [{"strona": "S", "od": 3.35, "do": 4.7, "z": [35.98, 38.4]}, {"strona": "S", "od": 3.35, "do": 6.0, "z": [38.75, 41.25]}, {"strona": "E", "od": 26.2, "do": 28.9, "z": [38.75, 41.2]}], "bez_grzejnikow": true, "start": [4.7, 28.3], "start_z": 37.37, "lampy": [[4.7, 27.6]], "lampy_typ": "plafon", "bryly": [{"obrys": [3.35, 25.38, 6.0, 25.42], "z": [38.43, 38.75], "mat": "tynk_bialy", "bez": "dgEW"}, {"obrys": [5.98, 26.05, 6.22, 28.98], "z": [38.6, 38.752], "mat": "lastryko_braz", "bez": "EWNSd"}, {"obrys": [5.98, 26.0, 6.22, 26.2], "z": [38.7, 41.3], "mat": "tynk_bialy", "bez": "EWSgd"}, {"obrys": [5.98, 28.9, 6.22, 28.99], "z": [38.7, 41.3], "mat": "tynk_bialy", "bez": "EWNgd"}, {"obrys": [5.98, 26.1, 6.22, 28.98], "z": [41.2, 41.3], "mat": "tynk_bialy", "bez": "EWNSg"}], "uwagi": "Z holu widać tylko początek zejścia i kratę; przebieg biegów umowny.", "wyposazenie": [{"typ": "korkowa", "p": [5.0, 29.0], "na": 3.8700000000000045, "w": 1.2, "h": 0.9, "nr": 11}]}
+  ],
+  "schody": [
+    {"id": "internat", "warstwa": "umowne", "mat": "lastryko_braz", "kierunek": "y", "balustrada": "szkolna", "biegi": [{"x": [3.4, 4.6], "y0": 25.42, "y1": 27.66, "z0": 35.98, "z1": 37.365, "n": 8}, {"x": [4.75, 5.95], "y0": 27.66, "y1": 25.42, "z0": 37.365, "z1": 38.75, "n": 8}], "spoczniki": [{"obrys": [3.35, 27.66, 6.0, 29.0], "z": 37.365}]}
+  ]
+}
