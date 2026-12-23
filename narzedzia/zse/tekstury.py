@@ -1,5 +1,5 @@
 """Proceduralne, bezszwowe tekstury materiałów (bez użycia zdjęć osób trzecich)."""
-import numpy as np, colorsys, zlib
+import math, numpy as np, colorsys, zlib
 from PIL import Image
 
 def hexrgb(h): h = h.lstrip('#'); return np.array([int(h[i:i+2], 16) for i in (0, 2, 4)], float) / 255
@@ -11,10 +11,42 @@ def szum(rng, h, w, beta=2.0, fmin=1):
     a = np.real(np.fft.ifft2(f*g)); return (a - a.mean())/a.std()
 def gdzie(img, m, c): img[m] = c
 
+def boisko(m, rng):
+    """posadzka hali 43,3x23,9 m z polami i liniami (układ linii z panoram i filmu; x od ściany W, y od ściany S)"""
+    from PIL import Image, ImageDraw
+    B, L, H = 48, 43.3, 23.9; Q = 2; f = B*Q; im = Image.new('RGB', (int(L*f), int(H*f)), m['pas']); d = ImageDraw.Draw(im); cx, cy = 21.65, 12.45
+    X = lambda x: x*f; Y = lambda y: (H-y)*f
+    def pr(x0, y0, x1, y1, kol=None, linia=None, gr=.05):
+        if kol: d.rectangle((X(x0), Y(y1), X(x1), Y(y0)), fill=kol)
+        if linia: [d.line((X(a), Y(b), X(c), Y(e)), fill=linia, width=int(gr*f)) for a, b, c, e in ((x0, y0, x1, y0), (x1, y0, x1, y1), (x1, y1, x0, y1), (x0, y1, x0, y0))]
+    def luk(x, y, r, a0, a1, kol, gr=.05, kreska=0):
+        n = max(8, int(abs(a1-a0)/2)); P = [(X(x+r*math.cos(math.radians(a0+(a1-a0)*i/n))), Y(y+r*math.sin(math.radians(a0+(a1-a0)*i/n)))) for i in range(n+1)]
+        for i in range(n):
+            if not kreska or i % 2 == 0: d.line((P[i], P[i+1]), fill=kol, width=int(gr*f))
+    li = lambda a, b, c, e, kol, gr=.05: d.line((X(a), Y(b), X(c), Y(e)), fill=kol, width=int(gr*f))
+    bi, cz, ce = '#eceee9', '#2a2d33', '#c23a38'; pr(cx-20, cy-10, cx+20, cy+10, m['kolor'])
+    for z in (-1, 1):                                              # pola bramkowe 6 m
+        g = cx+z*20; o = m['pole']; d.rectangle(tuple(sorted((X(g), X(g-z*6)))[:1])+(Y(cy+1.5),)+tuple(sorted((X(g), X(g-z*6)))[1:])+(Y(cy-1.5),), fill=o)
+        for q in (-1, 1): a = (180 if z > 0 else 0); s0, s1 = ((180, 270) if q > 0 else (90, 180)) if z > 0 else ((270, 360) if q > 0 else (0, 90)); d.pieslice((X(g-6), Y(cy+q*1.5+6), X(g+6), Y(cy+q*1.5-6)), s0, s1, fill=o)
+    pr(cx-9, cy-4.5, cx+9, cy+4.5, m['pole']); pr(cx-20, cy-10, cx+20, cy+10, None, bi)
+    for z in (-1, 1):
+        g = cx+z*20; a = lambda t: 180-t if z > 0 else t           # kąty liczone od osi boiska
+        for r, kr, zas in ((6, 0, 90), (9, 1, 72)):
+            li(g-z*r, cy-1.5, g-z*r, cy+1.5, bi) if not kr else [li(g-z*r, cy-1.5+k*.3, g-z*r, cy-1.35+k*.3, bi) for k in range(10)]
+            luk(g, cy+1.5, r, a(0), a(zas), bi, .05, kr); luk(g, cy-1.5, r, -a(0), -a(zas), bi, .05, kr)
+        li(g-z*7, cy-.5, g-z*7, cy+.5, bi); li(g-z*4, cy-.1, g-z*4, cy+.1, bi)
+        # koszykówka (linie czarne)
+        b = cx+z*14; pr(min(b, b-z*5.8), cy-2.45, max(b, b-z*5.8), cy+2.45, None, cz, .045); luk(b-z*5.8, cy, 1.8, a(-90), a(90), cz, .045); li(b, cy-6.6, b-z*2.99, cy-6.6, cz, .045); li(b, cy+6.6, b-z*2.99, cy+6.6, cz, .045); luk(b-z*1.575, cy, 6.75, a(-78), a(78), cz, .045); luk(b-z*1.575, cy, 1.25, a(-90), a(90), cz, .045)
+        for q in (-1, 1): pr(*sorted((cx+z*10.6, cx+z*16.7))[:1], min(cy+q*2.95, cy+q*9.05), sorted((cx+z*10.6, cx+z*16.7))[1], max(cy+q*2.95, cy+q*9.05), None, ce, .04)
+        li(cx+z*3, cy-4.5, cx+z*3, cy+4.5, bi); [li(cx+z*3, cy+q*(4.5+.35*k), cx+z*3, cy+q*(4.65+.35*k), bi) for q in (-1, 1) for k in range(1, 6)]
+    pr(cx-14, cy-7.5, cx+14, cy+7.5, None, cz, .045); luk(cx, cy, 1.8, 0, 360, cz, .045); pr(cx-9, cy-4.5, cx+9, cy+4.5, None, bi); li(cx, cy-10, cx, cy+10, bi)
+    im = np.asarray(im.resize((2048, 1130), Image.LANCZOS)).astype(float)/255; im *= 1 + szum(rng, 1130, 2048, 1.6)[..., None]*.012
+    return (np.roll(np.clip(im, 0, 1), (-round(m['y0']/H*1130), round(m['x0']/L*2048)), (0, 1))*255).round().astype(np.uint8)
 def tekstura(nazwa, m, px=512):
     """zwraca obraz RGB uint8 (sRGB) dla opisu materiału; rozmiar odpowiada polu 'skala' (domyślnie 2x2 m)"""
     rng = ziarno(nazwa); t = m['typ']; k = hexrgb(m.get('kolor', '#cccccc')); H = W = px
     if t == 'gladki': return (np.ones((8, 8, 3))*k*255).round().astype(np.uint8)
+    if t == 'boisko': return boisko(m, rng)
     if t == 'sciana':
         W, H = 384, 512; img = np.zeros((H, W, 3)); z = (H - .5 - np.arange(H))/H*3.2
         for a, b, c in m['pasy']: img[(z >= a) & (z < b)] = hexrgb(c)
@@ -49,6 +81,10 @@ def tekstura(nazwa, m, px=512):
         ton = 1 + (ziarno(nazwa+'p').random(4096)[(((i % ile)*37 + (j % ile)*101) if not m.get('skos') else ((i % (2*ile))*37 + (j % (2*ile))*101)) % 4096] - .5)*0.07
         img = np.ones((H, W, 3))*k*ton[..., None]*(1 + szum(rng, H, W, 1.6)[..., None]*0.015); f = (u < g) | (u > 1-g) | (v < g) | (v > 1-g); img[f] = hexrgb(m['fuga'])
         return (np.clip(img, 0, 1)*255).round().astype(np.uint8)
+    if t == 'cegla':                                          # płytki klinkierowe 25x7,1 cm na 1x1 m, jasne fugi
+        y, x = np.mgrid[0:H, 0:W]/px; r = (y*14).astype(int); x2 = (x*4+(r % 2)*.5) % 4; i = x2.astype(int); u, v = x2-i, y*14-r
+        ton = 1+(ziarno(nazwa+'p').random(256)[(i*37+r*101) % 256]-.5)*.07; img = k*ton[..., None]*(1+szum(rng, H, W, 1.0, 12)[..., None]*.02)
+        img = np.where(((u < .022) | (u > .978) | (v < .07) | (v > .93))[..., None], hexrgb(m['fuga']), img); return (np.clip(img, 0, 1)*255).round().astype(np.uint8)
     if t == 'panele':
         y, x = np.mgrid[0:H, 0:W]/px*2.0; i = (x/0.2).astype(int); y2 = (y + (i*0.73) % 1.0) % 2.0; j = y2 >= 1.0; u = x/0.2 - i; v = y2 % 1.0
         ton = 1 + (ziarno(nazwa+'p').random(64)[(i*2 + j) % 64] - .5)*0.12; n = np.repeat(szum(rng, H//16, W, 0.7), 16, 0)[:H]*0.03

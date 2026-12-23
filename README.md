@@ -3,7 +3,7 @@
 **[Zwiedzaj w przeglądarce](https://stasolejnik.github.io/zse-bydgoszcz-3d/)**
 
 Nieoficjalny model Zespołu Szkół Elektronicznych w Bydgoszczy do zwiedzania i do gier (Unity, Unreal, Godot, Blender).
-To wersja robocza: gotowe są wnętrza budynków A–D, a internat i hala są na razie prostymi bryłami.
+To wersja robocza: gotowe są wnętrza szkoły (budynki A–D) i hali sportowej z łącznikiem. Internat jest na razie prostą bryłą.
 
 ## Sterowanie
 
@@ -41,7 +41,7 @@ Przeglądarkę buduje `npm install && npm run build` w katalogu `web`.
 | warstwa | znaczenie |
 |---|---|
 | `pomiar` | bryły, dachy i teren z EGiB, LiDAR i NMT |
-| `zdjecia` | odtworzone z panoram; ściany zwykle z błędem 0,1–0,2 m, w długich korytarzach do 0,5 m |
+| `zdjecia` | odtworzone z panoram i filmu; ściany zwykle z błędem 0,1–0,2 m, w długich korytarzach do 0,5 m |
 | `umowne` | układ założony, bez zdjęć. W przeglądarce oznaczony gwiazdką, można go ukryć |
 
 Przybliżone są też kolory, wzory na tablicach, sprzęt na biurkach, gatunki drzew oraz liczba i kolory ryb w oczku.
@@ -53,4 +53,4 @@ Kod, dane i modele: **GPL-3.0-or-later** ([LICENSE](LICENSE)). Nazwa i znaki szk
 Three.js i three-mesh-bvh: MIT ([teksty](web/LICENCJE-BIBLIOTEK.txt)).
 
 Ortofotomapa, NMT, NMPT i LiDAR (19.09.2024): GUGiK. Obrysy budynków: Miasto Bydgoszcz, EGiB.
-Wnętrza odtworzono na podstawie wirtualnego spaceru ZSE z 2021 r. Zdjęć ze spaceru nie ma w repozytorium.
+Wnętrza odtworzono na podstawie wirtualnego spaceru ZSE z 2021 r. i filmu promocyjnego szkoły z 2023 r. Zdjęć ani klatek filmu nie ma w repozytorium.

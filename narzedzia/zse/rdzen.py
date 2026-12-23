@@ -125,6 +125,18 @@ class Zbior:
         pl = box(0, 0, L, z1 - z0)
         if otw: pl = pl.difference(MultiPolygon([box(L-q[1], q[2]-z0, L-q[0], q[3]-z0) for q in otw]) if len(otw) > 1 else box(L-otw[0][1], otw[0][2]-z0, L-otw[0][0], otw[0][3]-z0))
         return self.plat(O, S, T, st2, np.array(tri), uv, mat, grupa, warstwa, poly=pl, **k)
+    def sciana_profil(self, u, a, b, z0, gora, mat, grupa, warstwa, otwory=(), skala=(1, 1), s0=0.0, zbaz=None, **k):
+        """ściana od a do b z łamaną górną krawędzią: gora = [(s, z), ...] wzdłuż a->b (szczyty, skosy); widoczna z lewej"""
+        a = np.asarray(a, float); b = np.asarray(b, float); d = b - a; L = float(np.hypot(*d)); d /= L
+        po = Polygon([(0, z0), (L, z0)] + [(min(max(s, 0), L), z) for s, z in reversed(gora)]).buffer(0)
+        for q in otwory: po = po.difference(box(q[0], q[2], q[1], q[3]))
+        S = u.kier(-d); T = np.array([0, 1.0, 0]); zb = z0 if zbaz is None else zbaz
+        for g in getattr(po, 'geoms', [po]):
+            if g.geom_type != 'Polygon' or g.area < 1e-3: continue
+            pkt, tri = triangulacja(Polygon([(L-s, z-z0) for s, z in g.exterior.coords], [[(L-s, z-z0) for s, z in r.coords] for r in g.interiors])); o = pkt.min(0)
+            uv = np.stack([(s0 + L - pkt[:, 0]) / skala[0], (pkt[:, 1] + z0 - zb) / skala[1]], 1)
+            pl = Polygon([(L-s-o[0], z-z0-o[1]) for s, z in g.exterior.coords], [[(L-s-o[0], z-z0-o[1]) for s, z in r.coords] for r in g.interiors])
+            self.plat(u.gl(b, z0) + S*o[0] + T*o[1], S, T, pkt - o, tri, uv, mat, grupa, warstwa, poly=pl, **k)
     def czworokat(self, p, mat, grupa, warstwa, skala=(1, 1), **k):
         """dowolny płaski czworokąt: p = 4 punkty glTF, przeciwnie do ruchu wskazówek patrząc z przodu"""
         p = np.asarray(p, float); S = p[1] - p[0]; Ls = np.linalg.norm(S)

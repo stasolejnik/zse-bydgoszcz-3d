@@ -19,6 +19,8 @@ OKNA = {  # kolumny i rzędy (od dołu) jako udziały, kolor ram
  'szklana_glowna': dict(k=[1]*4, zh=[39.35, 40.35, 41.35, 42.4, 43.45, 44.5, 45.55, 46.6, 47.65, 48.7], kol='#33363a', g=.06), 'szczeble': dict(k=[1, 1], r=[1, 1, 1], kol='#33363a', g=.06),
  'internat': dict(k=[1, 1], r=[.70, .30]), 'internat3': dict(k=[1, 1, 1], r=[.70, .30]), 'internat_szer': dict(k=[1]*6, r=[.70, .30]), 'stolowka': dict(k=[1]*2, r=[.62, .38]),
  'hala_pas': dict(k=[1]*4, r=[1], kol='#26282b', g=.06), 'hala_wys': dict(k=[1, 1], r=[.25, .25, .25, .25], kol='#26282b', g=.06), 'hala_okno': dict(k=[1, 1], r=[.7, .3], kol='#26282b', g=.06), 'hala_witryna': dict(k=[1, 1, 1], r=[.30, .45, .25], kol='#26282b', g=.06),
+ '2x2h': dict(k=[1, 1], r=[1, 1], kol='#26282b', g=.07), '1x1h': dict(k=[1], r=[1], kol='#26282b', g=.07), 'wewn_cz': dict(k=[1, 1], r=[1], kol='#26282b', g=.05), 'hala_waski': dict(k=[1], r=[.85, .15], kol='#26282b', g=.05),
+ 'hala_klatka': dict(k=[1], zh=[38.2, 39.55, 40.35, 41.5, 42.6], kol='#26282b', g=.06), 'hala_szer': dict(k=[1]*6, r=[.80, .20], kol='#26282b', g=.06), 'hala_n': dict(k=[1, 1], zh=[38.0, 39.2, 40.35, 41.5, 42.7, 43.9], kol='#26282b', g=.05), 'hala_4': dict(k=[1, 1], r=[1, 1], kol='#26282b', g=.06), 'lacznik_g': dict(k=[1], r=[.5, .5], kol='#26282b', g=.06),
  'pcv_sciana': dict(panel=.95), 'lacznik': dict(k=[1, 1], r=[.72, .28], kol='#4b3529', g=.07), 'studio_okno': dict(k=[1], r=[1], kol='d:sosna', g=.08), 'pasek3': dict(k=[1, 1, 1], r=[1], kol='#8d9092', g=.05), 'wejscie': dict(k=[1, 1], r=[1]), 'zapl_okno': dict(k=[1, 1, 1], r=[1], kol='#5a3429'),
  'wewn': dict(k=[1], r=[1]), 'wewn3': dict(k=[1, 1, 1], r=[1])}
 
@@ -162,7 +164,7 @@ def zaslona(w, h, typ='bordo', dol=.05):
 @element('balustrada')
 def balustrada(L, dh=0.0, typ='szkolna', h=1.05, prety=.13):
     """wzdłuż x od 0 do L, wznosi się o dh; słupki pionowe"""
-    s = Siatka(); y = lambda x: dh*x/L; pr, po = {'szkolna': ('#4a2622|0.5', '#3f7a55|0.5'), 'drewno': ('#4a2622|0.5', 'd:sosna'), 'nierdzewna': ('stal', 'chrom'), 'daszek': ('#6b4638|0.6', '#6b4638|0.6')}[typ]
+    s = Siatka(); y = lambda x: dh*x/L; pr, po = {'szkolna': ('#4a2622|0.5', '#3f7a55|0.5'), 'drewno': ('#4a2622|0.5', 'd:sosna'), 'nierdzewna': ('stal', 'chrom'), 'nierdzewna_pion': ('stal', 'chrom'), 'daszek': ('#6b4638|0.6', '#6b4638|0.6')}[typ]
     def pas(y0, y1, z0, z1, k):
         A = [(0, y0, z1), (L, y0+dh, z1), (L, y1+dh, z1), (0, y1, z1)]; B = [(L, y0+dh, z0), (0, y0, z0), (0, y1, z0), (L, y1+dh, z0)]; s.czworokat(A, k); s.czworokat(B, k); s.czworokat([(0, y1, z1), (L, y1+dh, z1), (L, y1+dh, z0), (0, y1, z0)], k); s.czworokat([(0, y0, z0), (L, y0+dh, z0), (L, y0+dh, z1), (0, y0, z1)], k)
         s.czworokat([(0, y0, z0), (0, y0, z1), (0, y1, z1), (0, y1, z0)], k); s.czworokat([(L, y0+dh, z1), (L, y0+dh, z0), (L, y1+dh, z0), (L, y1+dh, z1)], k)

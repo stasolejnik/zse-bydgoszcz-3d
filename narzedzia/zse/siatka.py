@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 from .tekstury import hexrgb, szum
 
-ATLAS = 1024; POLE = 32; PAS = 96; ILE_PASOW = 8; Y_POL = PAS*ILE_PASOW   # 8 pasów drewna, niżej pola kolorów
+ATLAS = 1024; POLE = 16; PAS = 96; ILE_PASOW = 8; Y_POL = PAS*ILE_PASOW   # 8 pasów drewna, niżej pola kolorów
 GESTOSC = 256.0                                                              # px na metr w pasach drewna
 DREWNO = {'sosna': '#c98a52', 'buk': '#c08a5e', 'brzoza': '#dcc096', 'mahon': '#6d3320', 'dab': '#b88d5a', 'orzech': '#5f4433', 'bordo': '#6f3b30', 'olcha': '#b57a50'}
 PASY = list(DREWNO)

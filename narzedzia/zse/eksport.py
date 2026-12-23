@@ -6,7 +6,7 @@ from shapely.geometry import Polygon, MultiPolygon, Point, box
 from shapely.ops import unary_union
 from scipy.ndimage import distance_transform_edt, maximum_filter, gaussian_filter
 from .rdzen import wczytaj, sciezka, Uklad, triangulacja, H0
-from .model import zbuduj
+from .model import zbuduj, GOTOWE
 from .scena import Scena, siatka_elementu, obrot
 from .siatka import PALETA
 from .szyldy import SZYLDY
@@ -30,7 +30,7 @@ def odczyt(r, e, n):
 def otoczenie(zb, zrodla):
     """teren z NMT z wyciętymi budynkami, drzewa z LiDAR, bryły internatu i hali z obrysów EGiB"""
     u0 = Uklad((0, 0), (1, 0)); obr = {b['kod']: Polygon(b['obrys_EN_m']) for b in wczytaj('dane', 'zrodla', 'budynki_egib.json')['budynki']}
-    nmt, nmpt = raster(zrodla+'/05_dane/nmt_2024.asc'), raster(zrodla+'/05_dane/nmpt_2024.asc'); szk = unary_union([obr[k] for k in 'ABCD']).buffer(-.2); P = []; T = []; ile = 0
+    nmt, nmpt = raster(zrodla+'/05_dane/nmt_2024.asc'), raster(zrodla+'/05_dane/nmpt_2024.asc'); szk = unary_union([obr[k].buffer(-.2) for k in GOTOWE]+[Polygon(cz.u.en(np.array([(a, b), (c, b), (c, d), (a, d)], float))) for cz in zb.czesci.values() for a, b, c, d in cz.wytnij]); P = []; T = []; ile = 0
     for i in range(-120, 120, 2):
         for j in range(-60, 60, 2):
             q = box(i, j, i+2, j+2)
@@ -40,7 +40,7 @@ def otoczenie(zb, zrodla):
                 if g.geom_type != 'Polygon' or g.area < 1e-3: continue
                 p, t = triangulacja(g); P.append(p); T.append(t+ile); ile += len(p)
     P = np.vstack(P); T = np.vstack(T); teren = (np.stack([P[:, 0], odczyt(nmt, P[:, 0], P[:, 1])-H0-.02, -P[:, 1]], 1), np.stack([(P[:, 0]+120)/240, (60-P[:, 1])/120], 1), T)
-    for k in 'EFG':
+    for k in [k for k in 'EFG' if k not in GOTOWE]:
         d = wczytaj('dane', 'uklad.json')['czesci'][k]; c = np.array(obr[k].exterior.coords)
         if obr[k].exterior.is_ccw: c = c[::-1]
         for a, b in zip(c[:-1], c[1:]): zb.sciana(u0, a, b, d['grunt']-1.5, d['dach'], 'elewacja', k+'_bryla', 'pomiar')
@@ -93,7 +93,7 @@ def pudla(zb):
     return np.vstack(V), np.vstack(T), rzut
 
 def eksport(zrodla, wyj):
-    t0 = time.time(); os.makedirs(wyj, exist_ok=True); zb = zbuduj('ABCD'); teren = otoczenie(zb, zrodla); lm, uv2 = swiatlo(zb); lm.save(wyj+'/swiatlo.png', optimize=True); maty = wczytaj('dane', 'style.json')['materialy']; g = GLB('ZSE 3D')
+    t0 = time.time(); os.makedirs(wyj, exist_ok=True); zb = zbuduj(); teren = otoczenie(zb, zrodla); lm, uv2 = swiatlo(zb); lm.save(wyj+'/swiatlo.png', optimize=True); maty = wczytaj('dane', 'style.json')['materialy']; g = GLB('ZSE 3D')
     def pbr(tex, r=.8, **k): return dict(pbrMetallicRoughness=dict(baseColorTexture=dict(index=tex), metallicFactor=0, roughnessFactor=r), **k)
     def mat(n): return g.material(n, **pbr(g.tekstura(n, jpg(Image.fromarray(tekstury.tekstura(n, maty[n]))), 'image/jpeg'), .35 if n.startswith(('pcv', 'lastryko', 'plytki', 'pan', 'park')) else .85))
     for e in zb.elementy: siatka_elementu(e)                       # wypełnia atlasy palety i szyldów
@@ -108,7 +108,7 @@ def eksport(zrodla, wyj):
         return W[(G, w)]
     P, U, T = teren; n = np.zeros_like(P); f = np.cross(P[T[:, 1]]-P[T[:, 0]], P[T[:, 2]]-P[T[:, 0]]); T = np.where(f[:, 1:2] < 0, T[:, ::-1], T); f *= np.sign(f[:, 1:2])
     for k in range(3): np.add.at(n, T[:, k], f)
-    n /= np.linalg.norm(n, axis=1)[:, None]; ort = Image.open(zrodla+'/02_mapy/ortofoto_HR.jpg').resize((2048, 1024), Image.LANCZOS); g.wezel('teren', wezel('otoczenie', 'pomiar'), g.siatka('teren', [dict(p=P, n=n, uv=U, t=T, mat=g.material('teren', **pbr(g.tekstura('orto', jpg(ort, 82), 'image/jpeg', False), 1.)))]))
+    n[np.linalg.norm(n, axis=1) < 1e-9] = (0, 1, 0); n /= np.linalg.norm(n, axis=1)[:, None]; ort = Image.open(zrodla+'/02_mapy/ortofoto_HR.jpg').resize((2048, 1024), Image.LANCZOS); g.wezel('teren', wezel('otoczenie', 'pomiar'), g.siatka('teren', [dict(p=P, n=n, uv=U, t=T, mat=g.material('teren', **pbr(g.tekstura('orto', jpg(ort, 82), 'image/jpeg', False), 1.)))]))
     gr = {}
     for i, p in enumerate(zb.platy): gr.setdefault((p.grupa, p.warstwa), {}).setdefault(p.mat, []).append((i, p))
     for (G, w), mm in gr.items():
@@ -125,8 +125,8 @@ def eksport(zrodla, wyj):
     V, F, rzut = pudla(zb); K = [(P, T), (V, F)]+[(p.pkt(), p.tri) for p in zb.platy if p.kolizja]+[(np.asarray(q), np.array([(0, 1, 2), (0, 2, 3)])) for q in zb.kolizje]; o = np.cumsum([0]+[len(a) for a, _ in K]); h = GLB('ZSE 3D'); PK = np.vstack([a for a, _ in K]); h.wezel('kolizje', None, h.siatka('kolizje', [dict(p=PK, n=np.tile((0, 1, 0), (len(PK), 1)), uv=np.zeros((len(PK), 2)), t=np.vstack([t+b for (_, t), b in zip(K, o)]), mat=h.material('kolizje'))])); print('  kolizje.glb', round(h.zapisz(wyj+'/kolizje.glb')/1e6, 1), 'MB')
     sale = []
     for r in zb.pomieszczenia:
-        ob = np.array(r['obrys']); y = r['z0']-H0; pl = Polygon(np.stack([ob[:, 0], -ob[:, 1]], 1)).buffer(0); prz = unary_union([q for a, b, q in rzut if b > y+.2 and a < y+1.7 and q.intersects(pl)]+[pl.exterior]); x0, y0, x1, y1 = pl.bounds; X, Y = np.meshgrid(np.linspace(x0, x1, 30), np.linspace(y0, y1, 30)); q = shapely.contains_xy(pl, X.ravel(), Y.ravel()); pt = np.stack([X.ravel()[q], Y.ravel()[q]], 1); c = pt[np.argmax(shapely.distance(shapely.points(pt), prz))]
-        sale.append(dict(id=r['id'], nazwa=r['nazwa'], grupa=r['grupa'], warstwa=r['warstwa'], zrodla=r['zrodla'], y=round(y, 2), y1=round(r['z1']-H0, 2), obrys=[[round(a, 2), round(b, 2)] for a, b in pl.exterior.coords[:-1]], start=[round(float(c[0]), 2), round(float(c[1]), 2)]))
+        ob = np.array(r['obrys']); y = r['z0']-H0; pl = Polygon(np.stack([ob[:, 0], -ob[:, 1]], 1)).buffer(0); prz = unary_union([q for a, b, q in rzut if b > y+.2 and a < y+1.7 and q.intersects(pl)]+[pl.exterior]); x0, y0, x1, y1 = pl.bounds; X, Y = np.meshgrid(np.linspace(x0, x1, 30), np.linspace(y0, y1, 30)); q = shapely.contains_xy(pl, X.ravel(), Y.ravel()); pt = np.stack([X.ravel()[q], Y.ravel()[q]], 1); c = pt[np.argmax(shapely.distance(shapely.points(pt), prz))] if not r['start'] else (r['start'][0], r['start'][2])
+        sale.append(dict(id=r['id'], nazwa=r['nazwa'], grupa=r['grupa'], warstwa=r['warstwa'], zrodla=r['zrodla'], y=round(y, 2), y1=round(r['z1']-H0, 2), obrys=[[round(a, 2), round(b, 2)] for a, b in pl.exterior.coords[:-1]], start=[round(float(c[0]), 2), round(float(c[1]), 2)], **({'ys': r['start'][1]} if r['start'] else {})))
     json.dump(sale, open(wyj+'/sale.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); print('  razem', round(time.time()-t0), 's')
 
 if __name__ == '__main__': eksport(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else sciezka('model'))

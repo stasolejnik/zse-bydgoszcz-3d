@@ -14,7 +14,7 @@ const rozmiar = () => { R.setSize(innerWidth, innerHeight, false); kam.aspect = 
 
 let sale = [], bvh, gotowe = false, lot = false, tu = null, warstwy = {};
 const drzwi = [], ryby = [], gracz = { p: new THREE.Vector3(), vy: 0, yaw: 0, pitch: 0, ziemia: false }, WYS = 1.62, PROM = .24;
-const pietro = g => ({ A0: 'Parter A', A1: 'I piętro A', A2: 'II piętro A', A3: 'III piętro A', Ak: 'Klatki schodowe', Bk: 'Klatki schodowe', B0: 'Piwnica B', B1: 'I półpiętro B', B2: 'II półpiętro B', B3: 'III półpiętro B', C0: 'TELE i łącznik (C)', D0: 'Dawna sala gimnastyczna i orkiestra (D)' }[g] || g);
+const pietro = g => ({ A0: 'Parter A', A1: 'I piętro A', A2: 'II piętro A', A3: 'III piętro A', Ak: 'Klatki schodowe', Bk: 'Klatki schodowe', B0: 'Piwnica B', B1: 'I półpiętro B', B2: 'II półpiętro B', B3: 'III półpiętro B', C0: 'TELE i łącznik (C)', D0: 'Dawna sala gimnastyczna i orkiestra (D)', G0: 'Hala sportowa – parter', G1: 'Hala sportowa – piętro', Gk: 'Hala sportowa – klatki schodowe' }[g] || g);
 const WAR = { pomiar: 'zmierzone', zdjecia: 'odtworzone ze zdjęć', umowne: 'układ umowny, bez zdjęć' };
 
 function wczytaj(gltf, lm) {
@@ -65,7 +65,7 @@ function krok(dt) {
 }
 function ustawLot(w) { lot = w; $('lot').textContent = w ? 'Wróć do chodzenia' : 'Widok z lotu'; if (w) { gracz.p.set(118, 34, 46); gracz.yaw = .95; gracz.pitch = -.45; } else idz(sale.find(q => q.id === tu?.id) || start()); }
 const start = () => sale.find(q => /hol główny/i.test(q.nazwa)) || sale[0];
-function idz(q) { lot = false; $('lot').textContent = 'Widok z lotu'; gracz.p.set(q.start[0], q.y + .05, q.start[1]); gracz.vy = 0; gracz.pitch = 0; let naj = -1; for (let k = 0; k < 16; k++) { const t = k * Math.PI / 8; promien.origin.set(q.start[0], q.y + 1.5, q.start[1]); promien.direction.set(-Math.sin(t), 0, -Math.cos(t)); const h = bvh.raycastFirst(promien, THREE.DoubleSide), d = h ? h.distance : 30; if (d > naj) { naj = d; gracz.yaw = t; } } $('lista').hidden = true; }
+function idz(q) { lot = false; $('lot').textContent = 'Widok z lotu'; gracz.p.set(q.start[0], (q.ys ?? q.y) + .05, q.start[1]); gracz.vy = 0; gracz.pitch = 0; let naj = -1; for (let k = 0; k < 16; k++) { const t = k * Math.PI / 8; promien.origin.set(q.start[0], (q.ys ?? q.y) + 1.5, q.start[1]); promien.direction.set(-Math.sin(t), 0, -Math.cos(t)); const h = bvh.raycastFirst(promien, THREE.DoubleSide), d = h ? h.distance : 30; if (d > naj) { naj = d; gracz.yaw = t; } } $('lista').hidden = true; }
 
 // --- patrzenie: mysz (blokada wskaźnika lub przeciąganie), dotyk
 const W = $('widok'); let pal = null, jp = null;

@@ -5,6 +5,7 @@ from shapely.geometry import Polygon, box, LineString
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 from .rdzen import Uklad, wczytaj, triangulacja
+from .elementy import OKNA
 
 STRONY = {'E': (1, 0), 'W': (-1, 0), 'N': (0, 1), 'S': (0, -1)}
 
@@ -13,7 +14,7 @@ class Krawedz:
     def __init__(self, a, b, wl, z0, z1):
         self.a = np.array(a, float); self.b = np.array(b, float); d = self.b - self.a
         self.L = float(np.hypot(*d)); self.d = d / max(self.L, 1e-9); self.n = np.array([-self.d[1], self.d[0]])
-        self.wl = wl; self.z0 = z0; self.z1 = z1; self.otwory = []
+        self.wl = wl; self.z0 = z0; self.z1 = z1; self.otwory = []; self.gora = None      # gora: łamana górna krawędź [(s, z)]
     def s(self, p): return float((np.asarray(p) - self.a) @ self.d)
     def v(self, p): return float((np.asarray(p) - self.a) @ self.n)
     def p(self, s): return self.a + self.d * s
@@ -40,6 +41,17 @@ class Pokoj:
             c = list(pier.coords)
             for i in range(len(c)-1):
                 if math.dist(c[i], c[i+1]) > 1e-4: self.kraw.append(Krawedz(c[i], c[i+1], self, self.z0, self.z1))
+        self.profil = d.get('sufit_profil')          # skośny sufit: {os: 'x'|'y', pkt: [[poz, z], ...]}
+        if self.profil:
+            i = 'xy'.index(self.profil['os']); X, Z = np.array(self.profil['pkt'], float).T; self.z1 = float(Z.max()); f = lambda v: float(np.interp(v, X, Z))
+            for k in self.kraw:
+                k.z1 = max(f(k.a[i]), f(k.b[i]))
+                if abs(k.d[i]) > 1e-6: k.gora = sorted([(0.0, f(k.a[i])), (k.L, f(k.b[i]))] + [((v-k.a[i])/k.d[i], z) for v, z in zip(X, Z) if .01 < (v-k.a[i])/k.d[i] < k.L-.01]); k.z1 = max(z for _, z in k.gora)
+        for q in d.get('otwory', []):                # wycięcia ścian bez glifów: {strona, od, do, z: [z0, z1], gdzie: [c0, c1]}
+            n = np.array(STRONY[q['strona']], float); i = 1 if n[0] else 0
+            for k in self.kraw:
+                if -(k.n @ n) < .97 or ('gdzie' in q and not q['gdzie'][0] <= k.a[1-i] <= q['gdzie'][1]): continue
+                t = sorted((c - k.a[i])/k.d[i] for c in (q.get('od', min(k.a[i], k.b[i])), q.get('do', max(k.a[i], k.b[i])))); k.otwory.append((t[0], t[1], *q.get('z', [-99, 999])))
 
 class Czesc:
     """Część budynku (A..G)."""
@@ -152,10 +164,13 @@ class Czesc:
         for r in self.pokoje:
             st = self.styl(r.styl); g = r.kond['grupa']; W = r.warstwa; s0 = 0.0
             zb.pomieszczenia.append(dict(id=r.id, nazwa=r.dane.get('nazwa', r.id), grupa=g, warstwa=W, z0=r.z0, z1=r.z1, zrodla=r.dane.get('zrodla', []), uwagi=r.dane.get('uwagi', ''),
-                                         obrys=[[round(float(v), 3) for v in u.en(np.array(p))] for p in list(r.poly.exterior.coords)[:-1]], styl=r.styl))
+                                         obrys=[[round(float(v), 3) for v in u.en(np.array(p))] for p in list(r.poly.exterior.coords)[:-1]], styl=r.styl,
+                                         start=[round(float(v), 2) for v in u.gl(np.array(r.dane['start'], float), r.dane.get('start_z', r.z0))] if 'start' in r.dane else None))
             for k in r.kraw:
                 str_ = 'WESN'[int(np.argmax([k.n[0], -k.n[0], k.n[1], -k.n[1]]))]; ms = r.dane.get('sciany', {}).get(str_, st['sciana'])      # ściana nazwana stroną świata, po której stoi
-                zb.sciana(u, k.a, k.b, k.z0, k.z1, ms, g, W, k.otwory, skala=st['skala_sciany'], s0=s0, pok=r.id); s0 += k.L
+                if k.gora: zb.sciana_profil(u, k.a, k.b, k.z0, k.gora, ms, g, W, k.otwory, skala=st['skala_sciany'], s0=s0, pok=r.id)
+                else: zb.sciana(u, k.a, k.b, k.z0, k.z1, ms, g, W, k.otwory, skala=st['skala_sciany'], s0=s0, pok=r.id)
+                s0 += k.L
                 li = st.get('listwa')
                 if li and k.L > 0.5: self._listwa(r, k, li, g, W)
             for (x0, y0, x1, y1), q in r.pilastry:       # drewniane panele na pilastrach pod parapetem
@@ -184,10 +199,29 @@ class Czesc:
             for f in r.dane.get('podesty', []):
                 q = orient(Polygon(f['obrys']), 1.0); zb.wielokat(u, q, r.z0+f['h'], f.get('mat', st['posadzka']), g, W, skala=(2, 2), pok=r.id); c = list(q.exterior.coords)
                 for i in range(len(c)-1): zb.sciana(u, c[i+1], c[i], r.z0, r.z0+f['h'], f.get('krawedz', st['posadzka']), g, W, pok=r.id)
-            if not r.dane.get('bez_sufitu'):
+            for f in r.dane.get('bryly', []):        # stałe bryły we wnętrzu: {obrys: [x0,y0,x1,y1], z: [H0,H1], mat, bez}
+                self.bryla(*f['obrys'], *f['z'], f['mat'], g, f.get('warstwa', W), f.get('bez', ''), f.get('gora'), self.style['materialy'][f['mat']].get('skala', [2, 2]) if f['mat'] in self.style['materialy'] else (2, 2), f.get('kolizja', True), r.id)
+            for f in r.dane.get('scianki', []):      # ścianki o skośnej górze: {a, b, z0, gora: [[s, z], ...], mat}
+                L = math.dist(f['a'], f['b']); gr = [tuple(q) for q in f['gora']]; z = f.get('z0', r.z0); m = f.get('mat', st['sciana'])
+                zb.sciana_profil(u, f['a'], f['b'], z, gr, m, g, W, skala=st['skala_sciany'], pok=r.id); zb.sciana_profil(u, f['b'], f['a'], z, [(L-s, q) for s, q in gr[::-1]], m, g, W, skala=st['skala_sciany'], pok=r.id)
+            if r.profil and not r.dane.get('bez_sufitu'):
+                i = 'xy'.index(r.profil['os']); bb = r.poly.bounds; pk = [tuple(q) for q in r.profil['pkt']]
+                for (c0, h0), (c1, h1) in zip(pk[:-1], pk[1:]):
+                    q = r.poly.intersection(box(c0, bb[1], c1, bb[3]) if i == 0 else box(bb[0], c0, bb[2], c1))
+                    if q.is_empty or q.area < 1e-3: continue
+                    x0, y0, x1, y1 = q.bounds; H = lambda x, y: h0+(h1-h0)*((x, y)[i]-c0)/(c1-c0)
+                    zb.czworokat([u.gl(np.array(p, float), H(*p)) for p in ((x0, y1), (x1, y1), (x1, y0), (x0, y0))], st['sufit'], g, W, skala=st['skala_sufitu'], pok=r.id)
+            elif not r.dane.get('bez_sufitu'):
                 po = r.poly
                 for q in r.dane.get('sufit_dziury', []): po = po.difference(box(*q))
                 zb.wielokat(u, po, r.z1, st['sufit'], g, W, gora=False, skala=st['skala_sufitu'], pok=r.id)
+    def bryla(self, x0, y0, x1, y1, z0, z1, mat, G, W, bez='', gora=None, skala=(1, 1), kol=True, pok=None):
+        """prostopadłościan w układzie części; bez = pominięte ściany (S, E, N, W, g – góra, d – dół)"""
+        zb, u = self.zb, self.u; c = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]; pl = box(x0, y0, x1, y1)
+        for i, nz in enumerate('SENW'):
+            if nz not in bez: zb.sciana(u, c[(i+1) % 4], c[i], z0, z1, mat, G, W, skala=skala, zbaz=0, kolizja=kol, pok=pok)
+        if 'g' not in bez: zb.wielokat(u, pl, z1, gora or mat, G, W, skala=skala, kolizja=kol, pok=pok)
+        if 'd' not in bez: zb.wielokat(u, pl, z0, mat, G, W, gora=False, skala=skala, kolizja=kol, pok=pok)
     def _listwa(self, r, k, li, g, W):
         """listwa odbojowa na ścianie, przerwana przy otworach"""
         zb, u = self.zb, self.u; z0, z1 = r.z0+li['z'][0], r.z0+li['z'][1]; t = li['gr']; wol = [(0.0, k.L)]
@@ -202,7 +236,7 @@ class Czesc:
         """glify, ramy, parapety; zewnętrzne 12 cm w materiale elewacji"""
         zb, u = self.zb, self.u; el = self.opis.get('mat_elewacji', 'elewacja'); G = self.kod + '_bryla'
         for o in self.okna:
-            a, b, z0, z1, e = o['a'], o['b'], o['z0'], o['z1'], o['e']; cof = o['d'].get('cof', 0.12); W = 'pomiar'
+            a, b, z0, z1, e = o['a'], o['b'], o['z0'], o['z1'], o['e']; cof = o['d'].get('cof', 0.12); W = o['d'].get('warstwa', 'pomiar'); el = o['d'].get('mat', self.opis.get('mat_elewacji', 'elewacja'))
             ai, bi = a + e.n * cof, b + e.n * cof
             # zewnętrzny pas glifu
             zb.sciana(u, ai, a, z0, z1, el, G, W); zb.sciana(u, b, bi, z0, z1, el, G, W)
@@ -216,8 +250,29 @@ class Czesc:
                 zb.wielokat(u, q, z0, 'parapet_wewn' if z0 > r.z0 + 0.1 else self.styl(r.styl)['posadzka'], g, W, pok=r.id)
             o['srodek'] = (ai + bi) / 2
             kat = math.degrees(math.atan2(e.d[1], e.d[0]))   # rama patrzy na zewnątrz (prawa strona a->b)
-            dod = {'z0': z0} if o['d'].get('typ') in ('szklana_klatka', 'szklana_glowna') else {}
+            dod = {'z0': z0} if 'zh' in OKNA.get(o['d'].get('typ'), {}) else {}
             zb.element('okno', u, (ai + bi) / 2, z0, kat, W, G, w=round(float(o['w']), 3), h=round(z1 - z0, 3), uklad=o['d'].get('typ', '3x2'), slepe=o['k'] is None, **dod)
+    def buduj_strefy(self, opis):
+        """elewacja i dachy z kilku stref: mury {strona, od, do, z, mat, gdzie}, sciany {a, b, z|gora, mat}, dachy {obrys, z|[z0, z1] wzdłuż os, mat}"""
+        zb, u = self.zb, self.u; G = self.kod + '_bryla'
+        for q in opis.get('mury', []):
+            n = np.array(STRONY[q['strona']], float); i = 1 if n[0] else 0
+            for e in self.el:
+                if -(e.n @ n) < .9 or ('gdzie' in q and not q['gdzie'][0] <= e.a[1-i] <= q['gdzie'][1]): continue
+                lo, hi = sorted((e.a[i], e.b[i])); lo, hi = max(lo, q.get('od', lo)), min(hi, q.get('do', hi))
+                if hi-lo < .01: continue
+                t0, t1 = sorted((c - e.a[i])/e.d[i] for c in (lo, hi)); otw = [(t1-o[1], t1-o[0], o[2], o[3]) for o in e.otwory]
+                zb.sciana(u, e.p(t1), e.p(t0), *q['z'], q['mat'], G, q.get('warstwa', 'pomiar'), otw, s0=e.L-t1, zbaz=0.0)
+        for q in opis.get('sciany', []):
+            if 'gora' in q: zb.sciana_profil(u, q['a'], q['b'], q['z0'], q['gora'], q['mat'], G, q.get('warstwa', 'pomiar'), zbaz=0.0)
+            else: zb.sciana(u, q['a'], q['b'], *q['z'], q['mat'], G, q.get('warstwa', 'pomiar'), zbaz=0.0)
+        for q in opis.get('dachy', []):
+            x0, y0, x1, y1 = q['obrys']; m = q.get('mat', 'papa'); sk = self.style['materialy'][m].get('skala', [2, 2]); W = q.get('warstwa', 'pomiar')
+            if isinstance(q['z'], list):
+                za, zc = q['z']; H = lambda x, y: za+(zc-za)*((x-x0)/(x1-x0) if q.get('os') == 'x' else (y-y0)/(y1-y0)); p = [u.gl(np.array(c, float), H(*c)) for c in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+                zb.czworokat(p, m, G, W, skala=sk)
+                if q.get('spod'): zb.czworokat(p[::-1], q['spod'], G, W, skala=sk)
+            else: zb.wielokat(u, box(x0, y0, x1, y1), q['z'], m, G, W, skala=sk)
     def buduj_elewacje(self, dach=True, pomin=()):
         zb, u = self.zb, self.u; G = self.kod + '_bryla'; O = self.opis; el = O.get('mat_elewacji', 'elewacja'); s0 = 0.0
         for i, e in enumerate(self.el):

@@ -38,7 +38,7 @@ def przy_oknach(cz):
     for o in cz.okna:
         if o['k'] is None: continue
         r = o['k'].wl; st = cz.styl(r.styl); d = o['d']; k = o['k']; s = (o['a2']+o['b2'])/2; kat = kat_frontu(k.n); G = r.kond['grupa']; W = r.warstwa; hp = o['z0']-r.z0
-        if d.get('typ', '').startswith(('szklana', 'fasada')) or r.styl == 'klatka' or r.styl.startswith('hala_plyta'): continue
+        if d.get('typ', '').startswith(('szklana', 'fasada')) or 'klatka' in r.styl or r.styl.startswith('hala_plyta'): continue
         if hp > .3: zb.element('parapet', u, s, o['z0'], kat, W, G, r.id, w=round(o['w']+.12, 2))
         if .65 < hp < 1.6 and not r.dane.get('bez_grzejnikow') and st.get('grzejnik', 'zeliwny'):
             zb.element('grzejnik', u, s+k.d*st.get('grzejnik_dx', 0), r.z0, kat, W, G, r.id, w=st.get('grzejnik_w', 1.5) if o['w'] > 2 else .9, h=.55 if hp > .8 else .4, typ=st.get('grzejnik', 'zeliwny'), kol=st.get('kolor_grzejnika', 'zeliwo'))
@@ -73,14 +73,8 @@ def lampy(cz):
 def detale(cz, el):
     """pilastry, pasy, bryły i daszki z pliku elewacji"""
     zb, u = cz.zb, cz.u; G = cz.kod+'_bryla'
-    def bryla(x0, y0, x1, y1, z0, z1, mat, W='pomiar', bez='', dach=None, skala=(1, 1), kol=True):
-        c = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]; pl = box(x0, y0, x1, y1)
-        for i, nz in enumerate('SENW'):
-            if nz not in bez: zb.sciana(u, c[(i+1) % 4], c[i], z0, z1, mat, G, W, skala=skala, zbaz=0, kolizja=kol)
-        if 'g' not in bez: zb.wielokat(u, pl, z1, dach or mat, G, W, kolizja=kol)
-        if 'd' not in bez: zb.wielokat(u, pl, z0, mat, G, W, gora=False, kolizja=kol)
-    cz.bryla = bryla
-    for b in el.get('bryly', []): bryla(*b['obrys'], b['z0'], b['z1'], b.get('mat', 'elewacja'), b.get('warstwa', 'pomiar'), b.get('bez', ''), b.get('dach'))
+    def bryla(x0, y0, x1, y1, z0, z1, mat, W='pomiar', bez='', dach=None, skala=(1, 1), kol=True): cz.bryla(x0, y0, x1, y1, z0, z1, mat, G, W, bez, dach, skala, kol)
+    for b in el.get('bryly', []): bryla(*b['obrys'], *(b['z'] if 'z' in b else (b['z0'], b['z1'])), b.get('mat', 'elewacja'), b.get('warstwa', 'pomiar'), b.get('bez', ''), b.get('dach'))
     for p in el.get('pilastry', []):
         n = {'E': (1, 0), 'W': (-1, 0), 'N': (0, 1), 'S': (0, -1)}[p['strona']]; b = p.get('szer', .36)/2; g = p.get('gl', .07); z0, z1 = p['z']
         for c in p['os']:
@@ -97,6 +91,11 @@ def detale(cz, el):
             if b-a < .05: continue
             q = e.a[1-i]; g = p.get('gl', .05); r = (q, a, q+n[0]*g, b) if n[0] else (a, q, b, q+n[1]*g)
             bryla(min(r[0], r[2]), min(r[1], r[3]), max(r[0], r[2]), max(r[1], r[3]), *p['z'], p['mat'], 'zdjecia', {'E': 'W', 'W': 'E', 'N': 'S', 'S': 'N'}[p['strona']], kol=False)
+
+    for w in el.get('wyposazenie', []):                                # elementy na zewnątrz: {typ, p, h_ (rzędna H), obrot, ...}
+        w = dict(w); typ = w.pop('typ'); p = np.array(w.pop('p'), float); ob = w.pop('obrot', 0); h = w.pop('h_'); W = w.pop('warstwa', 'zdjecia'); w.pop('uwaga', None)
+        if 'rodzaj' in w: w['typ'] = w.pop('rodzaj')
+        zb.element(typ, u, p, h, ob, W, G, None, **w)
 
 def wyposaz(cz):
     """lista „wyposazenie” w pomieszczeniach: {typ, p, obrot, h, …parametry} oraz siatki {siatka:[nx,ny,dx,dy]}"""
@@ -115,7 +114,8 @@ def wyposaz(cz):
                 for i in range(nx):
                     for j in range(ny): zb.element(typ, u, p + np.array([i*dx, j*dy]), h, ob, W, r.kond['grupa'], r.id, **w)
 
-def zbuduj(czesci='ABCD', gadaj=True):
+GOTOWE = 'ABCDG'
+def zbuduj(czesci=GOTOWE, gadaj=True):
     style = wczytaj('dane', 'style.json'); zb = Zbior(); zb.czesci = {}
     for kod in czesci:
         cz = Czesc(kod, zb, style); zb.czesci[kod] = cz; el = {}
@@ -128,7 +128,7 @@ def zbuduj(czesci='ABCD', gadaj=True):
             for d in k.get('drzwi', []): cz.przejscie(d, k, drzwi=True)
         for o in el.get('okna', []): cz.okno(o)
         for d in el.get('otwory', []): pass
-        cz.buduj_wnetrza(); cz.buduj_okna(); cz.buduj_elewacje(dach=el.get('dach', True)); detale(cz, el)
+        cz.buduj_wnetrza(); cz.buduj_okna(); (cz.buduj_strefy(el) if 'mury' in el else cz.buduj_elewacje(dach=el.get('dach', True))); detale(cz, el); cz.wytnij = el.get('teren_wytnij', [])
         for k in cz.kond: buduj_schody(cz, k)
         drzwi(cz); przy_oknach(cz); lampy(cz); wyposaz(cz)
     if gadaj:
