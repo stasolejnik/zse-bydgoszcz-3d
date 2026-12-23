@@ -23,6 +23,6 @@
     {"p": [12.4, 9.92], "typ": "bukowe", "szer": 0.9, "wys": 2.05, "warstwa": "zdjecia"},
     {"p": [11.32, 11.3], "typ": "bukowe", "szer": 1.4, "wys": 2.05, "warstwa": "zdjecia", "skrzydla": 2},
     {"p": [9.6, 12.57], "typ": "sosnowe", "szer": 0.9, "wys": 2.05, "warstwa": "umowne", "prog": 0.18, "slepe": true},
-    {"p": [0.1, 11.2], "typ": "pcv_przeszklone", "szer": 1.5, "wys": 2.1, "warstwa": "zdjecia", "skrzydla": 2, "prog": 0.5, "na_zewnatrz": true}
+    {"p": [0.1, 11.72], "typ": "pcv_przeszklone", "szer": 1.3, "wys": 2.1, "warstwa": "zdjecia", "skrzydla": 2, "prog": 0.5, "na_zewnatrz": true}
   ]
 }

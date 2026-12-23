@@ -1,22 +1,24 @@
 """Minimalny zapis glTF 2.0 (GLB) z tablic numpy."""
-import json, struct
+import json, struct, hashlib
 import numpy as np
 
 class GLB:
     def __init__(self, generator='zse'):
         self.j = dict(asset=dict(version='2.0', generator=generator), scene=0, scenes=[dict(nodes=[])], nodes=[], meshes=[], materials=[], accessors=[], bufferViews=[], buffers=[], textures=[], images=[], samplers=[])
-        self.b = bytearray(); self.mat = {}; self._img = {}; self._smp = {}; self.j['extensionsUsed'] = []
+        self.b = bytearray(); self.mat = {}; self._img = {}; self._tab = {}; self._smp = {}; self.j['extensionsUsed'] = []
     def _view(self, dane, cel=None):
         while len(self.b) % 4: self.b.append(0)
         v = dict(buffer=0, byteOffset=len(self.b), byteLength=len(dane)); 
         if cel: v['target'] = cel
         self.b += dane; self.j['bufferViews'].append(v); return len(self.j['bufferViews'])-1
     def tablica(self, a, typ, cel=34962, minmax=False, norm=False):
-        a = np.ascontiguousarray(a); ct = {'float32': 5126, 'uint32': 5125, 'uint16': 5123, 'uint8': 5121, 'int16': 5122, 'int8': 5120}[a.dtype.name]
+        a = np.ascontiguousarray(a); k = (hashlib.sha1(a.tobytes()).digest(), a.dtype.name, typ, cel, minmax, norm)      # powtarzające się tablice zapisujemy raz
+        if k in self._tab: return self._tab[k]
+        ct = {'float32': 5126, 'uint32': 5125, 'uint16': 5123, 'uint8': 5121, 'int16': 5122, 'int8': 5120}[a.dtype.name]
         d = dict(bufferView=self._view(a.tobytes(), cel), componentType=ct, count=len(a), type=typ)
         if norm: d['normalized'] = True
         if minmax: d['min'] = [float(x) for x in np.atleast_1d(a.min(0))]; d['max'] = [float(x) for x in np.atleast_1d(a.max(0))]
-        self.j['accessors'].append(d); return len(self.j['accessors'])-1
+        self.j['accessors'].append(d); self._tab[k] = len(self.j['accessors'])-1; return self._tab[k]
     def obraz(self, klucz, dane, mime): 
         if klucz not in self._img: self.j['images'].append(dict(name=klucz, bufferView=self._view(dane), mimeType=mime)); self._img[klucz] = len(self.j['images'])-1
         return self._img[klucz]
@@ -38,11 +40,12 @@ class GLB:
             if c.get('c') is not None: at['COLOR_0'] = self.tablica(np.asarray(c['c'], np.uint8), 'VEC4', norm=True)
             t = np.asarray(c['t']).ravel(); t = t.astype(np.uint16 if len(p) < 65535 else np.uint32); pr.append(dict(attributes=at, indices=self.tablica(t, 'SCALAR', 34963), material=c['mat']))
         self.j['meshes'].append(dict(name=nazwa, primitives=pr)); return len(self.j['meshes'])-1
-    def wezel(self, nazwa, rodzic=None, siatka=None, poz=None, kat=None, extras=None):
+    def wezel(self, nazwa, rodzic=None, siatka=None, poz=None, kat=None, extras=None, skala=None):
         n = dict(name=nazwa)
         if siatka is not None: n['mesh'] = siatka
         if poz is not None: n['translation'] = [round(float(x), 4) for x in poz]
         if kat is not None and abs(kat) > 1e-6: n['rotation'] = [0, round(float(np.sin(kat/2)), 6), 0, round(float(np.cos(kat/2)), 6)]
+        if skala is not None: n['scale'] = [round(float(x), 4) for x in skala]
         if extras: n['extras'] = extras
         self.j['nodes'].append(n); i = len(self.j['nodes'])-1
         if rodzic is None: self.j['scenes'][0]['nodes'].append(i)

@@ -165,6 +165,22 @@
     "nosek_braz": {"typ": "gladki", "kolor": "#70463a"},
     "plytki_wejscie": {"typ": "plytki", "kolor": "#b8ad9b", "fuga": "#8d8576", "plytka": 0.25, "skala": [2, 2]},
     "el_zolty": {"typ": "tynk", "kolor": "#e9da98"},
-    "w_zolta": {"typ": "sciana", "pasy": [[0, 0.08, "#b79a6a"], [0.08, 2.3, "#f0d9a0"], [2.3, 3.3, "#f3f1ec"]]}
+    "w_zolta": {"typ": "sciana", "pasy": [[0, 0.08, "#b79a6a"], [0.08, 2.3, "#f0d9a0"], [2.3, 3.3, "#f3f1ec"]]},
+    "trawa": {"typ": "trawa", "kolor": "#74904a", "skala": [3, 3]},
+    "teren_sucha": {"typ": "trawa", "kolor": "#94855a", "skala": [3, 3]},
+    "teren_asfalt": {"typ": "asfalt", "kolor": "#7b7b7d", "skala": [3, 3]},
+    "teren_kostka": {"typ": "kostka", "kolor": "#b3a996", "skala": [1.6, 1.6]},
+    "teren_kostka_czerw": {"typ": "kostka", "kolor": "#a8715d", "skala": [1.6, 1.6]},
+    "teren_plyty": {"typ": "plyty", "kolor": "#b5afa3", "skala": [2, 2]},
+    "teren_kraweznik": {"typ": "beton", "kolor": "#b9b5ac", "skala": [1, 1]},
+    "boisko_niebieskie": {"typ": "boisko_szkolne", "uklad": "koszykowka", "kolor": "#6fa9c4", "ramka": [0, -2, 43.5, 17.7]},
+    "boisko_czerwone": {"typ": "boisko_szkolne", "uklad": "reczna", "kolor": "#b5625a", "linie": "#d9c3bd", "ramka": [0, 0, 41.2, 20.6]},
+    "sasiad_szary": {"typ": "tynk", "kolor": "#bdb8ac", "skala": [3, 3]},
+    "sasiad_bialy": {"typ": "tynk", "kolor": "#e4e1d8", "skala": [3, 3]},
+    "sasiad_pustak": {"typ": "pustak", "kolor": "#dcdad3", "skala": [1, 1]},
+    "sasiad_blacha": {"typ": "blacha", "kolor": "#8c9195", "skala": [1, 1]},
+    "blacha_szara": {"typ": "blacha", "kolor": "#a3b0b6", "skala": [1, 1]},
+    "blacha_ruda": {"typ": "blacha", "kolor": "#8d6552", "skala": [1, 1]},
+    "dachowka": {"typ": "dachowka", "kolor": "#a8563c", "skala": [2, 2]}
   }
 }

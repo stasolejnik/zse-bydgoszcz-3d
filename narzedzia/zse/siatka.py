@@ -51,7 +51,7 @@ class Siatka:
         c['t'].append(np.asarray(T, int) + c['k']); c['k'] += len(P)
     def czworokat(self, p, kol, mat='paleta', uv=None, dwustronny=False):
         """p: 4 punkty przeciwnie do wskazówek patrząc od przodu; kol: kolor z palety albo None przy podanym uv [(u0,v0)..]"""
-        p = np.asarray(p, float); n = np.cross(p[1]-p[0], p[3]-p[0]); n /= max(np.linalg.norm(n), 1e-12)
+        p = np.asarray(p, float); (a, b, c), (d, e, f) = (p[1]-p[0]).tolist(), (p[3]-p[0]).tolist(); n = np.array([b*f-c*e, c*d-a*f, a*e-b*d]); n /= max(math.sqrt(n @ n), 1e-12)
         if uv is None: uv = self._uv(p, kol)
         self._d(mat, p, np.tile(n, (4, 1)), uv, [(0, 1, 2), (0, 2, 3)])
         if dwustronny: self._d(mat, p[::-1], np.tile(-n, (4, 1)), np.asarray(uv)[::-1], [(0, 1, 2), (0, 2, 3)])

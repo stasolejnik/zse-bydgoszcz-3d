@@ -7,9 +7,10 @@ from .rdzen import wczytaj
 from .elementy import REJESTR
 from .siatka import PALETA
 from .szyldy import SZYLDY
-from . import tekstury, meble, przyroda, sport, zewn, internat, szkola      # noqa: F401  (rejestrują swoje elementy)
+from .liscie import atlas
+from . import tekstury, meble, przyroda, sport, zewn, internat, szkola, podworko      # noqa: F401  (rejestrują swoje elementy)
 
-_PAM = {}
+_PAM = {}; LISCIE = atlas()
 def siatka_elementu(e):
     k = (e['typ'], tuple(sorted((a, tuple(b) if isinstance(b, list) else b) for a, b in e['par'].items())))
     if k not in _PAM: _PAM[k] = REJESTR[e['typ']](**e['par'])
@@ -29,8 +30,8 @@ class Scena:
             if e['typ'] in pomin: continue
             _, s = siatka_elementu(e); R = obrot(e['kat'])
             for m in s.cz:
-                if m == 'szklo' and not szklo: continue
-                P, Nn, U, T = s.tablice(m); P = P @ R.T + e['poz']; Nn = Nn @ R.T; V.append(P[T]); UV.append(U[T]); N.append(Nn[T]); n = len(T); M.append(np.full(n, mi('_'+m))); EL.append(np.full(n, i)); PL.append(np.full(n, -1))
+                if m in ('szklo', 'liscie', 'siatka') and not szklo: continue
+                P, Nn, U, T = s.tablice(m); P = (P*e['skala'] if e.get('skala') else P) @ R.T + e['poz']; Nn = Nn @ R.T; V.append(P[T]); UV.append(U[T]); N.append(Nn[T]); n = len(T); M.append(np.full(n, mi('_'+m))); EL.append(np.full(n, i)); PL.append(np.full(n, -1))
         self.V = np.concatenate(V).astype(np.float32); self.UV = np.concatenate(UV).astype(np.float32); self.N = np.concatenate(N).astype(np.float32); self.M = np.concatenate(M).astype(np.int32); self.EL = np.concatenate(EL).astype(np.int32); self.PL = np.concatenate(PL).astype(np.int32)
         self.sc = rs.EmbreeScene(); self.mesh = TriangleMesh(self.sc, self.V); self.tex = None
     def traf(self, O, D, maxd=1e9):
@@ -44,7 +45,8 @@ class Scena:
             for n in self.nazwy:
                 if n == '_paleta': self.tex.append((lin(np.asarray(kol)/255.), lin(np.asarray(em)/255.)))
                 elif n == '_szyldy': self.tex.append((lin(np.asarray(SZYLDY.im)/255.), None))
-                elif n == '_firana': self.tex.append((np.full((1, 1, 3), .82, np.float32), None))
+                elif n == '_liscie': self.tex.append((lin(np.asarray(LISCIE.convert('RGB'))/255.), None))
+                elif n in ('_firana', '_siatka'): self.tex.append((np.full((1, 1, 3), .82 if n == '_firana' else .15, np.float32), None))
                 elif n.startswith('_'): self.tex.append((np.full((1, 1, 3), .02, np.float32), None))
                 else: self.tex.append((lin(tekstury.tekstura(n, self.maty[n])/255.), None))
         return self.tex

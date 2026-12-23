@@ -2,7 +2,8 @@
 import math
 import numpy as np
 from .elementy import element
-from .siatka import Siatka
+from .siatka import Siatka, PALETA
+from .liscie import karta, bryla, kula_kierunkow, CIEN
 
 def lisc(s, p0, az, dl, szer, wznios=60.0, zwis=80.0, kol='lisc', seg=3):
     """łukowato wygięty liść: start p0, kierunek az (radiany), wznios początkowy i opadanie w stopniach"""
@@ -67,24 +68,28 @@ def ryba(dl=.13, kol='#e0641c|0.35', brzuch='#f3b98a|0.35'):
     return s
 
 @element('drzewo')
-def drzewo(h=12.0, r=3.0, typ='lisciaste', ziarno=0):
-    """uproszczone drzewo: korona z brył obrotowych i kęp liści"""
+def drzewo(h=12.0, r=3.0, typ='lisciaste', ziarno=0, kol='zielen'):
+    """drzewo: pień z konarami, ciemne kępy i karty z liśćmi; rozmiar docelowy nadaje skala elementu"""
     s = Siatka(); g = np.random.default_rng(ziarno+401)
-    if typ in ('swierk', 'iglaste'):
-        k = ['#33502f|0.9', '#3b5a35|0.9', '#2d4a2c|0.9'] if typ == 'swierk' else ['#4a6b3c|0.9', '#54753f|0.9', '#405f35|0.9']; s.walec((0, 0, 0), (0, h*.93, 0), .02*h**.9, '#5c4a3a|0.9', 7, .02); m = max(6, int(h/1.05)); y0 = h*.06
+    if typ == 'swierk':
+        s.walec((0, -.3, 0), (0, h*.96, 0), .017*h, '#5c4a3a|0.9', 7, .015); m = max(7, int(h/.95)); y0 = h*.05; S = lambda y: np.array([0, y-h*.12, 0])
         for i in range(m):
-            u = i/m; y = y0+(h-y0)*u; R = r*(1-u)**.85*g.uniform(.92, 1.06); H = (h-y0)/m*1.9; n = 11; f = g.uniform(0, 6.28); P = [(0, min(h, y+H), 0)]
-            for j in range(2*n): a = f+j*math.pi/n; q = R*(1 if j % 2 == 0 else .72)*g.uniform(.93, 1.05); P.append((q*math.cos(a), y-(.10*R if j % 2 == 0 else -.03*R), q*math.sin(a)))
-            for j in range(2*n):
-                a, b = np.array(P[1+j]), np.array(P[1+(j+1) % (2*n)]); c = np.array(P[0]); s.czworokat([b, a, c, c+1e-4], k[(i+j) % 3], dwustronny=True)
-    else:
-        ko = {'lisciaste': ['#5f8a3f|0.9', '#6c9848|0.9', '#527a37|0.9'], 'brzoza': ['#86a552|0.9', '#94b25e|0.9', '#789748|0.9'], 'krzew': ['#557f3b|0.9', '#628d45|0.9', '#4a7234|0.9']}[typ]; pien = '#e2ded4|0.8' if typ == 'brzoza' else '#6b5a49|0.9'
-        if typ != 'krzew':
-            s.walec((0, 0, 0), (0, h*.55, 0), .016*h+.04, pien, 8, .008*h+.02)
-            for i in range(5): a = i*2.4+g.uniform(-.3, .3); y = h*(.3+.06*i); s.walec((0, y, 0), (r*.55*math.cos(a), y+h*.2, r*.55*math.sin(a)), .006*h+.01, pien, 5, .01)
-        n = 13 if typ != 'krzew' else 5; dol = h*.28 if typ != 'krzew' else h*.12
-        for i in range(n):                                             # kępy: nieregularne bryły
-            t = (i+.5)/n; a = i*2.399; R = r*(.62 if typ != 'krzew' else .6)*math.sin(math.pi*min(.93, .18+.78*t))**.6; q = r*.50*math.sin(math.pi*(.12+.80*t)); y = dol+(h-dol)*(.12+.76*t); _kepa(s, (q*math.cos(a), y, q*math.sin(a)), R, (h-dol)*.17+R*.25, ko, g)
+            u = i/m; y = y0+(h-y0)*u; R = r*(1-u)**.8*g.uniform(.93, 1.05); H = (h-y0)/m*2.1; n = 7; f = g.uniform(0, 6.28); a = f+np.arange(n)*2*math.pi/n
+            P = np.array([(0, min(h, y+H), 0)]+[(R*.74*math.cos(q), y+.04*R, R*.74*math.sin(q)) for q in a]); N = P-S(y); N /= np.linalg.norm(N, axis=1)[:, None]; s._d('paleta', P, N, np.tile(PALETA.uv(CIEN['swierk']+'|0.95'), (n+1, 1)), [(0, 1+(q+1) % n, 1+q) for q in range(n)])
+            for q in range(max(5, int(4.2*R+3.5))):
+                b = f+q*2*math.pi/max(5, int(4.2*R+3.5))+g.uniform(-.2, .2); w = np.array([math.cos(b), 0, math.sin(b)]); dl = max(.34, R*.56); p = w*(R-dl*.86)+[0, y+H*.30-R*.06, 0]; gora = -w*R+np.array([0, H*.62, 0]); n0 = w*H*.62+np.array([0, R, 0]); karta(s, p, n0/np.linalg.norm(n0), dl, 'swierk', g, S(y), gora, .13)
+        return s
+    pien = '#6b5a49|0.9'; s.walec((0, -.3, 0), (0, h*.6, 0), .014*h+.05, pien, 8, .006*h+.02)
+    for i in range(5): a = i*2.4+g.uniform(-.3, .3); y = h*(.26+.06*i); s.walec((0, y, 0), (r*.6*math.cos(a), y+h*.2, r*.6*math.sin(a)), .006*h+.012, pien, 5, .012)
+    n = 11; dol = h*.24; S = np.array([0, dol+(h-dol)*.45, 0]); K = []
+    for i in range(n): t = (i+.5)/n; a = i*2.399; R = r*.60*math.sin(math.pi*min(.93, .20+.76*t))**.6; q = r*.52*math.sin(math.pi*(.12+.80*t)); K.append((np.array([q*math.cos(a), dol+(h-dol)*(.13+.75*t), q*math.sin(a)]), R, (h-dol)*.16+R*.25))
+    for c, R, ry in K: bryla(s, c, R*.86, ry*.86, kol, g, S)
+    k = max(.45, r*.25)                                                  # połowa boku karty z liśćmi
+    for i, (c, R, ry) in enumerate(K):
+        for d in kula_kierunkow(max(11, int(11.5*(R/k)**1.1)), i*.7):
+            p = c+d*[R*.97, ry*.97, R*.97]; w = p-S
+            if d @ w < -.1*r or d[1] < -.93 or any(np.linalg.norm((p-c2)/[R2*.80, r2*.80, R2*.80]) < 1 for j, (c2, R2, r2) in enumerate(K) if j != i): continue
+            karta(s, p, d, k*g.uniform(.85, 1.15), kol, g, S-[0, h*.10, 0])
     return s
 def _kepa(s, c, r, ry, ko, g, n=9, m=5):
     f = 1+g.uniform(-.16, .16, (m+1, n)); c = np.asarray(c, float); P = np.array([[c+f[j, i]*np.array([r*math.sin(math.pi*j/m)*math.cos(2*math.pi*i/n), ry*math.cos(math.pi*j/m), r*math.sin(math.pi*j/m)*math.sin(2*math.pi*i/n)]) for i in range(n)] for j in range(m+1)]); P[0] = P[0].mean(0); P[m] = P[m].mean(0)
@@ -92,9 +97,11 @@ def _kepa(s, c, r, ry, ko, g, n=9, m=5):
         for i in range(n): k = (i+1) % n; s.czworokat([P[j, i]+1e-5, P[j, k], P[j+1, k], P[j+1, i]+1e-5], ko[(i*3+j*5) % 3])
 @element('zywoplot')
 def zywoplot(L=6.0, h=1.0, w=.8, ziarno=0):
-    s = Siatka(); g = np.random.default_rng(ziarno+11); n = max(2, int(L/.7)); ko = ['#4c7236|0.9', '#577f3e|0.9', '#44682f|0.9']
+    s = Siatka(); g = np.random.default_rng(ziarno+11); n = max(2, int(L/.7)); ko = ['#3c5a2a|0.95', '#42612e|0.95', '#365325|0.95']
     X = np.linspace(-L/2, L/2, n+1); R = lambda: g.uniform(-.06, .06); G = [[(x+R(), y*h+(R() if y else 0), z*w/2*(1 if y < 1 else .8)+R()) for z, y in ((1, 0), (1.05, .5), (.9, 1), (-.9, 1), (-1.05, .5), (-1, 0))] for x in X]
     for i in range(n):
         for j in range(5): s.czworokat([G[i][j], G[i+1][j], G[i+1][j+1], G[i][j+1]], ko[(i+j*2) % 3])
     for q, z in ((G[0], 1), (G[-1], -1)): q = q if z > 0 else q[::-1]; s.czworokat([q[0], q[1], q[4], q[5]], ko[0], dwustronny=True); s.czworokat([q[1], q[2], q[3], q[4]], ko[1], dwustronny=True)
+    for i in range(int(L*9)):                                              # liście na bokach i górze
+        x = -L/2+(i+g.random())*L/int(L*9); k = i % 5; z = (.98 if k < 2 else -.98 if k < 4 else g.uniform(-.7, .7)); y = g.uniform(.12, .92) if k < 4 else 1.0; karta(s, np.array([x, y*h, z*w/2]), (0, .25, z) if k < 4 else (0, 1, 0), .21, 'zywoplot', g, np.array([x, h*.35, 0]), (0, 1, 0) if k < 4 else None, .3)
     return s

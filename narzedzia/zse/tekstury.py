@@ -47,6 +47,7 @@ def tekstura(nazwa, m, px=512):
     rng = ziarno(nazwa); t = m['typ']; k = hexrgb(m.get('kolor', '#cccccc')); H = W = px
     if t == 'gladki': return (np.ones((8, 8, 3))*k*255).round().astype(np.uint8)
     if t == 'boisko': return boisko(m, rng)
+    if t == 'boisko_szkolne': return boisko_szkolne(m, rng)
     if t == 'sciana':
         W, H = 384, 512; img = np.zeros((H, W, 3)); z = (H - .5 - np.arange(H))/H*3.2
         for a, b, c in m['pasy']: img[(z >= a) & (z < b)] = hexrgb(c)
@@ -102,9 +103,51 @@ def tekstura(nazwa, m, px=512):
         n = 16; y, x = np.mgrid[0:H, 0:W]/px; r = (y*n).astype(int); x2 = (x*n/2 + (r % 2)*0.5) % (n/2); i = x2.astype(int); u, v = x2 - i, y*n - r
         ton = 1 + (ziarno(nazwa+'p').random(4096)[(i*37 + r*101) % 4096] - .5)*0.18; img = k*ton[..., None]*(1 + szum(rng, H, W, 0.8, 20)[..., None]*0.03)
         img = np.where(((u < .04) | (u > .96) | (v < .08) | (v > .92))[..., None], img*0.72, img); return (np.clip(img, 0, 1)*255).round().astype(np.uint8)
+    if t == 'plyty':                                          # płyty chodnikowe 50x50 cm
+        y, x = np.mgrid[0:H, 0:W]/px*4; i, j = x.astype(int), y.astype(int); u, v = x-i, y-j; ton = 1+(ziarno(nazwa+'p').random(16)[(i*4+j) % 16]-.5)*.10; img = k*ton[..., None]*(1+szum(rng, H, W, .8, 16)[..., None]*.035)
+        img = np.where(((u < .02) | (u > .98) | (v < .02) | (v > .98))[..., None], img*.68, img); return (np.clip(img, 0, 1)*255).round().astype(np.uint8)
+    if t == 'pustak':                                         # białe bloczki 50x25 cm na 1x1 m
+        y, x = np.mgrid[0:H, 0:W]/px; r = (y*4).astype(int); x2 = (x*2+(r % 2)*.5) % 2; i = x2.astype(int); u, v = x2-i, y*4-r; img = np.ones((H, W, 3))*k*(1+szum(rng, H, W, 1.0, 12)[..., None]*.02); img = np.where(((u < .02) | (u > .98) | (v < .04) | (v > .96))[..., None], img*.82, img); return (np.clip(img, 0, 1)*255).round().astype(np.uint8)
+    if t == 'dachowka':
+        y, x = np.mgrid[0:H, 0:W]/px*2; v = (y*3) % 1; u = (x*4) % 1; img = k*(.78+.26*v[..., None])*(1-.16*np.abs(u-.5)[..., None]*2)*(1+szum(rng, H, W, 1.2)[..., None]*.05); return (np.clip(img, 0, 1)*255).round().astype(np.uint8)
     if t == 'blacha':
         x = np.arange(W)/W*4 % 1; s = np.where(x < .12, .86, np.where(x > .9, 1.06, 1.0)); return (np.clip(np.ones((H, W, 3))*k*s[None, :, None], 0, 1)*255).round().astype(np.uint8)
     raise ValueError(t)
+
+def siatka_drutowa(px=256, n=16):
+    """kafel siatki ogrodzeniowej: skośne druty z kanałem alfa"""
+    from PIL import Image
+    y, x = np.mgrid[0:px, 0:px]*n/px; d = np.minimum(*(np.abs((v+.5) % 1-.5) for v in (x+y, x-y)))/math.sqrt(2)*px/n; a = np.clip(1.25-d, 0, 1); im = np.zeros((px, px, 4)); im[..., :3] = hexrgb('#5b675e'); im[..., 3] = a*.95; return Image.fromarray((im*255).round().astype(np.uint8), 'RGBA')
+
+def boisko_szkolne(m, rng):
+    """boiska na zewnątrz: linie według ortofotomapy; układ x wzdłuż boiska, y w dół, w ramce z pola „ramka”"""
+    from PIL import Image, ImageDraw
+    x0, y0, x1, y1 = m['ramka']; f = 80; im = Image.new('RGB', (int((x1-x0)*f), int((y1-y0)*f)), m['kolor']); d = ImageDraw.Draw(im); X = lambda x: (x-x0)*f; Y = lambda y: (y-y0)*f; bi = m.get('linie', '#e6e9ea')
+    def li(*p, gr=.055): d.line([(X(a), Y(b)) for a, b in p], fill=bi, width=int(gr*f))
+    def pr(a, b, c, e): li((a, b), (c, b), (c, e), (a, e), (a, b))
+    def luk(x, y, r, a0, a1, kreska=False):
+        n = max(10, int(abs(a1-a0)/3)); q = [(x+r*math.cos(math.radians(a0+(a1-a0)*i/n)), y+r*math.sin(math.radians(a0+(a1-a0)*i/n))) for i in range(n+1)]
+        for i in range(n):
+            if not kreska or i % 2 == 0: li(q[i], q[i+1])
+    def znak(x, y, r, tlo, kol):
+        if tlo: d.ellipse((X(x-r), Y(y-r), X(x+r), Y(y+r)), fill=tlo)
+        for q in (1., .72): luk(x, y, r*q, 0, 360)
+        for a in (0, 60, 120):
+            c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); li(*[(x+r*.6*math.cos(t)*c-r*.22*math.sin(t)*s, y+r*.6*math.cos(t)*s+r*.22*math.sin(t)*c) for t in np.linspace(0, 2*np.pi, 40)], gr=.05)
+        d.ellipse((X(x-.12*r), Y(y-.12*r), X(x+.12*r), Y(y+.12*r)), fill=kol)
+    if m['uklad'] == 'koszykowka':
+        cy = 7.9; pr(1.9, .4, 29.9, 15.4); li((15.9, .4), (15.9, 15.4)); znak(15.9, cy, 1.75, '#a5473f', bi)
+        for z, b in ((1, 1.9), (-1, 29.9)): pr(b, cy-2.45, b+z*5.8, cy+2.45); luk(b+z*5.8, cy, 1.8, -90 if z > 0 else 90, 90 if z > 0 else 270); luk(b+z*1.575, cy, 6.25, -90 if z > 0 else 90, 90 if z > 0 else 270); [li((b, cy+q*6.25), (b+z*1.575, cy+q*6.25)) for q in (-1, 1)]; luk(b+z*1.575, cy, 1.25, -90 if z > 0 else 90, 90 if z > 0 else 270)
+        pr(33, -1.15, 42, 16.85); li((33, 7.85), (42, 7.85)); li((33, 4.85), (42, 4.85)); li((33, 10.85), (42, 10.85))
+    else:
+        cy = 10.3; pr(1.6, 1.3, 39.6, 19.3); li((20.6, 1.3), (20.6, 19.3)); znak(20.6, cy, 1.5, None, bi)
+        for z, b in ((1, 1.6), (-1, 39.6)):
+            for r, kr in ((6, False), (9, True)):
+                if kr: [li((b+z*r, cy-1.5+k*.3), (b+z*r, cy-1.35+k*.3)) for k in range(10)]
+                else: li((b+z*r, cy-1.5), (b+z*r, cy+1.5))
+                t = 90 if r == 6 else 82; luk(b, cy+1.5, r, 0 if z > 0 else 180, t if z > 0 else 180-t, kr); luk(b, cy-1.5, r, 0 if z > 0 else 180, -t if z > 0 else 180+t, kr)
+            li((b+z*7, cy-.5), (b+z*7, cy+.5))
+    W, H = 2048, 1024; im = np.asarray(im.resize((W, H), Image.LANCZOS)).astype(float)/255; im *= 1+szum(rng, H, W, .4, 60)[..., None]*.022+szum(rng, H, W, 2.0)[..., None]*.02; return (np.clip(im, 0, 1)*255).round().astype(np.uint8)
 
 def srednia(img):
     """średni kolor w przestrzeni liniowej"""

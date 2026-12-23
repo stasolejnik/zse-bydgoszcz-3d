@@ -4,6 +4,7 @@
 
 Nieoficjalny model Zespołu Szkół Elektronicznych w Bydgoszczy do zwiedzania i do gier (Unity, Unreal, Godot, Blender).
 Można przejść całą szkołę (budynki A–D), halę sportową z łącznikiem oraz część internatu: PC3, stołówkę, hol i PC4. Piętra internatu mają tylko elewacje, bo nie ma ich zdjęć.
+Wokół są dziedziniec, boiska, parkingi, drzewa i sąsiednie budynki.
 
 ## Sterowanie
 
@@ -23,9 +24,9 @@ Drzwi otwierają się same. Uruchomienie u siebie: `python3 -m http.server`, pot
 
 * `model/zse.glb`: cały model w metrach, oś Y w górę. Węzły są podzielone na kondygnacje i warstwy.
 * `model/kolizje.glb`: uproszczona siatka kolizji.
-* `model/swiatlo.png`: wypalone światło dla drugiego zestawu UV (sRGB, wartość 1 odpowiada jasności 1,2).
+* `model/swiatlo.png`: wypalone światło dla drugiego zestawu UV (sRGB, wartość 1 odpowiada jasności 1,8). Zawiera też słońce wpadające przez okna.
 * `model/wersja.json`: skróty plików modelu; dzięki nim przeglądarka nie łączy starych plików z nowymi.
-* `dane/`: opis każdej kondygnacji w JSON. Tu poprawia się sale, drzwi i meble.
+* `dane/`: opis każdej kondygnacji w JSON. Tu poprawia się sale, drzwi i meble. Teren, boiska, drzewa i dachy: `dane/otoczenie.json`.
 * `narzedzia/`: generator w Pythonie. `web/`: przeglądarka.
 
 Węzły `drzwi|…` mają oś w zawiasie, a w `extras` kąt otwarcia (`obrot`) albo przesunięcie (`przesun`).
@@ -48,6 +49,7 @@ Przeglądarkę buduje `npm install && npm run build` w katalogu `web`.
 | `umowne` | układ założony, bez zdjęć. W przeglądarce oznaczony gwiazdką, można go ukryć |
 
 Przybliżone są też kolory, wzory na tablicach, sprzęt na biurkach, gatunki drzew oraz liczba i kolory ryb w oczku.
+Samochody stoją tam, gdzie na ortofotomapie, ale nie mają marek ani numerów. Sąsiednie budynki to proste bryły z umownymi oknami, a teren dalej niż 120 × 60 m od środka działki jest tylko tłem.
 Szczegóły pomiarów: [docs/POMIARY.md](docs/POMIARY.md). Model nie jest dokumentacją budowlaną ani planem ewakuacji.
 
 ## Licencja i źródła
