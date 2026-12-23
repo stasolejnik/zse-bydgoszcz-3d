@@ -83,12 +83,12 @@ def drzewo(h=12.0, r=3.0, typ='lisciaste', ziarno=0, kol='zielen'):
     for i in range(5): a = i*2.4+g.uniform(-.3, .3); y = h*(.26+.06*i); s.walec((0, y, 0), (r*.6*math.cos(a), y+h*.2, r*.6*math.sin(a)), .006*h+.012, pien, 5, .012)
     n = 11; dol = h*.24; S = np.array([0, dol+(h-dol)*.45, 0]); K = []
     for i in range(n): t = (i+.5)/n; a = i*2.399; R = r*.60*math.sin(math.pi*min(.93, .20+.76*t))**.6; q = r*.52*math.sin(math.pi*(.12+.80*t)); K.append((np.array([q*math.cos(a), dol+(h-dol)*(.13+.75*t), q*math.sin(a)]), R, (h-dol)*.16+R*.25))
-    for c, R, ry in K: bryla(s, c, R*.86, ry*.86, kol, g, S)
+    for c, R, ry in K: bryla(s, c, R*.66, ry*.66, kol, g, S)
     k = max(.45, r*.25)                                                  # połowa boku karty z liśćmi
     for i, (c, R, ry) in enumerate(K):
-        for d in kula_kierunkow(max(11, int(11.5*(R/k)**1.1)), i*.7):
-            p = c+d*[R*.97, ry*.97, R*.97]; w = p-S
-            if d @ w < -.1*r or d[1] < -.93 or any(np.linalg.norm((p-c2)/[R2*.80, r2*.80, R2*.80]) < 1 for j, (c2, R2, r2) in enumerate(K) if j != i): continue
+        for d in kula_kierunkow(max(13, int(14.5*(R/k)**1.1)), i*.7):
+            q = g.uniform(.74, 1.02); p = c+d*[R*q, ry*q, R*q]; w = p-S
+            if d @ w < -.25*r or any(np.linalg.norm((p-c2)/[R2*.62, r2*.62, R2*.62]) < 1 for j, (c2, R2, r2) in enumerate(K) if j != i): continue
             karta(s, p, d, k*g.uniform(.85, 1.15), kol, g, S-[0, h*.10, 0])
     return s
 def _kepa(s, c, r, ry, ko, g, n=9, m=5):

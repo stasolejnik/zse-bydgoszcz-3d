@@ -26,7 +26,7 @@ def atlas():
                 if k == 'zywoplot': x, y = g.uniform(.07, .93, 2)*n
                 else: r, a = n*.43*math.sqrt(g.random()), g.uniform(0, 2*math.pi); x, y = n/2+r*math.cos(a), n/2+r*math.sin(a)
                 L = n*g.uniform(.024, .040); f = g.uniform(0, 2*math.pi); c, s = math.cos(f), math.sin(f); z = np.linspace(-1, 1, 7); B = L*g.uniform(.45, .62)*(1-z*z)
-                p = [(L*u, v) for u, v in zip(z, B)]+[(L*u, -v) for u, v in zip(z[::-1], B[::-1])]; d.polygon([(x+u*c-v*s, y+u*s+v*c) for u, v in p], fill=kol(j)); d.line((x-L*.8*c, y-L*.8*s, x+L*.8*c, y+L*.8*s), fill=kol(j*1.13), width=q)
+                p = [(L*u, v) for u, v in zip(z, B)]+[(L*u, -v) for u, v in zip(z[::-1], B[::-1])]; d.polygon([(x+u*c-v*s, y+u*s+v*c) for u, v in p], fill=kol(j)); d.line((x-L*.8*c, y-L*.8*s, x+L*.8*c, y+L*.8*s), fill=kol(j*1.06), width=2)
         a = np.asarray(im).astype(float); al = a[..., 3:]/255; m = (a[..., :3]*al).sum((0, 1))/al.sum(); zm = lambda v: v.reshape(POLE, q, POLE, q, -1).mean((1, 3)); A = zm(al); C = np.where(A > .02, zm(a[..., :3]*al)/np.maximum(A, .02), m)
         out[i//4*POLE:(i//4+1)*POLE, i % 4*POLE:(i % 4+1)*POLE] = np.concatenate([C, A*255], -1)
     return Image.fromarray(np.clip(out, 0, 255).round().astype(np.uint8), 'RGBA')
