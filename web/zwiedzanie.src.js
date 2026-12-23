@@ -12,7 +12,7 @@ const kam = new THREE.PerspectiveCamera(72, 1, .06, 700); kam.rotation.order = '
 scena.add(new THREE.HemisphereLight('#ffffff', '#b5aa9c', 2.5)); const sl = new THREE.DirectionalLight('#fff4e2', .9); sl.position.set(-.4, 1, .7); scena.add(sl);
 const rozmiar = () => { R.setSize(innerWidth, innerHeight, false); kam.aspect = innerWidth / innerHeight; kam.updateProjectionMatrix(); }; addEventListener('resize', rozmiar); rozmiar();
 
-let sale = [], bvh, gotowe = false, lot = false, tu = null, warstwy = {};
+let sale = [], bvh, gotowe = false, lot = false, lata = false, tu = null, warstwy = {};
 const drzwi = [], ryby = [], gracz = { p: new THREE.Vector3(), vy: 0, yaw: 0, pitch: 0, ziemia: false }, WYS = 1.62, PROM = .24;
 const pietro = g => ({ A0: 'Parter A', A1: 'I piętro A', A2: 'II piętro A', A3: 'III piętro A', Ak: 'Klatki schodowe', Bk: 'Klatki schodowe', B0: 'Piwnica B', B1: 'I półpiętro B', B2: 'II półpiętro B', B3: 'III półpiętro B', C0: 'TELE i łącznik (C)', D0: 'Dawna sala gimnastyczna i orkiestra (D)', G0: 'Hala sportowa – parter', G1: 'Hala sportowa – piętro', Gk: 'Hala sportowa – klatki schodowe', F0: 'Internat – niski parter', F1: 'Internat – stołówka', E0: 'Internat – dolny hol', E1: 'Internat – parter', Ek: 'Internat – schody' }[g] || g);
 const WAR = { pomiar: 'zmierzone', zdjecia: 'odtworzone ze zdjęć', umowne: 'układ umowny, bez zdjęć' };
@@ -49,23 +49,44 @@ function wypchnij(p) {
     bvh.shapecast({ intersectsBounds: x => x.intersectsSphere(sf), intersectsTriangle: t => { t.closestPointToPoint(sf.center, a); const d = a.distanceTo(sf.center); if (d < PROM && d > 1e-5) { b.subVectors(sf.center, a); b.y = 0; const l = b.length(); if (l > 1e-4) { b.multiplyScalar(Math.min(PROM - d, .1) / l); p.add(b); sf.center.add(b); } } } });
   }
 }
-const kl = {}, joy = { x: 0, y: 0 }, RUCH = { KeyW: 'p', ArrowUp: 'p', KeyS: 't', ArrowDown: 't', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'b', ShiftRight: 'b', KeyE: 'g', KeyQ: 'd', Space: 'g' };
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (RUCH[e.code]) { kl[RUCH[e.code]] = 1; e.preventDefault(); } if (e.code === 'KeyM') pokazListe(); if (e.code === 'KeyF') ustawLot(!lot); });
+const kl = {}, joy = { x: 0, y: 0 }, RUCH = { KeyW: 'p', ArrowUp: 'p', KeyS: 't', ArrowDown: 't', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'b', ShiftRight: 'b', KeyE: 'g', KeyQ: 'd', KeyC: 'd', Space: 'g' };
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.code === 'Space' && !e.repeat && gotowe) skok(); if (RUCH[e.code]) { kl[RUCH[e.code]] = 1; e.preventDefault(); } if (e.code === 'KeyM') pokazListe(); if (e.code === 'KeyF') ustawLot(!lot); });
 addEventListener('keyup', e => { if (RUCH[e.code]) kl[RUCH[e.code]] = 0; }); addEventListener('blur', () => { for (const k in kl) kl[k] = 0; });
+// spacja: skok, drugi skok w powietrzu włącza latanie, dwa szybkie naciśnięcia w locie je wyłączają
+let ts = -1e9, wSkoku = false, zegarInfo = 0;
+function info(t) { $('info').textContent = t; $('info').hidden = !t; clearTimeout(zegarInfo); if (t) zegarInfo = setTimeout(() => info(''), 5000); }
+function ustawLatanie(w) {
+  if (lot) { lot = false; gracz.p.y -= WYS; $('lot').textContent = 'Widok z lotu'; } lata = w; wSkoku = false; ts = -1e9; gracz.vy = 0; gracz.ziemia = false; $('dol').hidden = !w; $('skok').textContent = w ? 'W górę' : 'Skok';
+  info(!w ? 'Latanie wyłączone' : dotyk ? 'Latasz. Dwa szybkie dotknięcia „W górę” wyłączają latanie.' : 'Latasz: spacja w górę, Q w dół, Shift szybciej. Dwa razy spacja wyłącza latanie.');
+}
+function skok() {
+  const t = performance.now(), dwa = t - ts < 380; ts = t;
+  if (lata || lot) { if (dwa) ustawLatanie(false); } else if (gracz.ziemia) { gracz.vy = 4; gracz.ziemia = false; wSkoku = true; } else if (wSkoku || dwa) ustawLatanie(true);
+}
+function nad(p, od, na) { promien.origin.set(p.x, p.y + od, p.z); promien.direction.set(0, 1, 0); const h = bvh.raycastFirst(promien, THREE.DoubleSide); return h && h.distance < na ? h.point.y : null; }
 function krok(dt) {
   let x = (kl.r || 0) - (kl.l || 0) + joy.x, z = (kl.p || 0) - (kl.t || 0) - joy.y; const n = Math.hypot(x, z); if (n > 1) { x /= n; z /= n; }
-  const v = (kl.b ? 5.2 : 2.7) * (lot ? 4 : 1), s = Math.sin(gracz.yaw), c = Math.cos(gracz.yaw), P = gracz.p;
-  if (lot) { const cp = Math.cos(gracz.pitch); P.x += (x * c - z * s * cp) * v * dt; P.z += (-x * s - z * c * cp) * v * dt; P.y += (z * Math.sin(gracz.pitch) + (kl.g || 0) - (kl.d || 0)) * v * dt; P.y = Math.max(P.y, -1); P.x = THREE.MathUtils.clamp(P.x, -190, 190); P.z = THREE.MathUtils.clamp(P.z, -130, 130); return; }
-  const il = Math.max(1, Math.ceil(v * dt / .08));
+  const v = (kl.b ? 5.2 : 2.7) * (lot ? 4 : lata ? 2 : 1), s = Math.sin(gracz.yaw), c = Math.cos(gracz.yaw), P = gracz.p;
+  if (lot || lata) {
+    const cp = Math.cos(gracz.pitch), vx = (x * c - z * s * cp) * v, vz = (-x * s - z * c * cp) * v, vy = (z * Math.sin(gracz.pitch) + (kl.g || 0) - (kl.d || 0)) * v, il = lot ? 1 : Math.max(1, Math.ceil(Math.hypot(vx, vy, vz) * dt / .08));
+    for (let i = 0; i < il; i++) {
+      P.x += vx * dt / il; P.z += vz * dt / il; if (lata) wypchnij(P); const dy = vy * dt / il;
+      if (lata) { const g = pod(P, .9, .9 + Math.max(0, -dy)), q = nad(P, .9, .86 + Math.max(0, dy)); P.y += dy; if (q !== null) P.y = Math.min(P.y, q - 1.76); if (g !== null) P.y = Math.max(P.y, g); } else P.y += dy;
+    }
+    P.x = THREE.MathUtils.clamp(P.x, -190, 190); P.z = THREE.MathUtils.clamp(P.z, -130, 130); P.y = THREE.MathUtils.clamp(P.y, lot ? -1 : -3, 90); return;
+  }
+  const il = Math.max(1, Math.ceil(v * dt / .08)), d = dt / il;
   for (let i = 0; i < il; i++) {
-    const dx = (x * c - z * s) * v * dt / il, dz = (-x * s - z * c) * v * dt / il; P.x += dx; P.z += dz; wypchnij(P);
-    const y = pod(P, .5, 1.05 + (gracz.ziemia ? 0 : 0)); if (y !== null && y <= P.y + .5 && (y > P.y - .45 && gracz.ziemia || y >= P.y - .02)) { P.y += (y - P.y) * Math.min(1, 14 * dt / il + .04); if (Math.abs(y - P.y) < .004) P.y = y; gracz.vy = 0; gracz.ziemia = true; } else { gracz.ziemia = false; gracz.vy -= 9.8 * dt / il; P.y += gracz.vy * dt / il; }
+    P.x += (x * c - z * s) * v * d; P.z += (-x * s - z * c) * v * d; wypchnij(P);
+    if (gracz.ziemia) { const y = pod(P, .5, 1.05); if (y !== null && y > P.y - .45) { P.y += (y - P.y) * Math.min(1, 14 * d + .04); if (Math.abs(y - P.y) < .004) P.y = y; gracz.vy = 0; continue; } gracz.ziemia = false; }
+    gracz.vy = Math.max(gracz.vy - 9.8 * d, -30); const dy = gracz.vy * d;       // w powietrzu: sufit, potem podłoga na całej drodze spadania
+    if (dy > 0) { if (nad(P, 1.4, .36 + dy) !== null) gracz.vy = 0; else P.y += dy; } else { const y = pod(P, .5, .52 - dy); if (y !== null) { P.y = y; gracz.vy = 0; gracz.ziemia = true; wSkoku = false; } else P.y += dy; }
   }
   P.x = THREE.MathUtils.clamp(P.x, -119, 119); P.z = THREE.MathUtils.clamp(P.z, -59, 59); if (P.y < -6) idz(sale.find(q => q.id === tu?.id) || sale[0]);
 }
-function ustawLot(w) { lot = w; $('lot').textContent = w ? 'Wróć do chodzenia' : 'Widok z lotu'; if (w) { gracz.p.set(118, 34, 46); gracz.yaw = .95; gracz.pitch = -.45; } else idz(sale.find(q => q.id === tu?.id) || start()); }
+function ustawLot(w) { if (lata) ustawLatanie(false); info(''); lot = w; $('lot').textContent = w ? 'Wróć do chodzenia' : 'Widok z lotu'; if (w) { gracz.p.set(118, 34, 46); gracz.yaw = .95; gracz.pitch = -.45; } else idz(sale.find(q => q.id === tu?.id) || start()); }
 const start = () => sale.find(q => /hol główny/i.test(q.nazwa)) || sale[0];
-function idz(q) { lot = false; $('lot').textContent = 'Widok z lotu'; gracz.p.set(q.start[0], (q.ys ?? q.y) + .05, q.start[1]); gracz.vy = 0; gracz.pitch = 0; let naj = -1; for (let k = 0; k < 16; k++) { const t = k * Math.PI / 8; promien.origin.set(q.start[0], (q.ys ?? q.y) + 1.5, q.start[1]); promien.direction.set(-Math.sin(t), 0, -Math.cos(t)); const h = bvh.raycastFirst(promien, THREE.DoubleSide), d = h ? h.distance : 30; if (d > naj) { naj = d; gracz.yaw = t; } } $('lista').hidden = true; }
+function idz(q) { if (lata) { ustawLatanie(false); info(''); } lot = wSkoku = false; $('lot').textContent = 'Widok z lotu'; gracz.p.set(q.start[0], (q.ys ?? q.y) + .05, q.start[1]); gracz.vy = 0; gracz.pitch = 0; let naj = -1; for (let k = 0; k < 16; k++) { const t = k * Math.PI / 8; promien.origin.set(q.start[0], (q.ys ?? q.y) + 1.5, q.start[1]); promien.direction.set(-Math.sin(t), 0, -Math.cos(t)); const h = bvh.raycastFirst(promien, THREE.DoubleSide), d = h ? h.distance : 30; if (d > naj) { naj = d; gracz.yaw = t; } } $('lista').hidden = true; }
 
 // --- patrzenie: mysz (blokada wskaźnika lub przeciąganie), dotyk
 const W = $('widok'); let pal = null, jp = null;
@@ -101,9 +122,10 @@ async function laduj() {
   const D = window.ZSE_DANE || {}, u = n => D[n] || 'model/' + n, L = new GLTFLoader(), pas = v => $('pasek').style.width = v + '%';
   const [m, k, s, lm] = await Promise.all([L.loadAsync(u('zse.glb'), e => e.total && pas(90 * e.loaded / e.total)), L.loadAsync(u('kolizje.glb')), fetch(u('sale.json')).then(r => { if (!r.ok) throw Error('sale.json ' + r.status); return r.json(); }), new THREE.TextureLoader().loadAsync(u('swiatlo.png'))]);
   lm.flipY = false; lm.colorSpace = THREE.SRGBColorSpace; lm.channel = 1; sale = s; wczytaj(m, lm); k.scene.updateMatrixWorld(true); k.scene.traverse(o => { if (o.isMesh) bvh = new MeshBVH(o.geometry); });
-  lista(); idz(sale.find(q => q.id === new URLSearchParams(location.search).get('sala')) || start()); gotowe = true; pas(100); $('start').disabled = false; $('start').textContent = 'Wejdź do szkoły'; window.ZSE = { gracz, idz, sale, R, drzwi, ustawLot, krok };
+  lista(); idz(sale.find(q => q.id === new URLSearchParams(location.search).get('sala')) || start()); gotowe = true; pas(100); $('start').disabled = false; $('start').textContent = 'Wejdź do szkoły'; window.ZSE = { gracz, idz, sale, R, drzwi, ustawLot, krok, skok, stan: () => ({ lot, lata, ziemia: gracz.ziemia }) };
 }
-$('start').onclick = () => { $('powitanie').hidden = true; $('hud').hidden = false; }; $('menu').onclick = pokazListe; $('lot').onclick = () => ustawLot(!lot); $('szukaj').oninput = e => lista(e.target.value); $('zamknij').onclick = pokazListe;
+$('start').onclick = () => { $('powitanie').hidden = true; $('hud').hidden = false; }; $('menu').onclick = pokazListe; $('lot').onclick = () => ustawLot(!lot); for (const [i, k] of [['skok', 'g'], ['dol', 'd']]) { const o = $(i); o.onpointerdown = e => { e.preventDefault(); o.setPointerCapture?.(e.pointerId); if (k === 'g') skok(); kl[k] = 1; }; o.onpointerup = o.onpointercancel = () => { kl[k] = 0; }; }
+$('telefon').hidden = !dotyk; $('szukaj').oninput = e => lista(e.target.value); $('zamknij').onclick = pokazListe;
 $('umowne').onchange = e => warstwy.umowne && (warstwy.umowne.visible = e.target.checked);
 mapa.onclick = () => { sk = sk === 5 ? 2.2 : 5; };
 laduj().catch(e => { console.error(e); $('start').textContent = 'Nie udało się wczytać modelu'; $('blad').textContent = location.protocol === 'file:' ? 'Uruchom stronę przez serwer: python3 -m http.server, potem otwórz http://localhost:8000' : 'Odśwież stronę. Szczegóły: ' + e.message; });

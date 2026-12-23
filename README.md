@@ -12,6 +12,8 @@ Można przejść całą szkołę (budynki A–D), halę sportową z łącznikiem
 | W A S D lub strzałki, Shift | chodzenie, bieg |
 | mysz | rozglądanie (kliknij widok; Esc zwalnia kursor) |
 | M | lista sal |
+| Spacja | skok; drugi skok w powietrzu włącza latanie, dwa szybkie naciśnięcia w locie je wyłączają |
+| Spacja i Q w locie | w górę, w dół |
 | F | widok z lotu (E i Q: góra, dół) |
 | telefon | lewa strona ekranu: chodzenie, prawa: rozglądanie |
 
