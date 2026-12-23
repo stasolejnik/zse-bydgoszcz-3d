@@ -1,5 +1,5 @@
 """Eksport modelu: model/zse.glb (silniki gier i przeglądarka), model/kolizje.glb, model/swiatlo.png, model/sale.json."""
-import io, json, os, sys, math, time
+import hashlib, io, json, os, sys, math, time
 import numpy as np, shapely
 from PIL import Image
 from shapely.geometry import Polygon, MultiPolygon, Point, box
@@ -92,6 +92,12 @@ def pudla(zb):
         q = np.array([(x, y, z) for x in (a[0], b[0]) for y in (a[1], b[1]) for z in (a[2], b[2])]) @ R.T+e['poz']; T.append(F+sum(len(v) for v in V)); V.append(q); rzut.append((q[:, 1].min(), q[:, 1].max(), MultiPolygon([Polygon(q[[0, 1, 5, 4]][:, [0, 2]])]) if False else Polygon(q[[0, 1, 5, 4]][:, [0, 2]]).buffer(0)))
     return np.vstack(V), np.vstack(T), rzut
 
+def wersja(kat):
+    """Skróty i rozmiary plików modelu. Strona dokleja skróty do adresów, więc przeglądarka nie łączy starych plików z nowymi."""
+    W = {n: [hashlib.sha256(open(f'{kat}/{n}', 'rb').read()).hexdigest()[:8], os.path.getsize(f'{kat}/{n}')] for n in ('zse.glb', 'kolizje.glb', 'swiatlo.png', 'sale.json')}
+    with open(kat+'/wersja.json', 'w') as f: json.dump(W, f)
+
+
 def eksport(zrodla, wyj):
     t0 = time.time(); os.makedirs(wyj, exist_ok=True); zb = zbuduj(); teren = otoczenie(zb, zrodla); lm, uv2 = swiatlo(zb); lm.save(wyj+'/swiatlo.png', optimize=True); maty = wczytaj('dane', 'style.json')['materialy']; g = GLB('ZSE 3D')
     def pbr(tex, r=.8, **k): return dict(pbrMetallicRoughness=dict(baseColorTexture=dict(index=tex), metallicFactor=0, roughnessFactor=r), **k)
@@ -127,6 +133,6 @@ def eksport(zrodla, wyj):
     for r in zb.pomieszczenia:
         ob = np.array(r['obrys']); y = r['z0']-H0; pl = Polygon(np.stack([ob[:, 0], -ob[:, 1]], 1)).buffer(0); prz = unary_union([q for a, b, q in rzut if b > y+.2 and a < y+1.7 and q.intersects(pl)]+[pl.exterior]); x0, y0, x1, y1 = pl.bounds; X, Y = np.meshgrid(np.linspace(x0, x1, 30), np.linspace(y0, y1, 30)); q = shapely.contains_xy(pl, X.ravel(), Y.ravel()); pt = np.stack([X.ravel()[q], Y.ravel()[q]], 1); c = pt[np.argmax(shapely.distance(shapely.points(pt), prz))] if not r['start'] else (r['start'][0], r['start'][2])
         sale.append(dict(id=r['id'], nazwa=r['nazwa'], grupa=r['grupa'], warstwa=r['warstwa'], zrodla=r['zrodla'], y=round(y, 2), y1=round(r['z1']-H0, 2), obrys=[[round(a, 2), round(b, 2)] for a, b in pl.exterior.coords[:-1]], start=[round(float(c[0]), 2), round(float(c[1]), 2)], **({'ys': r['start'][1]} if r['start'] else {})))
-    json.dump(sale, open(wyj+'/sale.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); print('  razem', round(time.time()-t0), 's')
+    json.dump(sale, open(wyj+'/sale.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); wersja(wyj); print('  razem', round(time.time()-t0), 's')
 
 if __name__ == '__main__': eksport(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else sciezka('model'))

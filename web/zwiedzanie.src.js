@@ -4,8 +4,10 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { MeshBVH } from 'three-mesh-bvh';
 
-const $ = i => document.getElementById(i), dotyk = matchMedia('(pointer: coarse)').matches;
-const R = new THREE.WebGLRenderer({ canvas: $('widok'), antialias: true });
+const WERSJA = '@WERSJA@', brak = {}, $ = i => document.getElementById(i) || (brak[i] ||= document.createElement('button')), dotyk = matchMedia('(pointer: coarse)').matches;
+const blad = (t, co = 'Nie udało się uruchomić') => { $('start').textContent = co; $('blad').textContent = t; };
+let R; try { R = new THREE.WebGLRenderer({ canvas: $('widok'), antialias: true }); } catch (e) { blad('Ta przeglądarka nie włączyła grafiki 3D (WebGL). Włącz w jej ustawieniach przyspieszenie sprzętowe albo otwórz stronę w innej przeglądarce.'); throw e; }
+R.domElement.addEventListener('webglcontextlost', () => { $('powitanie').hidden = false; $('hud').hidden = true; $('start').disabled = true; blad('Urządzeniu zabrakło pamięci na grafikę. Zamknij inne karty i odśwież stronę.', 'Obraz się zatrzymał'); });
 R.setPixelRatio(Math.min(devicePixelRatio, dotyk ? 1.5 : 2));
 const scena = new THREE.Scene(); scena.background = new THREE.Color('#bcd3ea'); scena.fog = new THREE.Fog('#bcd3ea', 120, 420);
 const kam = new THREE.PerspectiveCamera(72, 1, .06, 700); kam.rotation.order = 'YXZ';
@@ -50,7 +52,7 @@ function wypchnij(p) {
   }
 }
 const kl = {}, joy = { x: 0, y: 0 }, RUCH = { KeyW: 'p', ArrowUp: 'p', KeyS: 't', ArrowDown: 't', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'b', ShiftRight: 'b', KeyE: 'g', KeyQ: 'd', KeyC: 'd', Space: 'g' };
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.code === 'Space' && !e.repeat && gotowe) skok(); if (RUCH[e.code]) { kl[RUCH[e.code]] = 1; e.preventDefault(); } if (e.code === 'KeyM') pokazListe(); if (e.code === 'KeyF') ustawLot(!lot); });
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || !$('powitanie').hidden) return; if (e.target.tagName === 'BUTTON' && RUCH[e.code]) e.target.blur(); if (e.code === 'Space' && !e.repeat && gotowe) skok(); if (RUCH[e.code]) { kl[RUCH[e.code]] = 1; e.preventDefault(); } if (e.code === 'KeyM') pokazListe(); if (e.code === 'KeyF') ustawLot(!lot); });
 addEventListener('keyup', e => { if (RUCH[e.code]) kl[RUCH[e.code]] = 0; }); addEventListener('blur', () => { for (const k in kl) kl[k] = 0; });
 // spacja: skok, drugi skok w powietrzu włącza latanie, dwa szybkie naciśnięcia w locie je wyłączają
 let ts = -1e9, wSkoku = false, zegarInfo = 0;
@@ -118,9 +120,17 @@ function klatka(t) {
   }
   R.render(scena, kam); requestAnimationFrame(klatka);
 }
+// GitHub Pages każe przeglądarce trzymać pliki 10 minut. Gdy na serwerze jest nowsza wersja, strona odświeża się raz i nie łączy starych plików z nowymi.
+async function nowsza() {
+  if (location.protocol === 'file:' || window.ZSE_DANE) return false;
+  const w = t => t.match(/zwiedzanie\.js\?v=(\w+)/)?.[1], n = w(await (await fetch(location.pathname, { cache: 'no-cache', signal: AbortSignal.timeout(5000) })).text());
+  if (!n || (n === WERSJA && w([...document.scripts].map(q => q.src).join()) === n) || sessionStorage.zse === n) return false;
+  sessionStorage.zse = n; location.reload(); return true;
+}
 async function laduj() {
-  const D = window.ZSE_DANE || {}, u = n => D[n] || 'model/' + n, L = new GLTFLoader(), pas = v => $('pasek').style.width = v + '%';
-  const [m, k, s, lm] = await Promise.all([L.loadAsync(u('zse.glb'), e => e.total && pas(90 * e.loaded / e.total)), L.loadAsync(u('kolizje.glb')), fetch(u('sale.json')).then(r => { if (!r.ok) throw Error('sale.json ' + r.status); return r.json(); }), new THREE.TextureLoader().loadAsync(u('swiatlo.png'))]);
+  const D = window.ZSE_DANE || {}, V = window.ZSE_DANE ? {} : await fetch('model/wersja.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})), u = n => D[n] || 'model/' + n + (V[n] ? '?v=' + V[n][0] : '');
+  const L = new GLTFLoader(), pas = v => $('pasek').style.width = v + '%', mb = v => Math.round(v / 1e6), post = e => { const c = V['zse.glb']?.[1] || e.total; if (!c) return; pas(90 * Math.min(1, e.loaded / c)); $('start').textContent = e.loaded < c ? `Wczytuję model… ${mb(e.loaded)} z ${mb(c)} MB` : 'Składam szkołę…'; };
+  const [m, k, s, lm] = await Promise.all([L.loadAsync(u('zse.glb'), post), L.loadAsync(u('kolizje.glb')), fetch(u('sale.json')).then(r => { if (!r.ok) throw Error('sale.json ' + r.status); return r.json(); }), new THREE.TextureLoader().loadAsync(u('swiatlo.png'))]);
   lm.flipY = false; lm.colorSpace = THREE.SRGBColorSpace; lm.channel = 1; sale = s; wczytaj(m, lm); k.scene.updateMatrixWorld(true); k.scene.traverse(o => { if (o.isMesh) bvh = new MeshBVH(o.geometry); });
   lista(); idz(sale.find(q => q.id === new URLSearchParams(location.search).get('sala')) || start()); gotowe = true; pas(100); $('start').disabled = false; $('start').textContent = 'Wejdź do szkoły'; window.ZSE = { gracz, idz, sale, R, drzwi, ustawLot, krok, skok, stan: () => ({ lot, lata, ziemia: gracz.ziemia }) };
 }
@@ -128,5 +138,5 @@ $('start').onclick = () => { $('powitanie').hidden = true; $('hud').hidden = fal
 $('telefon').hidden = !dotyk; $('szukaj').oninput = e => lista(e.target.value); $('zamknij').onclick = pokazListe;
 $('umowne').onchange = e => warstwy.umowne && (warstwy.umowne.visible = e.target.checked);
 mapa.onclick = () => { sk = sk === 5 ? 2.2 : 5; };
-laduj().catch(e => { console.error(e); $('start').textContent = 'Nie udało się wczytać modelu'; $('blad').textContent = location.protocol === 'file:' ? 'Uruchom stronę przez serwer: python3 -m http.server, potem otwórz http://localhost:8000' : 'Odśwież stronę. Szczegóły: ' + e.message; });
+nowsza().catch(() => false).then(n => n || laduj()).catch(e => { console.error(e); blad(location.protocol === 'file:' ? 'Uruchom stronę przez serwer: python3 -m http.server, potem otwórz http://localhost:8000' : 'Odśwież stronę. Szczegóły: ' + e.message, 'Nie udało się wczytać modelu'); });
 requestAnimationFrame(klatka);

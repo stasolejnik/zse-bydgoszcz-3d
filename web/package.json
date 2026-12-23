@@ -2,7 +2,7 @@
   "private": true,
   "license": "GPL-3.0-or-later",
   "scripts": {
-    "build": "esbuild zwiedzanie.src.js --bundle --minify --format=iife --legal-comments=eof --outfile=zwiedzanie.js"
+    "build": "node buduj.mjs"
   },
   "dependencies": {
     "three": "0.188.0",

@@ -24,6 +24,7 @@ Drzwi otwierają się same. Uruchomienie u siebie: `python3 -m http.server`, pot
 * `model/zse.glb`: cały model w metrach, oś Y w górę. Węzły są podzielone na kondygnacje i warstwy.
 * `model/kolizje.glb`: uproszczona siatka kolizji.
 * `model/swiatlo.png`: wypalone światło dla drugiego zestawu UV (sRGB, wartość 1 odpowiada jasności 1,2).
+* `model/wersja.json`: skróty plików modelu; dzięki nim przeglądarka nie łączy starych plików z nowymi.
 * `dane/`: opis każdej kondygnacji w JSON. Tu poprawia się sale, drzwi i meble.
 * `narzedzia/`: generator w Pythonie. `web/`: przeglądarka.
 
