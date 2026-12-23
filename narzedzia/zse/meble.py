@@ -324,8 +324,19 @@ def przyrzad(typ='oscyloskop'):
     s = Siatka()
     if typ == 'oscyloskop': s.pudelko(-.17, .17, 0, .17, -.11, .1, '#d6d3c6|0.5'); s.pudelko(-.155, .01, .025, .15, .1, .104, '#17324a|0.3|0|0.3', 't'); [s.walec((x, y, .1), (x, y, .118), .011, 'ciemnoszary', 6) for x in (.05, .095, .14) for y in (.04, .085, .13)]
     elif typ == 'zasilacz': s.pudelko(-.12, .12, 0, .15, -.13, .11, '#c5c8c6|0.5'); [s.pudelko(x-.045, x+.045, .09, .13, .11, .113, '#2a0f10|0.3|0|0.2', 't') for x in (-.055, .055)]; [s.walec((x, .04, .11), (x, .04, .13), .012, k, 6) for x, k in ((-.08, 'czerwony'), (-.04, 'czarny'), (.04, 'czerwony'), (.08, 'czarny'))]
+    elif typ == 'opornica': s.walec((-.2, .085, 0), (.2, .085, 0), .07, '#85898b|0.5', 12); [s.pudelko(x-.012, x+.012, 0, .17, -.08, .08, '#54595c|0.5', 'd') for x in (-.21, .21)]; s.walec((-.21, .175, 0), (.21, .175, 0), .007, 'alu', 6); s.pudelko(-.03, .03, .15, .2, -.025, .025, 'czarny')
+    elif typ == 'dekada': s.pudelko(-.25, .25, 0, .11, -.07, .07, '#76828c|0.5', 'd'); [s.walec((x, .11, 0), (x, .135, 0), .022, 'czarny', 8) for x in np.linspace(-.19, .19, 5)]
+    elif typ == 'miernik': s.pudelko(-.1, .1, 0, .07, -.11, .11, '#b9bab6|0.5', 'd'); s.pudelko(-.085, .085, .07, .074, -.1, .02, '#f4f4ee|0.4', 'd'); [s.walec((x, .07, .07), (x, .088, .07), .014, 'czarny', 6) for x in (-.05, .05)]
+    elif typ == 'skrzynka': s.pudelko(-.24, .24, 0, .1, -.12, .12, '#24272b|0.5', 'd'); [s.walec((x, .1, .05), (x, .115, .05), .013, '#c9cac6|0.5', 6) for x in np.linspace(-.18, .18, 6)]
+    elif typ == 'cewka': s.walec((-.12, .13, 0), (.12, .13, 0), .1, '#2f5b46|0.6', 14); [s.walec((x-.008, .13, 0), (x+.008, .13, 0), .13, '#e9e7df|0.5', 16) for x in (-.12, .12)]
+    elif typ == 'wylacznik': s.pudelko(-.09, .09, 0, .06, -.07, .07, '#e0a21c|0.5', 'd'); s.walec((0, .06, .02), (0, .1, .02), .025, 'czerwony', 10)
+    elif typ == 'wiertarka': s.pudelko(-.12, .12, 0, .05, -.2, .16, '#2b4a78|0.5', 'd'); s.walec((0, .05, -.12), (0, .62, -.12), .035, 'alu', 10); s.pudelko(-.1, .1, .22, .245, -.1, .13, '#2b4a78|0.5'); s.pudelko(-.09, .09, .4, .56, -.2, .14, '#2b4a78|0.5'); s.pudelko(-.11, .11, .56, .68, -.24, .17, '#e3b81f|0.5'); s.walec((0, .3, .06), (0, .4, .06), .018, 'alu', 8)
     else: s.pudelko(-.14, .14, 0, .1, -.12, .1, '#e2dfd3|0.5'); s.pudelko(-.12, 0, .035, .08, .1, .103, '#103a24|0.3|0|0.25', 't'); [s.walec((x, .05, .1), (x, .05, .118), .013, 'ciemnoszary', 6) for x in (.04, .09)]
     return s
+@element('stolik_polki')
+def stolik_polki(w=.55, d=.45, h=.95, kol='#cdb9a4|0.6'):
+    """wysoki stolik na kółkach z dwiema półkami"""
+    s = Siatka(); n = [(x, z) for x in (-w/2+.013, w/2-.013) for z in (-d/2+.013, d/2-.013)]; [s.pudelko(x-.0125, x+.0125, .06, h-.02, z-.0125, z+.0125, 'czarny', 'dg') for x, z in n]; [s.walec((x-.012, .035, z), (x+.012, .035, z), .035, 'ciemnoszary', 8) for x, z in n]; [s.pudelko(-w/2, w/2, y-.02, y, -d/2, d/2, kol) for y in (h, .58)]; return s
 @element('panel_lab')
 def panel_lab(w=1.5, d=.75, h=.76, kol='#e4e1d6|0.5', monitor_=False, nr=0):
     """stanowisko elektroniczne: biurko, panel przyrządów na białych słupkach, monitory nad nim i ciemna półka u góry"""
