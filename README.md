@@ -1,0 +1,56 @@
+# Model 3D ZSE w Bydgoszczy
+
+**[Zwiedzaj w przeglądarce](https://stasolejnik.github.io/zse/)**
+
+Nieoficjalny model Zespołu Szkół Elektronicznych w Bydgoszczy do zwiedzania i do gier (Unity, Unreal, Godot, Blender).
+To wersja robocza: gotowe są wnętrza budynków A–D, a internat i hala są na razie prostymi bryłami.
+
+## Sterowanie
+
+| | |
+|---|---|
+| W A S D lub strzałki, Shift | chodzenie, bieg |
+| mysz | rozglądanie (kliknij widok; Esc zwalnia kursor) |
+| M | lista sal |
+| F | widok z lotu (E i Q: góra, dół) |
+| telefon | lewa strona ekranu: chodzenie, prawa: rozglądanie |
+
+Drzwi otwierają się same. Uruchomienie u siebie: `python3 -m http.server`, potem `http://localhost:8000`.
+
+## Pliki
+
+* `model/zse.glb`: cały model w metrach, oś Y w górę. Węzły są podzielone na kondygnacje i warstwy.
+* `model/kolizje.glb`: uproszczona siatka kolizji.
+* `model/swiatlo.png`: wypalone światło dla drugiego zestawu UV (sRGB, wartość 1 odpowiada jasności 1,2).
+* `dane/`: opis każdej kondygnacji w JSON. Tu poprawia się sale, drzwi i meble.
+* `narzedzia/`: generator w Pythonie. `web/`: przeglądarka.
+
+Węzły `drzwi|…` mają oś w zawiasie, a w `extras` kąt otwarcia (`obrot`) albo przesunięcie (`przesun`).
+
+Przebudowa modelu wymaga pakietu z danymi GUGiK (katalogi `02_mapy` i `05_dane`):
+
+```bash
+pip install -r narzedzia/requirements.txt
+cd narzedzia && python -m zse.eksport ŚCIEŻKA_DO_PAKIETU
+```
+
+Przeglądarkę buduje `npm install && npm run build` w katalogu `web`.
+
+## Co jest pewne, a co nie
+
+| warstwa | znaczenie |
+|---|---|
+| `pomiar` | bryły, dachy i teren z EGiB, LiDAR i NMT |
+| `zdjecia` | odtworzone z panoram; ściany zwykle z błędem 0,1–0,2 m, w długich korytarzach do 0,5 m |
+| `umowne` | układ założony, bez zdjęć. W przeglądarce oznaczony gwiazdką, można go ukryć |
+
+Przybliżone są też kolory, wzory na tablicach, sprzęt na biurkach, gatunki drzew oraz liczba i kolory ryb w oczku.
+Szczegóły pomiarów: [docs/POMIARY.md](docs/POMIARY.md). Model nie jest dokumentacją budowlaną ani planem ewakuacji.
+
+## Licencja i źródła
+
+Kod, dane i modele: **GPL-3.0-or-later** ([LICENSE](LICENSE)). Nazwa i znaki szkoły oraz godło nie są objęte tą licencją.
+Three.js i three-mesh-bvh: MIT ([teksty](web/LICENCJE-BIBLIOTEK.txt)).
+
+Ortofotomapa, NMT, NMPT i LiDAR (19.09.2024): GUGiK. Obrysy budynków: Miasto Bydgoszcz, EGiB.
+Wnętrza odtworzono na podstawie wirtualnego spaceru ZSE z 2021 r. Zdjęć ze spaceru nie ma w repozytorium.

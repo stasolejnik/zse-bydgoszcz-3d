@@ -1,0 +1,6 @@
+numpy
+pillow
+shapely
+scipy
+mapbox_earcut
+embreex

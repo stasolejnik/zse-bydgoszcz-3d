@@ -40,7 +40,7 @@ w południowo‑zachodnim narożniku. Okna A powtarzają się co 3,00 m od `y = 
 |---|---|---|
 | hol główny, wiatrołap, portiernia, PC1, PC2, szatnia, oczko wodne, hol przy sklepie | parter A | panoramy 01–08, zgodność z rytmem okien |
 | TELE 2, łącznik, orkiestra, dawna sala gimnastyczna | C i D | panoramy 09–12; suma wymiarów daje szerokość C z EGiB (16,1 m) |
-| Izba Tradycji, W4 (115), biblioteka | północna strona B, I półpiętro | panoramy 13–17; długości 5,4 + 12,2 + 15 m wypełniają skrzydło |
+| Izba Tradycji, W4 (115), biblioteka | północna strona B, I półpiętro | panoramy 13–17; Izba 5,4 m, W4 12,2 m, biblioteka ok. 11,9 m z zapleczem |
 | 221, W2 (224) | północna strona B, II półpiętro | widok z okna 221 na szczyt A |
 | 220, 226 | północny koniec A, II piętro | świerki za oknami 220 zgadzają się z drzewami w LiDAR |
 | 316, TELE 1 (318), CIM | B, III półpiętro | widok z okna 316 na szczyt A; para drzwi CIM–TELE 1 |

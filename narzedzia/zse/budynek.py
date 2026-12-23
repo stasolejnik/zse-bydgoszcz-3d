@@ -154,12 +154,13 @@ class Czesc:
             zb.pomieszczenia.append(dict(id=r.id, nazwa=r.dane.get('nazwa', r.id), grupa=g, warstwa=W, z0=r.z0, z1=r.z1, zrodla=r.dane.get('zrodla', []), uwagi=r.dane.get('uwagi', ''),
                                          obrys=[[round(float(v), 3) for v in u.en(np.array(p))] for p in list(r.poly.exterior.coords)[:-1]], styl=r.styl))
             for k in r.kraw:
-                zb.sciana(u, k.a, k.b, k.z0, k.z1, st['sciana'], g, W, k.otwory, skala=st['skala_sciany'], s0=s0, pok=r.id); s0 += k.L
+                str_ = 'WESN'[int(np.argmax([k.n[0], -k.n[0], k.n[1], -k.n[1]]))]; ms = r.dane.get('sciany', {}).get(str_, st['sciana'])      # ściana nazwana stroną świata, po której stoi
+                zb.sciana(u, k.a, k.b, k.z0, k.z1, ms, g, W, k.otwory, skala=st['skala_sciany'], s0=s0, pok=r.id); s0 += k.L
                 li = st.get('listwa')
                 if li and k.L > 0.5: self._listwa(r, k, li, g, W)
             for (x0, y0, x1, y1), q in r.pilastry:       # drewniane panele na pilastrach pod parapetem
                 if not q.get('panel'): continue
-                t = .014; h0, h1 = r.z0+.10, r.z0+.97; P0 = box(x0, y0, x1, y1); n = r.pil_n[q['strona']]
+                t = .014; h0, h1 = r.z0+.02, r.z0+.97; P0 = box(x0, y0, x1, y1); n = r.pil_n[q['strona']]
                 rr = [x0-t*(n[0] <= 0), y0-t*(n[1] <= 0), x1+t*(n[0] >= 0), y1+t*(n[1] >= 0)]; c = list(orient(box(*rr), 1.0).exterior.coords)
                 for i in range(4):
                     a, b = np.array(c[i]), np.array(c[i+1]); zew = np.array([(b-a)[1], -(b-a)[0]])
@@ -168,6 +169,9 @@ class Czesc:
                 zb.wielokat(u, orient(box(*rr).difference(P0), 1.0), h1, 'drewno_bordo', g, W, pok=r.id, kolizja=False)
             if not r.dane.get('bez_podlogi'):
                 po = r.poly; pas = st.get('pasek')
+                for q in r.dane.get('podloga_dziury', []): po = po.difference(box(*q))
+                for q in r.dane.get('wstawki', []):          # fragmenty posadzki z innego materiału
+                    f = orient(Polygon(q['obrys']), 1.0); po = po.difference(f); zb.wielokat(u, f, r.z0, q['mat'], g, W, skala=self.style['materialy'][q['mat']].get('skala', [2, 2]), pok=r.id)
                 if pas and po.buffer(-pas['od'] - pas['szer'], join_style=2).area > 0.3:
                     we = po.buffer(-pas['od'], join_style=2); wn = we.buffer(-pas['szer'], join_style=2)
                     zb.wielokat(u, po.difference(we), r.z0, st['posadzka'], g, W, skala=st['skala_posadzki'], pok=r.id)

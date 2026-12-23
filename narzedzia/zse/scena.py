@@ -7,7 +7,7 @@ from .rdzen import wczytaj
 from .elementy import REJESTR
 from .siatka import PALETA
 from .szyldy import SZYLDY
-from . import tekstury, meble      # noqa: F401  (meble rejestrują swoje elementy)
+from . import tekstury, meble, przyroda      # noqa: F401  (rejestrują swoje elementy)
 
 _PAM = {}
 def siatka_elementu(e):

@@ -16,10 +16,10 @@ OKNA = {  # kolumny i rzędy (od dołu) jako udziały, kolor ram
  'tele': dict(k=[1, 1], r=[.62, .38]), 'piwniczne': dict(k=[1, 1], r=[1]), 'sala_gim': dict(k=[1, 1, 1], r=[.25, .25, .25, .25], kol='#8d8f90'),
  'fasada3': dict(k=[1, 1, 1], r=[.40, .38, .22], kol='#4b3529', g=.06), 'fasada6': dict(k=[1]*6, r=[.40, .38, .22], kol='#4b3529', g=.06),
  'szklana_klatka': dict(k=[1, 1, 1, 1], zh=[42.15, 44.15, 45.65, 47.7, 49.1], kol='#2d2f31', g=.06), 'szklana_dol': dict(k=[1, 1, 1, 1], r=[.36, .64], kol='#2d2f31', g=.06),
- 'szklana_glowna': dict(k=[1]*5, zh=[40.5, 42.5, 44.05, 46.1, 47.65], kol='#e8e8e5', g=.07),
+ 'szklana_glowna': dict(k=[1]*4, zh=[39.35, 40.35, 41.35, 42.4, 43.45, 44.5, 45.55, 46.6, 47.65, 48.7], kol='#33363a', g=.06), 'szczeble': dict(k=[1, 1], r=[1, 1, 1], kol='#33363a', g=.06),
  'internat': dict(k=[1, 1], r=[.70, .30]), 'internat3': dict(k=[1, 1, 1], r=[.70, .30]), 'internat_szer': dict(k=[1]*6, r=[.70, .30]), 'stolowka': dict(k=[1]*2, r=[.62, .38]),
  'hala_pas': dict(k=[1]*4, r=[1], kol='#26282b', g=.06), 'hala_wys': dict(k=[1, 1], r=[.25, .25, .25, .25], kol='#26282b', g=.06), 'hala_okno': dict(k=[1, 1], r=[.7, .3], kol='#26282b', g=.06), 'hala_witryna': dict(k=[1, 1, 1], r=[.30, .45, .25], kol='#26282b', g=.06),
- 'pcv_sciana': dict(panel=.95), 'wejscie': dict(k=[1, 1], r=[1]), 'zapl_okno': dict(k=[1, 1, 1], r=[1], kol='#5a3429'),
+ 'pcv_sciana': dict(panel=.95), 'lacznik': dict(k=[1, 1], r=[.72, .28], kol='#4b3529', g=.07), 'studio_okno': dict(k=[1], r=[1], kol='d:sosna', g=.08), 'pasek3': dict(k=[1, 1, 1], r=[1], kol='#8d9092', g=.05), 'wejscie': dict(k=[1, 1], r=[1]), 'zapl_okno': dict(k=[1, 1, 1], r=[1], kol='#5a3429'),
  'wewn': dict(k=[1], r=[1]), 'wewn3': dict(k=[1, 1, 1], r=[1])}
 
 def _szyba(s, x0, x1, y0, y1, z, mat='szklo'):
@@ -41,34 +41,37 @@ def okno(w, h, uklad='3x2', slepe=False, z0=None, klamki=True):
     return s
 
 # ------------------------------------------------------------------ DRZWI
-DRZWI = {'sosnowe': ('d:sosna', '#d9c9a0'), 'zolte': ('#dda14a', '#d9c9a0'), 'kremowe': ('#e9dcc0', '#cfc3a8'), 'zielone': ('#5f9168', '#5f9168'), 'brazowe': ('d:orzech', '#5b4334'), 'mahon': ('d:mahon', '#5a2c1f'), 'biale': ('bialy', 'bialy'),
-         'szare': ('#8f9498', '#7f8487'), 'ceglaste': ('#7f3b2f', '#6f3429'), 'dab': ('d:dab', '#a98357')}
+DRZWI = {'sosnowe': ('d:sosna', '#d9c9a0'), 'zolte': ('#dda14a', '#d9c9a0'), 'kremowe': ('#e9dcc0', '#cfc3a8'), 'zielone': ('#5f9168', '#5f9168'), 'brazowe': ('#a8683c|0.5', '#7a4a30|0.5'), 'mahon': ('d:mahon', '#5a2c1f'), 'biale': ('bialy', 'bialy'),
+         'szare': ('#8f9498', '#7f8487'), 'ceglaste': ('#7f3b2f', '#6f3429'), 'dab': ('d:dab', '#a98357'),
+         'limonkowe': ('#c5c96f|0.5', '#4f7f55|0.5'), 'bukowe': ('#a9714d|0.5', '#8d5a3d|0.5'), 'rozowobrazowe': ('#8a5f52|0.5', '#6f4a40|0.5'), 'jasnozielone': ('#dfe8cf|0.5', '#c6d3b4|0.5')}
 
 @element('oscieznica')
-def oscieznica(w, h, gl, typ='sosnowe', z=0.0):
-    """opaska z obu stron muru i futryna; światło w×h, mur od z=-gl do z=0"""
-    s = Siatka(); kol = DRZWI.get(typ, ('bialy', 'bialy'))[1]; o = .07; t = .018
-    if typ in ('pcv_przeszklone', 'automatyczne'): kol = 'bialy'
+def oscieznica(w, h, gl, typ='sosnowe', z=0.0, tyl=None):
+    """opaska z obu stron muru i futryna; światło w×h, mur od z=-gl do z=0; tyl = typ (kolor) od strony sali"""
+    s = Siatka(); kol = DRZWI.get(typ, ('bialy', 'bialy'))[1]; o = .07; t = .018; kt = DRZWI[tyl][1] if tyl else None
     if typ == 'przeszklone_czarne': kol = '#26282b'
     for zz, b in ((0, 't'), (-gl-t, 'f')):
-        s.pudelko(-w/2-o, -w/2, 0, h+o, zz, zz+t, kol, b+'d'); s.pudelko(w/2, w/2+o, 0, h+o, zz, zz+t, kol, b+'d'); s.pudelko(-w/2, w/2, h, h+o, zz, zz+t, kol, b+'lp')
+        q = kt if kt and zz < 0 else kol; s.pudelko(-w/2-o, -w/2, 0, h+o, zz, zz+t, q, b+'d'); s.pudelko(w/2, w/2+o, 0, h+o, zz, zz+t, q, b+'d'); s.pudelko(-w/2, w/2, h, h+o, zz, zz+t, q, b+'lp')
     for x, b in ((-w/2, 'l'), (w/2-.03, 'p')): s.pudelko(x, x+.03, 0, h, z-.06, z+.03, kol, b+'dg')
     s.pudelko(-w/2+.03, w/2-.03, h-.03, h, z-.06, z+.03, kol, 'g'); return s
 
 @element('skrzydlo')
-def skrzydlo(w, h, typ='sosnowe', szyld=None, lewe=True):
-    """skrzydło z osią w x=0; rozciąga się w stronę +x (lewe) lub -x"""
+def skrzydlo(w, h, typ='sosnowe', szyld=None, lewe=True, tyl=None):
+    """skrzydło z osią w x=0; rozciąga się w stronę +x (lewe) lub -x; tyl = wygląd od strony sali"""
     s = Siatka(); q = 1 if lewe else -1; gr = .042; X = lambda a, b: (min(q*a, q*b), max(q*a, q*b)); P = lambda a, b, y0, y1, z0, z1, k, bez='': s.pudelko(*X(a, b), y0, y1, z0, z1, k, bez)
-    if typ in ('pcv_przeszklone', 'przeszklone_czarne', 'automatyczne'):
+    if typ in ('pcv_przeszklone', 'pcv_szklone', 'przeszklone_czarne', 'automatyczne'):
         kol = 'bialy' if typ != 'przeszklone_czarne' else '#26282b'; f = .10; g2 = gr/2
         P(0, f, 0, h, -g2, g2, kol); P(w-f, w, 0, h, -g2, g2, kol); P(f, w-f, h-f, h, -g2, g2, kol, 'lp'); P(f, w-f, 0, .12, -g2, g2, kol, 'lp'); a, b = X(f, w-f)
         if typ == 'pcv_przeszklone': P(f, w-f, .12, .95, -.012, .012, kol, 'lpgd'); P(f, w-f, .95, 1.03, -g2, g2, kol, 'lp'); _szyba(s, a, b, 1.03, h-f, 0)
         else: _szyba(s, a, b, .12, h-f, 0)
     else:
-        kol = DRZWI[typ][0]; P(0.004, w-.004, .008, h, -gr/2, gr/2, kol)
-        if typ in ('sosnowe', 'mahon'):                               # płyciny; górna z łukiem
+        kol = DRZWI[typ][0]; plyc = ('sosnowe', 'mahon')
+        if tyl: P(0.004, w-.004, .008, h, 0, gr/2, kol, 't'); P(0.004, w-.004, .008, h, -gr/2, 0, DRZWI[tyl][0], 'f')
+        else: P(0.004, w-.004, .008, h, -gr/2, gr/2, kol)
+        if typ in plyc or tyl in plyc:                                # płyciny; górna z łukiem
             r = .11
-            for z in (1, -1):
+            for z in [z for z in (1, -1) if (typ if z > 0 or not tyl else tyl) in plyc]:
+                kol = DRZWI[typ if z > 0 or not tyl else tyl][0]
                 zz = lambda t: (gr/2, gr/2+t) if z > 0 else (-gr/2-t, -gr/2)
                 for a, b, y0, y1 in ((0.006, r, .008, h), (w-r, w-.006, .008, h), (r, w-r, .008, .2), (r, w-r, .92, 1.02), (r, w-r, h-.13, h)): P(a, b, y0, y1, *zz(.012), kol, ('t' if z > 0 else 'f')+'d')
                 n = 6; xs = np.linspace(r, w-r, n+1)
@@ -102,9 +105,11 @@ def grzejnik(w=1.2, h=.6, typ='zeliwny', kol='zeliwo'):
     return s
 
 @element('lampa')
-def lampa(typ='raster', w=1.2, gl=.3):
-    """oprawa sufitowa; y=0 to płaszczyzna sufitu, oprawa schodzi w dół"""
+def lampa(typ='raster', w=1.2, gl=.3, zwis=0.0):
+    """oprawa sufitowa; y=0 to płaszczyzna sufitu, oprawa schodzi w dół; zwis = długość linek"""
     s = Siatka()
+    if zwis:
+        s.wstaw(lampa(typ, w, gl), 0, -zwis, 0); s.czworokat([(-w/2, -zwis, gl/2), (w/2, -zwis, gl/2), (w/2, -zwis, -gl/2), (-w/2, -zwis, -gl/2)], 'bialy'); [s.walec((x, -zwis, 0), (x, 0, 0), .004, 'alu', 4, denka=(False, False)) for x in (-w*.38, w*.38)]; return s
     if typ in ('raster', 'raster_poprzeczne'):
         s.pudelko(-w/2, w/2, -.085, 0, -gl/2, gl/2, 'bialy', 'gd'); s.czworokat([(-w/2+.02, -.07, -gl/2+.02), (w/2-.02, -.07, -gl/2+.02), (w/2-.02, -.07, gl/2-.02), (-w/2+.02, -.07, gl/2-.02)], 'lampa')
         for k in range(9): x = -w/2+w*(k+.5)/9; s.pudelko(x-.004, x+.004, -.085, -.071, -gl/2+.01, gl/2-.01, 'alu', 'gtf')
@@ -140,6 +145,10 @@ def zaslona(w, h, typ='bordo', dol=.05):
     if typ == 'wertikale':
         s.pudelko(-w/2, w/2, h-.04, h, .02, .07, 'bialy'); n = int(w/.11)
         for k in range(n): x = -w/2+(k+.5)*w/n; s.czworokat([(x-.045, dol, .025), (x+.03, dol, .07), (x+.03, h-.04, .07), (x-.045, h-.04, .025)], '#e4ddc9|0.8', dwustronny=True)
+        return s
+    if typ == 'wertikale_zamkniete':
+        s.pudelko(-w/2-.1, w/2+.1, h-.04, h, .02, .07, 'bialy'); n = int((w+.2)/.115); b = (w+.2)/n
+        for k in range(n): x = -w/2-.1+(k+.5)*b; s.czworokat([(x-b*.52, dol, .035), (x+b*.52, dol, .055), (x+b*.52, h-.04, .055), (x-b*.52, h-.04, .035)], '#efeee6|0.8', dwustronny=True)
         return s
     if typ == 'rolety':
         s.pudelko(-w/2, w/2, h-.07, h, .01, .08, 'bialy'); s.czworokat([(-w/2+.02, h-.75, .05), (w/2-.02, h-.75, .05), (w/2-.02, h-.06, .05), (-w/2+.02, h-.06, .05)], '#7fae62|0.85', dwustronny=True); return s

@@ -23,12 +23,12 @@ def drzwi(cz):
         kond = (k1.wl if isinstance(k1.wl, Pokoj) else k2.wl).kond; G = kond['grupa']; pok = k1.wl.id if isinstance(k1.wl, Pokoj) else k2.wl.id; kat = kat_frontu(n); d['_z'] = z0
         if typ == 'przelot': continue
         ident = d.get('id') or f"{G}_{round(float(f[0]*10))}_{round(float(f[1]*10))}"
-        zb.element('oscieznica', u, f, z0, kat, W, G, pok, w=round(w, 3), h=round(h, 3), gl=round(max(gl, .03), 3), typ=typ, z=zl)
+        zb.element('oscieznica', u, f, z0, kat, W, G, pok, w=round(w, 3), h=round(h, 3), gl=round(max(gl, .03), 3), typ=typ, z=zl, **({'tyl': d['tyl']} if d.get('tyl') else {}))
         th = np.radians(kat); ex = np.array([math.cos(th), math.sin(th)]); ns = d.get('skrzydla', 1); sw = round((w-.06)/ns, 3); hh = round(h-.035, 3); et = d.get('etykieta')
         for j in range(ns):
             lewe = (j == 0) if ns > 1 else d.get('zawias', 'l') == 'l'; x = -w/2+.03 if lewe else w/2-.03; p = f + ex*x + n*zl
             ruch = {'przesun': round(-sw*.92 if lewe else sw*.92, 3)} if typ == 'automatyczne' else {'obrot': -95 if lewe else 95}
-            e = zb.element('skrzydlo', u, p, z0, kat, W, G, pok, w=sw, h=hh, typ=typ, szyld=et if j == ns-1 else None, lewe=lewe); e['nazwa'] = f'drzwi|{ident}|{j}'
+            e = zb.element('skrzydlo', u, p, z0, kat, W, G, pok, w=sw, h=hh, typ=typ, szyld=et if j == ns-1 else None, lewe=lewe, **({'tyl': d['tyl']} if d.get('tyl') else {})); e['nazwa'] = f'drzwi|{ident}|{j}'
             if not d.get('slepe') and k2 is not None: e['extras'] = ruch
         zb.drzwi.append(dict(id=ident, grupa=G, poz=u.gl(f, z0), n=u.kier(n), w=w, etykieta=et or '', slepe=bool(d.get('slepe') or k2 is None)))
 
@@ -41,8 +41,9 @@ def przy_oknach(cz):
         if d.get('typ', '').startswith(('szklana', 'fasada')) or r.styl == 'klatka' or r.styl.startswith('hala_plyta'): continue
         if hp > .3: zb.element('parapet', u, s, o['z0'], kat, W, G, r.id, w=round(o['w']+.12, 2))
         if .65 < hp < 1.6 and not r.dane.get('bez_grzejnikow') and st.get('grzejnik', 'zeliwny'):
-            zb.element('grzejnik', u, s, r.z0, kat, W, G, r.id, w=1.5 if o['w'] > 2 else .9, h=.55 if hp > .8 else .4, typ=st.get('grzejnik', 'zeliwny'), kol=st.get('kolor_grzejnika', 'zeliwo'))
-        if st.get('zaslony') and hp > .3 and o['z1']-r.z0 > 1.8: zb.element('zaslona', u, s, r.z0, kat, W, G, r.id, w=round(o['w'], 2), h=round(min(o['z1']-r.z0+.08, r.z1-r.z0-.05), 2), typ=st['zaslony'], dol=round(max(.05, hp+.02 if st['zaslony'] in ('zaluzje', 'wertikale', 'rolety') else .12), 2))
+            zb.element('grzejnik', u, s+k.d*st.get('grzejnik_dx', 0), r.z0, kat, W, G, r.id, w=st.get('grzejnik_w', 1.5) if o['w'] > 2 else .9, h=.55 if hp > .8 else .4, typ=st.get('grzejnik', 'zeliwny'), kol=st.get('kolor_grzejnika', 'zeliwo'))
+        st['zaslony'] = r.dane.get('zaslony', st.get('zaslony'))
+        if st.get('zaslony') and hp > .3 and o['z1']-r.z0 > 1.8: zb.element('zaslona', u, s, r.z0, kat, W, G, r.id, w=round(o['w'], 2), h=round(min(o['z1']-r.z0+.08, r.z1-r.z0-.05), 2), typ=st['zaslony'], dol=round(max(.05, hp+.02 if st['zaslony'] in ('zaluzje', 'wertikale', 'wertikale_zamkniete', 'rolety') else .12), 2))
 
 def lampy(cz):
     zb, u = cz.zb, cz.u
@@ -66,8 +67,8 @@ def lampy(cz):
             q = pr[0].bounds if r.dane.get('lampy') is None and len(pr) > 1 and pr[0].contains(Point(p)) else next((z.bounds for z in (pr if r.dane.get('lampy') is None else [r.poly]) if z.contains(Point(p))), r.poly.bounds); dlx = (q[2]-q[0]) >= (q[3]-q[1])
             obr = (90 if dlx else 0) if typ == 'raster_poprzeczne' else (0 if dlx else 90); obr = r.dane.get('lampy_obrot', obr)
             h = r.z1; w = {'raster': 1.24, 'raster_poprzeczne': 1.24, 'swietlowka': 1.25, 'liniowe': 1.25}.get(typ, .6); gl = {'raster': .3, 'raster_poprzeczne': .3, 'swietlowka': .12, 'liniowe': .1}.get(typ, .6)
-            zb.element('lampa', u, p, h, obr, r.warstwa, G, r.id, typ=typ, **({'w': 1.24} if typ in ('raster', 'raster_poprzeczne', 'swietlowka', 'liniowe') else {}))
-            zb.lampy.append(dict(poz=u.gl(np.array(p, float), h-(.7 if typ == 'kule' else .2 if typ == 'arena' else .1)), kat=math.radians(obr+u.kat), w=w, gl=gl, moc=MOC.get(typ, 1)*r.dane.get('lampy_moc', 1), grupa=G))
+            zb.element('lampa', u, p, h, obr, r.warstwa, G, r.id, typ=typ, **({'w': 1.24} if typ in ('raster', 'raster_poprzeczne', 'swietlowka', 'liniowe') else {}), **({'zwis': r.dane['lampy_zwis']} if r.dane.get('lampy_zwis') else {}))
+            zb.lampy.append(dict(poz=u.gl(np.array(p, float), h-r.dane.get('lampy_zwis', 0)-(.7 if typ == 'kule' else .2 if typ == 'arena' else .1)), kat=math.radians(obr+u.kat), w=w, gl=gl, moc=MOC.get(typ, 1)*r.dane.get('lampy_moc', 1), grupa=G))
 
 def detale(cz, el):
     """pilastry, pasy, bryły i daszki z pliku elewacji"""
@@ -104,7 +105,11 @@ def wyposaz(cz):
         for w in r.dane.get('wyposazenie', []):
             w = dict(w); typ = w.pop('typ'); p = np.array(w.pop('p'), float); ob = w.pop('obrot', 0); h = w.pop('h_', None); h = r.z0 + w.pop('na', 0) if h is None else h; W = w.pop('warstwa', r.warstwa); sia = w.pop('siatka', None); w.pop('uwaga', None)
             if 'rodzaj' in w: w['typ'] = w.pop('rodzaj')          # „typ” to nazwa mebla, „rodzaj” – jego odmiana
-            if sia is None: zb.element(typ, u, p, h, ob, W, r.kond['grupa'], r.id, **w)
+            ex = w.pop('extras', None); nz = w.pop('nazwa', None)
+            if sia is None:
+                e = zb.element(typ, u, p, h, ob, W, r.kond['grupa'], r.id, **w)
+                if ex: e['extras'] = ex
+                if nz: e['nazwa'] = nz
             else:
                 nx, ny, dx, dy = sia
                 for i in range(nx):

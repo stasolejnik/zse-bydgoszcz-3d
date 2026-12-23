@@ -4,8 +4,8 @@
   "zrodla": ["LiDAR 2024", "pano:09", "pano:11"],
   "okna": [
     {"strona": "S", "poz": [2.1, 5.1, 8.1, 11.1], "szer": 2.3, "z": [38.78, 40.6], "typ": "tele", "kond": "0"},
-    {"strona": "N", "poz": [1.95], "szer": 3.2, "z": [38.4, 40.85], "typ": "fasada3", "kond": "0", "cof": 0.03},
-    {"strona": "N", "poz": [7.5], "szer": 6.9, "z": [38.45, 40.85], "typ": "fasada6", "kond": "0", "cof": 0.03},
-    {"strona": "N", "poz": [12.9], "szer": 3.5, "z": [38.0, 40.85], "typ": "fasada3", "kond": "0", "cof": 0.03}
+    {"strona": "N", "poz": [1.5, 3.9, 6.3], "szer": 2.28, "z": [38.5, 41.0], "typ": "lacznik", "kond": "0", "cof": 0.03},
+    {"strona": "N", "poz": [8.7], "szer": 2.28, "z": [38.4, 41.0], "typ": "lacznik", "kond": "0", "cof": 0.03},
+    {"strona": "N", "poz": [11.1, 13.5], "szer": 2.28, "z": [38.1, 41.0], "typ": "lacznik", "kond": "0", "cof": 0.03}
   ]
 }

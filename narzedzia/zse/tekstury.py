@@ -24,10 +24,9 @@ def tekstura(nazwa, m, px=512):
         return (np.clip(img*(1 + n[..., None]), 0, 1)*255).round().astype(np.uint8)
     if t == 'boazeria':
         W, H = 480, 512; z = (H - .5 - np.arange(H))/H*3.2; x = (np.arange(W) + .5)/W*2.4; d = m['deska']; i = (x/d).astype(int); u = x/d - i
-        ton = 1 + (ziarno(nazwa+'d').random(int(2.4/d)+2)[i] - .5)*0.16; sl = szum(rng, 32, W, 0.4)[0]*0.0
-        sloj = np.array([szum(rng, 1, 1, 1)]) if False else None
-        n = np.repeat(szum(rng, 1*H//8, W, 0.8), 8, 0)[:H]*0.05
-        img = np.ones((H, W, 3))*k*(ton[None, :, None])*(1 + n[..., None]); f = (u < 0.05) | (u > 0.95); img[:, f] *= 0.62
+        ton = 1 + (ziarno(nazwa+'d').random(int(2.4/d)+2)[i] - .5)*0.08
+        n = np.repeat(szum(rng, 1*H//8, W, 0.8), 8, 0)[:H]*0.022
+        img = np.ones((H, W, 3))*k*(ton[None, :, None])*(1 + n[..., None]); f = (u < 0.05) | (u > 0.95); img[:, f] *= m.get('fuga', 0.74)
         if m['gora'] < 3.2: img[z > m['gora']] = hexrgb(m['wyzej']); img[np.abs(z - m['gora']) < .03] = k*0.75
         return (np.clip(img, 0, 1)*255).round().astype(np.uint8)
     if t == 'drewno':
@@ -40,7 +39,7 @@ def tekstura(nazwa, m, px=512):
     if t == 'wykladzina':
         n = szum(rng, H, W, 0.2, 60)*0.10 + szum(rng, H, W, 1.5)*0.03; return (np.clip(k*(1 + n[..., None]), 0, 1)*255).round().astype(np.uint8)
     if t == 'lastryko':
-        a = szum(rng, H, W, 0.6, 30); b = szum(rng, H, W, 0.6, 30); img = np.ones((H, W, 3))*k; img[a > 1.0] = np.minimum(k*1.28, 1); img[b > 1.2] = k*0.62
+        a = szum(rng, H, W, 0.6, 30); b = szum(rng, H, W, 0.6, 30); img = np.ones((H, W, 3))*k; img[a > 1.0] = np.minimum(k*1.15, 1); img[b > 1.2] = k*0.80
         return (np.clip(img*(1 + szum(rng, H, W, 2)[..., None]*0.02), 0, 1)*255).round().astype(np.uint8)
     if t == 'plytki':
         sk = m.get('skala', [2, 2])[0]; p = m['plytka']; ile = max(1, round(sk/p)); 
@@ -52,7 +51,7 @@ def tekstura(nazwa, m, px=512):
         return (np.clip(img, 0, 1)*255).round().astype(np.uint8)
     if t == 'panele':
         y, x = np.mgrid[0:H, 0:W]/px*2.0; i = (x/0.2).astype(int); y2 = (y + (i*0.73) % 1.0) % 2.0; j = y2 >= 1.0; u = x/0.2 - i; v = y2 % 1.0
-        ton = 1 + (ziarno(nazwa+'p').random(64)[(i*2 + j) % 64] - .5)*0.22; n = np.repeat(szum(rng, H//16, W, 0.7), 16, 0)[:H]*0.05
+        ton = 1 + (ziarno(nazwa+'p').random(64)[(i*2 + j) % 64] - .5)*0.12; n = np.repeat(szum(rng, H//16, W, 0.7), 16, 0)[:H]*0.03
         img = k*ton[..., None]*(1 + n[..., None]); img = np.where(((u < .015) | (v < .003))[..., None], img*0.7, img); return (np.clip(img, 0, 1)*255).round().astype(np.uint8)
     if t == 'kaseton':
         y, x = np.mgrid[0:H, 0:W]/px*2; u, v = x % 1, y % 1; n = szum(rng, H, W, 0.3, 40); img = np.ones((H, W, 3))*k; img[n > 1.7] *= 0.90

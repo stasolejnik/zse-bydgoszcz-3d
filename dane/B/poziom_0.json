@@ -5,7 +5,7 @@
   "podloga": 36.0,
   "sufit": 3.1,
   "pomieszczenia": [
-    {"id": "B0_hol", "nazwa": "Przedsionek piwnicy", "obrys": [[30.75, 0.6], [35.5, 5.65]], "styl": "korytarz", "warstwa": "umowne", "zrodla": [], "uwagi": "Piwnica nie ma żadnych zdjęć. Zostaje tylko przedsionek."}
+    {"id": "B0_hol", "nazwa": "Przedsionek piwnicy", "obrys": [[30.75, 0.6], [35.5, 5.65]], "styl": "hol_polpietra", "warstwa": "umowne", "zrodla": [], "uwagi": "Piwnica nie ma żadnych zdjęć. Zostaje tylko przedsionek."}
   ],
   "przejscia": [
     {"p": [35.5, 3.12], "szer": 5.0, "wys": 3.1, "warstwa": "umowne"}

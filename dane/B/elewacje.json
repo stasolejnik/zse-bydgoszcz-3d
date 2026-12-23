@@ -8,9 +8,9 @@
     {"strona": "S", "poz": [7.8, 10.8, 13.8, 16.8, 19.8, 22.8, 25.8, 28.8, 31.8], "szer": 2.6, "z": [47.55, 49.58], "typ": "szkolne", "kond": "3"},
     {"strona": "S", "poz": [7.8, 10.8, 13.8, 16.8, 19.8, 22.8, 25.8, 28.8], "szer": 2.4, "z": [38.25, 38.95], "typ": "piwniczne", "kond": "0"},
     {"strona": "S", "poz": 37.55, "szer": 3.9, "z": [38.25, 49.9], "typ": "szklana_glowna", "kond": "k", "cof": 0.04},
-    {"strona": "S", "poz": 34.52, "szer": 1.75, "z": [39.75, 42.4], "typ": "wejscie", "kond": "1", "cof": 0.04},
-    {"strona": "S", "poz": 34.52, "szer": 1.75, "z": [43.3, 45.95], "typ": "wejscie", "kond": "2", "cof": 0.04},
-    {"strona": "S", "poz": 34.52, "szer": 1.75, "z": [46.8, 49.45], "typ": "wejscie", "kond": "3", "cof": 0.04},
+    {"strona": "S", "poz": 34.52, "szer": 1.75, "z": [39.75, 42.4], "typ": "szczeble", "kond": "1", "cof": 0.04},
+    {"strona": "S", "poz": 34.52, "szer": 1.75, "z": [43.3, 45.95], "typ": "szczeble", "kond": "2", "cof": 0.04},
+    {"strona": "S", "poz": 34.52, "szer": 1.75, "z": [46.8, 49.45], "typ": "szczeble", "kond": "3", "cof": 0.04},
     {"strona": "S", "poz": 3.45, "szer": 3.1, "z": [38.85, 40.6], "typ": "2x2", "kond": "k"},
     {"strona": "S", "poz": 3.45, "szer": 3.1, "z": [42.35, 44.0], "typ": "2x2", "kond": "k"},
     {"strona": "S", "poz": 3.45, "szer": 3.1, "z": [45.75, 47.5], "typ": "2x2", "kond": "k"},
@@ -24,5 +24,23 @@
   ],
   "bryly": [
     {"obrys": [33.3, 0.43, 39.86, 12.3], "z0": 50.6, "z1": 51.55, "opis": "wyższy dach nad klatką (LiDAR)"}
+  ],
+  "pilastry": [
+    {"strona": "S", "os": [6.3, 9.3, 12.3, 15.3, 18.3, 21.3, 24.3, 27.3, 30.3, 33.3], "szer": 0.36, "gl": 0.07, "z": [38.0, 49.85]},
+    {"strona": "N", "os": [0.3, 3.3, 6.3, 9.3, 12.3, 15.3, 18.3, 21.3, 24.3, 27.3, 30.3, 33.3, 36.3, 39.3], "szer": 0.36, "gl": 0.07, "z": [37.1, 49.85]}
+  ],
+  "pasy": [
+    {"strona": "S", "z": [39.25, 40.37], "gl": 0.02, "mat": "el_panel", "od": 5.4, "do": 33.2},
+    {"strona": "S", "z": [42.6, 43.95], "gl": 0.02, "mat": "el_panel", "od": 5.4, "do": 33.2},
+    {"strona": "S", "z": [46.18, 47.45], "gl": 0.02, "mat": "el_panel", "od": 5.4, "do": 33.2},
+    {"strona": "N", "z": [39.25, 40.37], "gl": 0.02, "mat": "el_panel"},
+    {"strona": "N", "z": [42.6, 43.95], "gl": 0.02, "mat": "el_panel"},
+    {"strona": "N", "z": [46.18, 47.45], "gl": 0.02, "mat": "el_panel"},
+    {"strona": "S", "z": [49.95, 50.6], "gl": 0.09, "mat": "el_pilaster"},
+    {"strona": "N", "z": [49.95, 50.6], "gl": 0.09, "mat": "el_pilaster"},
+    {"strona": "W", "z": [49.95, 50.6], "gl": 0.09, "mat": "el_pilaster"},
+    {"strona": "S", "z": [35.6, 38.05], "gl": 0.04, "mat": "el_cokol"},
+    {"strona": "N", "z": [35.6, 37.45], "gl": 0.04, "mat": "el_cokol"},
+    {"strona": "W", "z": [35.6, 37.45], "gl": 0.04, "mat": "el_cokol"}
   ]
 }

@@ -129,10 +129,10 @@ class Szyldy:
     def ekran_tekst(self, tekst, tlo='#e9edf0', kol='#26415f', w=224, h=132, font='sansb'):
         def r(d, W, H, im): d.rectangle((0, 0, W, H), fill=tlo); napis(d, tekst, (W*.08, H*.15, W*.92, H*.85), font, kol)
         return self.daj(('ekr', tekst, tlo, w, h), w, h, r)
-    def tablica(self, tekst='', w=320, h=128, tlo='#2f5648'):
+    def tablica(self, tekst='', w=320, h=128, tlo='#2a4538'):
         def r(d, W, H, im):
             g = np.random.default_rng(zlib.crc32(tekst.encode())); b = np.array(Image.new('RGB', (1, 1), tlo).getpixel((0, 0)))[None, None]; n = g.normal(0, 1, (H//16+1, W//40+1)); n = np.asarray(Image.fromarray((n*30+128).clip(0, 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)).astype(float)-128
-            im.paste(Image.fromarray((b + n[..., None]*.16).clip(0, 255).astype(np.uint8))); d = ImageDraw.Draw(im)
+            im.paste(Image.fromarray((b + n[..., None]*.05).clip(0, 255).astype(np.uint8))); d = ImageDraw.Draw(im)
             if tekst: napis(d, tekst, (W*.06, H*.1, W*.94, H*.8), 'sans', '#e9efe9', maks=H*.17)
         return self.daj(('tabl', tekst, w, h, tlo), w, h, r)
     def zapisz(self, plik=None):

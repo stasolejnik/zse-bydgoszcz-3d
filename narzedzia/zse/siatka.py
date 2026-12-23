@@ -9,7 +9,7 @@ from .tekstury import hexrgb, szum
 
 ATLAS = 1024; POLE = 32; PAS = 96; ILE_PASOW = 8; Y_POL = PAS*ILE_PASOW   # 8 pasów drewna, niżej pola kolorów
 GESTOSC = 256.0                                                              # px na metr w pasach drewna
-DREWNO = {'sosna': '#c98a52', 'buk': '#c79566', 'brzoza': '#dcc096', 'mahon': '#6d3320', 'dab': '#b88d5a', 'orzech': '#5f4433', 'bordo': '#6f3b30', 'olcha': '#b57a50'}
+DREWNO = {'sosna': '#c98a52', 'buk': '#c08a5e', 'brzoza': '#dcc096', 'mahon': '#6d3320', 'dab': '#b88d5a', 'orzech': '#5f4433', 'bordo': '#6f3b30', 'olcha': '#b57a50'}
 PASY = list(DREWNO)
 
 class Paleta:
@@ -17,7 +17,7 @@ class Paleta:
     NAZWY = {'bialy': '#f2f1ed|0.45', 'krem': '#ece4cf|0.5', 'szary': '#9b9ea1|0.55', 'jasnoszary': '#cfd0cf|0.5', 'ciemnoszary': '#4c4f53|0.55', 'czarny': '#1d1e20|0.45',
              'chrom': '#c9ccd0|0.25|0.9', 'stal': '#a5a9ad|0.4|0.7', 'alu': '#c2c5c8|0.4|0.6', 'mosiadz': '#b98f45|0.35|0.8', 'braz': '#5b3f33|0.55', 'czerwony': '#b3302a|0.5', 'zolty': '#e3b431|0.55',
              'zielony': '#3f7a55|0.6', 'niebieski': '#2f5f9a|0.55', 'granat': '#26355a|0.8', 'bordo': '#6a2731|0.85', 'ekran': '#15181c|0.2', 'ekran_wl': '#5c86b5|0.3|0|0.55',
-             'lampa': '#ffffff|0.6|0|1.0', 'plastik_czarny': '#2a2b2e|0.6', 'grzejnik': '#eeece6|0.4', 'zeliwo': '#e6e1d4|0.5', 'tablica_ziel': '#2f5648|0.75', 'tablica_biala': '#f7f8f8|0.22', 'korek': '#c49b67|0.9',
+             'lampa': '#ffffff|0.6|0|1.0', 'plastik_czarny': '#2a2b2e|0.6', 'grzejnik': '#eeece6|0.4', 'zeliwo': '#e6e1d4|0.5', 'tablica_ziel': '#2a4538|0.75', 'tablica_biala': '#f7f8f8|0.22', 'korek': '#c49b67|0.9',
              'lisc': '#4f7f3c|0.7', 'lisc2': '#6b9a4a|0.7', 'doniczka': '#a9623f|0.8', 'ziemia': '#3c2e25|0.95', 'tapicerka_ziel': '#5f9a56|0.9', 'tapicerka_zolta': '#d9ad34|0.9', 'tapicerka_czarna': '#2d2e31|0.9'}
     def __init__(self): self.pola = {}; self.lista = []
     def opis(self, k):

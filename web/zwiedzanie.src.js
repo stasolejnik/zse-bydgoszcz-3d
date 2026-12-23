@@ -1,0 +1,110 @@
+// Zwiedzanie modelu ZSE w przeglądarce. Licencja: GPL-3.0-or-later.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { MeshBVH } from 'three-mesh-bvh';
+
+const $ = i => document.getElementById(i), dotyk = matchMedia('(pointer: coarse)').matches;
+const R = new THREE.WebGLRenderer({ canvas: $('widok'), antialias: true });
+R.setPixelRatio(Math.min(devicePixelRatio, dotyk ? 1.5 : 2));
+const scena = new THREE.Scene(); scena.background = new THREE.Color('#bcd3ea'); scena.fog = new THREE.Fog('#bcd3ea', 120, 420);
+const kam = new THREE.PerspectiveCamera(72, 1, .06, 700); kam.rotation.order = 'YXZ';
+scena.add(new THREE.HemisphereLight('#ffffff', '#b5aa9c', 2.5)); const sl = new THREE.DirectionalLight('#fff4e2', .9); sl.position.set(-.4, 1, .7); scena.add(sl);
+const rozmiar = () => { R.setSize(innerWidth, innerHeight, false); kam.aspect = innerWidth / innerHeight; kam.updateProjectionMatrix(); }; addEventListener('resize', rozmiar); rozmiar();
+
+let sale = [], bvh, gotowe = false, lot = false, tu = null, warstwy = {};
+const drzwi = [], ryby = [], gracz = { p: new THREE.Vector3(), vy: 0, yaw: 0, pitch: 0, ziemia: false }, WYS = 1.62, PROM = .24;
+const pietro = g => ({ A0: 'Parter A', A1: 'I piętro A', A2: 'II piętro A', A3: 'III piętro A', Ak: 'Klatki schodowe', Bk: 'Klatki schodowe', B0: 'Piwnica B', B1: 'I półpiętro B', B2: 'II półpiętro B', B3: 'III półpiętro B', C0: 'TELE i łącznik (C)', D0: 'Dawna sala gimnastyczna i orkiestra (D)' }[g] || g);
+const WAR = { pomiar: 'zmierzone', zdjecia: 'odtworzone ze zdjęć', umowne: 'układ umowny, bez zdjęć' };
+
+function wczytaj(gltf, lm) {
+  const kosze = new Map(), mat = new Map(); gltf.scene.updateMatrixWorld(true);
+  const material = (m, arch) => {
+    const k = m.uuid + arch; if (mat.has(k)) return mat.get(k); let n;
+    if (m.map) m.map.anisotropy = 8;
+    if (m.name.startsWith('szklo') || m.name === 'woda') { n = new THREE.MeshPhongMaterial({ color: m.color, transparent: m.transparent, opacity: m.opacity, side: m.side, shininess: 120, specular: '#8899aa', depthWrite: !m.transparent }); }
+    else if (arch) n = new THREE.MeshBasicMaterial({ map: m.map, lightMap: lm, lightMapIntensity: 1.2 * Math.PI });
+    else n = new THREE.MeshLambertMaterial({ map: m.map, emissive: m.emissive, emissiveMap: m.emissiveMap, side: m.side });
+    mat.set(k, n); return n;
+  };
+  gltf.scene.traverse(o => {
+    if (o.name.startsWith('drzwi|') || o.name.startsWith('ryba|')) return (o.name[0] === 'd' ? drzwi : ryby).push(o);
+    if (!o.isMesh) return; let q = o, w = ''; for (; q; q = q.parent) { if (q.name.startsWith('drzwi|') || q.name.startsWith('ryba|')) return; if (q.userData.warstwa) w = q.userData.warstwa; }
+    const arch = !!o.geometry.attributes.uv1, gr = (o.parent.name.match(/^(A|B|C|D)/) || ['x'])[0], k = [o.material.uuid, arch, w].join(), g = o.geometry.clone().applyMatrix4(o.matrixWorld);
+    if (!kosze.has(k)) kosze.set(k, { m: material(o.material, arch), w, l: [] }); kosze.get(k).l.push(g);
+  });
+  for (const { m, w, l } of kosze.values()) { const o = new THREE.Mesh(mergeGeometries(l), m); o.matrixAutoUpdate = false; o.renderOrder = m.transparent ? 2 : 0; (warstwy[w] ||= new THREE.Group()).add(o); }
+  Object.values(warstwy).forEach(g => scena.add(g));
+  for (const o of [...drzwi, ...ryby]) { let w = 'zdjecia'; for (let q = o; q; q = q.parent) if (q.userData.warstwa) w = q.userData.warstwa; (o.isMesh ? [o] : o.children).forEach(c => c.material = material(c.material, false)); (warstwy[w] ||= new THREE.Group()).add(o); o.updateMatrixWorld(); }
+  for (const o of drzwi) { o.k0 = o.rotation.y; o.p0 = o.position.clone(); o.s = 0; o.sr = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()); }
+  for (const o of ryby) o.p0 = o.position.clone();
+}
+
+// --- ruch i kolizje: kapsuła z trzech kul
+const ray = new THREE.Raycaster(), wd = new THREE.Vector3(0, -1, 0), a = new THREE.Vector3(), b = new THREE.Vector3(), sf = new THREE.Sphere(), promien = new THREE.Ray();
+function pod(p, od, na) { promien.origin.set(p.x, p.y + od, p.z); promien.direction.copy(wd); const h = bvh.raycastFirst(promien, THREE.DoubleSide); return h && h.distance < na ? h.point.y : null; }
+function wypchnij(p) {
+  for (let i = 0; i < 3; i++) for (const h of [.52, .95, 1.5]) {
+    sf.center.set(p.x, p.y + h, p.z); sf.radius = PROM;
+    bvh.shapecast({ intersectsBounds: x => x.intersectsSphere(sf), intersectsTriangle: t => { t.closestPointToPoint(sf.center, a); const d = a.distanceTo(sf.center); if (d < PROM && d > 1e-5) { b.subVectors(sf.center, a); b.y = 0; const l = b.length(); if (l > 1e-4) { b.multiplyScalar(Math.min(PROM - d, .1) / l); p.add(b); sf.center.add(b); } } } });
+  }
+}
+const kl = {}, joy = { x: 0, y: 0 }, RUCH = { KeyW: 'p', ArrowUp: 'p', KeyS: 't', ArrowDown: 't', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'b', ShiftRight: 'b', KeyE: 'g', KeyQ: 'd', Space: 'g' };
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (RUCH[e.code]) { kl[RUCH[e.code]] = 1; e.preventDefault(); } if (e.code === 'KeyM') pokazListe(); if (e.code === 'KeyF') ustawLot(!lot); });
+addEventListener('keyup', e => { if (RUCH[e.code]) kl[RUCH[e.code]] = 0; }); addEventListener('blur', () => { for (const k in kl) kl[k] = 0; });
+function krok(dt) {
+  let x = (kl.r || 0) - (kl.l || 0) + joy.x, z = (kl.p || 0) - (kl.t || 0) - joy.y; const n = Math.hypot(x, z); if (n > 1) { x /= n; z /= n; }
+  const v = (kl.b ? 5.2 : 2.7) * (lot ? 4 : 1), s = Math.sin(gracz.yaw), c = Math.cos(gracz.yaw), P = gracz.p;
+  if (lot) { const cp = Math.cos(gracz.pitch); P.x += (x * c - z * s * cp) * v * dt; P.z += (-x * s - z * c * cp) * v * dt; P.y += (z * Math.sin(gracz.pitch) + (kl.g || 0) - (kl.d || 0)) * v * dt; P.y = Math.max(P.y, -1); P.x = THREE.MathUtils.clamp(P.x, -190, 190); P.z = THREE.MathUtils.clamp(P.z, -130, 130); return; }
+  const il = Math.max(1, Math.ceil(v * dt / .08));
+  for (let i = 0; i < il; i++) {
+    const dx = (x * c - z * s) * v * dt / il, dz = (-x * s - z * c) * v * dt / il; P.x += dx; P.z += dz; wypchnij(P);
+    const y = pod(P, .5, 1.05 + (gracz.ziemia ? 0 : 0)); if (y !== null && y <= P.y + .5 && (y > P.y - .45 && gracz.ziemia || y >= P.y - .02)) { P.y += (y - P.y) * Math.min(1, 14 * dt / il + .04); if (Math.abs(y - P.y) < .004) P.y = y; gracz.vy = 0; gracz.ziemia = true; } else { gracz.ziemia = false; gracz.vy -= 9.8 * dt / il; P.y += gracz.vy * dt / il; }
+  }
+  P.x = THREE.MathUtils.clamp(P.x, -119, 119); P.z = THREE.MathUtils.clamp(P.z, -59, 59); if (P.y < -6) idz(sale.find(q => q.id === tu?.id) || sale[0]);
+}
+function ustawLot(w) { lot = w; $('lot').textContent = w ? 'Wróć do chodzenia' : 'Widok z lotu'; if (w) { gracz.p.set(118, 34, 46); gracz.yaw = .95; gracz.pitch = -.45; } else idz(sale.find(q => q.id === tu?.id) || start()); }
+const start = () => sale.find(q => /hol główny/i.test(q.nazwa)) || sale[0];
+function idz(q) { lot = false; $('lot').textContent = 'Widok z lotu'; gracz.p.set(q.start[0], q.y + .05, q.start[1]); gracz.vy = 0; gracz.pitch = 0; let naj = -1; for (let k = 0; k < 16; k++) { const t = k * Math.PI / 8; promien.origin.set(q.start[0], q.y + 1.5, q.start[1]); promien.direction.set(-Math.sin(t), 0, -Math.cos(t)); const h = bvh.raycastFirst(promien, THREE.DoubleSide), d = h ? h.distance : 30; if (d > naj) { naj = d; gracz.yaw = t; } } $('lista').hidden = true; }
+
+// --- patrzenie: mysz (blokada wskaźnika lub przeciąganie), dotyk
+const W = $('widok'); let pal = null, jp = null;
+const obroc = (dx, dy, k) => { gracz.yaw -= dx * k; gracz.pitch = THREE.MathUtils.clamp(gracz.pitch - dy * k, -1.5, 1.5); };
+W.addEventListener('pointerdown', e => { if (!gotowe) return; $('lista').hidden = true; if (e.pointerType === 'mouse') { if (document.pointerLockElement !== W) W.requestPointerLock?.()?.catch?.(() => {}); pal = { id: e.pointerId, x: e.clientX, y: e.clientY }; } else if (e.clientX < innerWidth * .42 && !jp) { jp = { id: e.pointerId, x: e.clientX, y: e.clientY }; const j = $('joy'); j.style.left = e.clientX + 'px'; j.style.top = e.clientY + 'px'; j.hidden = false; } else pal = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+addEventListener('pointermove', e => { if (document.pointerLockElement === W) return obroc(e.movementX, e.movementY, .0022); if (jp?.id === e.pointerId) { const dx = (e.clientX - jp.x) / 50, dy = (e.clientY - jp.y) / 50, l = Math.max(1, Math.hypot(dx, dy)); joy.x = dx / l; joy.y = dy / l; $('galka').style.transform = `translate(${joy.x * 32}px,${joy.y * 32}px)`; } else if (pal?.id === e.pointerId) { obroc(e.clientX - pal.x, e.clientY - pal.y, .0042); pal.x = e.clientX; pal.y = e.clientY; } });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (jp?.id === e.pointerId) { jp = null; joy.x = joy.y = 0; $('joy').hidden = true; } if (pal?.id === e.pointerId) pal = null; });
+
+// --- lista sal, mapa, opis
+function pokazListe() { const l = $('lista'); l.hidden = !l.hidden; if (!l.hidden) { document.exitPointerLock?.(); if (!dotyk) $('szukaj').focus(); } }
+function lista(f = '') { const c = $('sale'); c.textContent = ''; let p = ''; f = f.toLowerCase(); for (const q of [...sale].sort((x, y) => pietro(x.grupa).localeCompare(pietro(y.grupa)) || x.nazwa.localeCompare(y.nazwa, 'pl', { numeric: true }))) { if (f && !q.nazwa.toLowerCase().includes(f)) continue; const g = pietro(q.grupa); if (g !== p) { const h = document.createElement('h3'); h.textContent = p = g; c.append(h); } const b = document.createElement('button'); b.textContent = q.nazwa + (q.warstwa === 'umowne' ? ' *' : ''); b.onclick = () => idz(q); c.append(b); } if (!c.children.length) c.textContent = 'Nie ma takiej sali. Spróbuj numeru, np. 221.'; }
+const wsr = (o, x, z) => { let w = false; for (let i = 0, j = o.length - 1; i < o.length; j = i++) if ((o[i][1] > z) !== (o[j][1] > z) && x < (o[j][0] - o[i][0]) * (z - o[i][1]) / (o[j][1] - o[i][1]) + o[i][0]) w = !w; return w; };
+const mapa = $('mapa'), mc = mapa.getContext('2d'); let sk = 5;
+function odswiez() {
+  const P = gracz.p, y = lot ? 1e9 : P.y, n = sale.filter(q => y > q.y - .7 && y < q.y1 && wsr(q.obrys, P.x, P.z)).sort((u, v) => v.y - u.y)[0]; if (n) tu = n;
+  $('gdzie').textContent = n ? n.nazwa : lot ? 'Widok z lotu' : 'Na zewnątrz'; $('skad').textContent = n ? `${pietro(n.grupa)} · ${WAR[n.warstwa]}` : 'bryła zmierzona, otoczenie uproszczone';
+  const w = mapa.width, h = mapa.height; mc.setTransform(1, 0, 0, 1, 0, 0); mc.clearRect(0, 0, w, h); const r = tu ? tu.y : 0; mc.translate(w / 2, h / 2); mc.scale(sk, sk); mc.translate(-P.x, -P.z); mc.lineWidth = .25;
+  for (const q of sale) if (Math.abs(q.y - (lot ? r : P.y)) < 1) { mc.beginPath(); q.obrys.forEach(([x, z], i) => i ? mc.lineTo(x, z) : mc.moveTo(x, z)); mc.closePath(); mc.fillStyle = q === n ? '#f0c869' : q.warstwa === 'umowne' ? '#dfe3e6' : '#fff'; mc.fill(); mc.strokeStyle = '#54606b'; mc.stroke(); }
+  mc.translate(P.x, P.z); mc.rotate(-gracz.yaw); mc.beginPath(); mc.moveTo(0, -2.2); mc.lineTo(1.3, 1.4); mc.lineTo(-1.3, 1.4); mc.closePath(); mc.fillStyle = '#a8242a'; mc.fill();
+}
+
+let t0 = 0, lk = 0;
+function klatka(t) {
+  const dt = Math.min(.05, (t - t0) / 1000); t0 = t; if (gotowe) {
+    krok(dt); kam.position.set(gracz.p.x, gracz.p.y + (lot ? 0 : WYS), gracz.p.z); kam.rotation.set(gracz.pitch, gracz.yaw, 0);
+    for (const o of drzwi) { const r = o.userData, bl = !lot && Math.abs(o.sr.y - gracz.p.y - 1) < 1.3 && Math.hypot(o.sr.x - gracz.p.x, o.sr.z - gracz.p.z) < 1.9 && (r.obrot || r.przesun); const c = bl ? 1 : 0; if (o.s === c) continue; o.s += Math.sign(c - o.s) * Math.min(Math.abs(c - o.s), dt * 2.2); const e = o.s * o.s * (3 - 2 * o.s); if (r.obrot) o.rotation.y = o.k0 + r.obrot * Math.PI / 180 * e; else o.position.set(o.p0.x + r.przesun * e * Math.cos(o.k0), o.p0.y, o.p0.z - r.przesun * e * Math.sin(o.k0)); }
+    for (const o of ryby) { const r = o.userData.ruch, f = (t / 1000 / r.okres + r.faza) * 2 * Math.PI * r.zwrot; o.position.set(o.p0.x + r.a * Math.cos(f), o.p0.y, o.p0.z + r.b * Math.sin(f)); o.rotation.set(0, Math.atan2(-r.a * Math.sin(f) * r.zwrot, r.b * Math.cos(f) * r.zwrot) + Math.sin(t / 160 + r.faza * 9) * .12, 0); }
+    if (t - lk > 120) { lk = t; odswiez(); }
+  }
+  R.render(scena, kam); requestAnimationFrame(klatka);
+}
+async function laduj() {
+  const D = window.ZSE_DANE || {}, u = n => D[n] || 'model/' + n, L = new GLTFLoader(), pas = v => $('pasek').style.width = v + '%';
+  const [m, k, s, lm] = await Promise.all([L.loadAsync(u('zse.glb'), e => e.total && pas(90 * e.loaded / e.total)), L.loadAsync(u('kolizje.glb')), fetch(u('sale.json')).then(r => { if (!r.ok) throw Error('sale.json ' + r.status); return r.json(); }), new THREE.TextureLoader().loadAsync(u('swiatlo.png'))]);
+  lm.flipY = false; lm.colorSpace = THREE.SRGBColorSpace; lm.channel = 1; sale = s; wczytaj(m, lm); k.scene.updateMatrixWorld(true); k.scene.traverse(o => { if (o.isMesh) bvh = new MeshBVH(o.geometry); });
+  lista(); idz(sale.find(q => q.id === new URLSearchParams(location.search).get('sala')) || start()); gotowe = true; pas(100); $('start').disabled = false; $('start').textContent = 'Wejdź do szkoły'; window.ZSE = { gracz, idz, sale, R, drzwi, ustawLot, krok };
+}
+$('start').onclick = () => { $('powitanie').hidden = true; $('hud').hidden = false; }; $('menu').onclick = pokazListe; $('lot').onclick = () => ustawLot(!lot); $('szukaj').oninput = e => lista(e.target.value); $('zamknij').onclick = pokazListe;
+$('umowne').onchange = e => warstwy.umowne && (warstwy.umowne.visible = e.target.checked);
+mapa.onclick = () => { sk = sk === 5 ? 2.2 : 5; };
+laduj().catch(e => { console.error(e); $('start').textContent = 'Nie udało się wczytać modelu'; $('blad').textContent = location.protocol === 'file:' ? 'Uruchom stronę przez serwer: python3 -m http.server, potem otwórz http://localhost:8000' : 'Odśwież stronę. Szczegóły: ' + e.message; });
+requestAnimationFrame(klatka);
