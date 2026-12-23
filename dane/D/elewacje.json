@@ -1,0 +1,13 @@
+{
+  "budynek": "D",
+  "nazwa": "Elewacje D",
+  "zrodla": ["LiDAR 2024", "pano:12"],
+  "okna": [
+    {"strona": "N", "poz": [14.6, 17.3, 20.0, 22.4], "szer": [2.3, 2.3, 2.3, 2.0], "z": [39.25, 41.2], "typ": "szkolne", "kond": "0"},
+    {"strona": "N", "poz": [2.6, 5.3, 8.0, 10.7], "szer": 2.3, "z": [39.25, 41.2], "typ": "szkolne", "kond": "0"},
+    {"strona": "S", "poz": [2.4, 5.15, 7.9, 10.65, 13.4, 16.15, 18.9, 21.65], "szer": 2.3, "z": [37.45, 41.0], "typ": "sala_gim", "kond": "0"}
+  ],
+  "bryly": [
+    {"obrys": [-2.6, 12.8, -0.4, 17.8], "z0": 40.45, "z1": 40.7, "opis": "daszek zachodni (LiDAR)", "mat": "beton"}
+  ]
+}

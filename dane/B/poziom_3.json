@@ -1,0 +1,30 @@
+{
+  "budynek": "B",
+  "kondygnacja": "3",
+  "nazwa": "III półpiętro",
+  "podloga": 46.55,
+  "sufit": 3.1,
+  "pomieszczenia": [
+    {"id": "B3_hol", "nazwa": "Hol III półpiętra", "obrys": [[30.85, 0.45], [33.35, 5.65]], "styl": "korytarz", "warstwa": "zdjecia", "zrodla": ["pano:30"], "uwagi": "W spacerze ZSE podpisane jako III piętro (zamiana z panoramą 25).", "wneki": [[33.3, 0.62, 35.5, 5.65], [32.05, 5.6, 33.4, 6.0]]},
+    {"id": "B3_cim", "nazwa": "Centrum Informacji Medialnej (CIM)", "obrys": [[12.35, 0.45], [30.7, 5.75]], "styl": "cim", "warstwa": "zdjecia", "zrodla": ["pano:26", "pano:27"], "sufit": 3.0},
+    {"id": "B3_316", "nazwa": "316 – pracownia elektroniczna", "obrys": [[27.4, 6.4], [39.25, 11.85]], "styl": "sala_316", "warstwa": "zdjecia", "zrodla": ["pano:28", "pano:29"], "sufit": 3.0},
+    {"id": "B3_tele1", "nazwa": "TELE 1 (318) – pracownia teleinformatyczna", "obrys": [[6.35, 6.85], [21.3, 12.05]], "styl": "sala_tele1", "warstwa": "zdjecia", "zrodla": ["pano:36", "pano:37"], "uwagi": "Położenie wywnioskowane z par drzwi, wymaga potwierdzenia."},
+    {"id": "B3_zapl", "nazwa": "Zaplecze", "obrys": [[21.45, 6.4], [27.25, 11.95]], "styl": "biuro", "warstwa": "umowne", "zrodla": []},
+    {"id": "B3_lobby", "nazwa": "Korytarz zachodni", "obrys": [[5.4, 0.45], [12.2, 5.65]], "styl": "korytarz", "warstwa": "umowne", "zrodla": [], "wneki": [[0.45, 4.25, 5.45, 5.65]]},
+    {"id": "B3_pn_zach", "nazwa": "Pomieszczenia zachodnie", "obrys": [[0.45, 5.8], [6.2, 12.2]], "styl": "biuro", "warstwa": "umowne", "zrodla": []}
+  ],
+  "przejscia": [
+    {"p": [35.5, 3.12], "szer": 5.0, "wys": 3.1, "warstwa": "zdjecia"},
+    {"p": [2.9, 4.2], "szer": 4.7, "wys": 2.95, "warstwa": "umowne"}
+  ],
+  "drzwi": [
+    {"p": [30.78, 1.25], "typ": "sosnowe", "szer": 1.0, "wys": 2.05, "warstwa": "zdjecia"},
+    {"p": [32.75, 6.2], "typ": "zolte", "szer": 0.9, "wys": 2.05, "warstwa": "zdjecia", "etykieta": "316"},
+    {"p": [12.28, 1.4], "typ": "mahon", "szer": 0.9, "wys": 2.05, "warstwa": "zdjecia"},
+    {"p": [13.2, 6.3], "typ": "sosnowe", "szer": 0.9, "wys": 2.05, "warstwa": "zdjecia", "slepe": true},
+    {"p": [20.75, 6.3], "typ": "mahon", "szer": 0.9, "wys": 2.05, "warstwa": "zdjecia", "etykieta": "TELE 1"},
+    {"p": [7.4, 6.2], "typ": "mahon", "szer": 0.9, "wys": 2.05, "warstwa": "zdjecia", "etykieta": "TELE 1"},
+    {"p": [27.32, 7.2], "typ": "zielone", "szer": 0.9, "wys": 2.05, "warstwa": "zdjecia"},
+    {"p": [3.4, 5.72], "typ": "sosnowe", "szer": 0.9, "wys": 2.05, "warstwa": "umowne"}
+  ]
+}

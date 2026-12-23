@@ -1,0 +1,30 @@
+{
+  "budynek": "B",
+  "kondygnacja": "1",
+  "nazwa": "I półpiętro",
+  "podloga": 39.5,
+  "sufit": 3.1,
+  "pomieszczenia": [
+    {"id": "B1_hol", "nazwa": "Hol I półpiętra", "obrys": [[27.75, 0.45], [33.35, 5.65]], "styl": "korytarz", "warstwa": "zdjecia", "zrodla": ["pano:13"], "wneki": [[33.3, 0.62, 35.5, 5.65], [0.45, 4.05, 27.8, 5.65]]},
+    {"id": "B1_izba", "nazwa": "Izba Tradycji", "obrys": [[33.95, 6.3], [39.3, 11.8]], "styl": "izba", "warstwa": "zdjecia", "zrodla": ["pano:15"]},
+    {"id": "B1_w4", "nazwa": "Warsztat W4 (115)", "obrys": [[21.5, 5.85], [33.8, 11.9]], "styl": "sala_limonka", "warstwa": "zdjecia", "zrodla": ["pano:14"]},
+    {"id": "B1_biblioteka", "nazwa": "Biblioteka", "obrys": [[6.35, 6.6], [21.35, 12.05]], "styl": "biblioteka", "warstwa": "zdjecia", "zrodla": ["pano:16", "pano:17"]},
+    {"id": "B1_pd1", "nazwa": "Pomieszczenia południowe", "obrys": [[6.4, 0.45], [13.6, 3.9]], "styl": "biuro", "warstwa": "umowne", "zrodla": []},
+    {"id": "B1_pd2", "nazwa": "Pomieszczenia południowe", "obrys": [[13.75, 0.45], [20.7, 3.9]], "styl": "biuro", "warstwa": "umowne", "zrodla": []},
+    {"id": "B1_pd3", "nazwa": "Pomieszczenia południowe", "obrys": [[20.85, 0.45], [27.6, 3.9]], "styl": "biuro", "warstwa": "umowne", "zrodla": []},
+    {"id": "B1_pn_zach", "nazwa": "Pomieszczenia zachodnie", "obrys": [[0.45, 5.8], [6.2, 12.2]], "styl": "biuro", "warstwa": "umowne", "zrodla": []}
+  ],
+  "przejscia": [
+    {"p": [35.5, 3.12], "szer": 5.0, "wys": 3.1, "warstwa": "zdjecia"},
+    {"p": [2.9, 4.1], "szer": 4.7, "wys": 2.95, "warstwa": "umowne"}
+  ],
+  "drzwi": [
+    {"p": [34.65, 5.95], "typ": "sosnowe", "szer": 0.9, "wys": 2.05, "warstwa": "zdjecia", "etykieta": "IZBA TRADYCJI"},
+    {"p": [32.8, 5.72], "typ": "sosnowe", "szer": 1.0, "wys": 2.05, "warstwa": "zdjecia", "etykieta": "W4"},
+    {"p": [20.45, 6.1], "typ": "zielone", "szer": 1.4, "wys": 2.05, "warstwa": "zdjecia", "skrzydla": 2, "etykieta": "BIBLIOTEKA"},
+    {"p": [10.0, 3.98], "typ": "sosnowe", "szer": 0.9, "wys": 2.05, "warstwa": "umowne"},
+    {"p": [17.2, 3.98], "typ": "sosnowe", "szer": 0.9, "wys": 2.05, "warstwa": "umowne"},
+    {"p": [24.2, 3.98], "typ": "sosnowe", "szer": 0.9, "wys": 2.05, "warstwa": "umowne"},
+    {"p": [3.4, 5.72], "typ": "sosnowe", "szer": 0.9, "wys": 2.05, "warstwa": "umowne"}
+  ]
+}

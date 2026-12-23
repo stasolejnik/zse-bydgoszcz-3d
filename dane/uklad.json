@@ -1,0 +1,21 @@
+{
+  "opis": "Układ odniesienia i układy lokalne części budynku. x lokalne biegnie na wschód, y na północ (z obrotem zgodnym z bryłą).",
+  "poczatek_EPSG2180": {"E": 434780.0, "N": 584660.0, "H": 37.0},
+  "gltf": "x = E - 434780, y = H - 37, z = -(N - 584660); metry, oś Y w górę",
+  "czesci": {
+    "A": {"nazwa": "Szkoła – skrzydło A (wzdłuż ulicy)", "p0": [69.2087, -40.5066], "os_x": [0.962984, -0.269558], "obrys_egib": "A",
+          "grunt": 36.3, "dach": 52.3, "attyka": 52.55},
+    "B": {"nazwa": "Szkoła – skrzydło B (półpiętra)", "p0": [47.818, 30.898], "os_x": [0.965758, -0.259446], "obrys_egib": "B",
+          "grunt": 36.6, "dach": 50.7, "attyka": 50.95},
+    "C": {"nazwa": "Szkoła – TELE i łącznik", "p0": [54.436, -37.005], "os_x": [0.962984, -0.269558], "obrys_egib": "C",
+          "grunt": 36.6, "dach": 41.6, "attyka": 41.75},
+    "D": {"nazwa": "Szkoła – dawna sala gimnastyczna i orkiestra", "p0": [30.615, -32.862], "os_x": [0.963707, -0.266964], "obrys_egib": "D",
+          "grunt": 35.9, "dach": 42.2, "attyka": 42.4},
+    "E": {"nazwa": "Internat", "p0": [-43.128, -12.983], "os_x": [0.971945, -0.235210], "obrys_egib": "E",
+          "grunt": 35.7, "dach": 50.5, "attyka": 50.75},
+    "F": {"nazwa": "Internat – stołówka", "p0": [-60.092, 9.089], "os_x": [0.969761, -0.244058], "obrys_egib": "F",
+          "grunt": 36.4, "dach": 41.9, "attyka": 42.1},
+    "G": {"nazwa": "Hala sportowa z łącznikiem", "p0": [-106.730, 6.508], "os_x": [0.970080, -0.242784], "obrys_egib": "G",
+          "grunt": 36.6, "dach": 48.6, "attyka": 49.5}
+  }
+}

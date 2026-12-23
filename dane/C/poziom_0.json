@@ -1,0 +1,29 @@
+{
+  "budynek": "C",
+  "kondygnacja": "0",
+  "nazwa": "Parter – TELE 2 i łącznik",
+  "podloga": 37.85,
+  "sufit": 3.0,
+  "pomieszczenia": [
+    {"id": "C0_tele", "nazwa": "1 – pracownia teleinformatyczna TELE 2", "obrys": [[0.45, 0.45], [13.15, 9.85]], "styl": "sala_tele2", "warstwa": "zdjecia", "zrodla": ["pano:09", "pano:10"]},
+    {"id": "C0_przeds", "nazwa": "Przedsionek TELE", "obrys": [[11.4, 10.0], [14.95, 12.5]], "styl": "hol_sklep", "warstwa": "umowne", "zrodla": ["pano:08", "pano:09"]},
+    {"id": "C0_zapl", "nazwa": "Zaplecze", "obrys": [[3.85, 10.0], [11.25, 12.5]], "styl": "biuro", "warstwa": "umowne", "zrodla": [], "uwagi": "Istnienie wynika z górnych okien TELE i łącznika oraz z bilansu szerokości."},
+    {"id": "C0_lacznik", "nazwa": "Łącznik do orkiestry", "obrys": [[0.2, 10.0], [3.7, 15.95]], "styl": "hol_sklep", "warstwa": "zdjecia", "zrodla": ["pano:11"], "wneki": [[3.65, 12.65, 14.95, 15.95]], "bez_podlogi": true, "posadzki": [{"obrys": [0.2, 10.0, 3.7, 15.95], "z": [38.35, 38.35]}, {"obrys": [3.7, 12.65, 6.8, 15.95], "z": [38.35, 38.35]}, {"obrys": [6.8, 12.65, 11.3, 15.95], "z": [38.35, 37.85], "os": "x"}, {"obrys": [11.3, 12.65, 14.95, 15.95], "z": [37.85, 37.85]}], "sufit": 3.3}
+  ],
+  "przejscia": [
+    {"p": [5.0, 9.92], "szer": 1.05, "wys": 0.42, "prog": 2.45, "warstwa": "zdjecia"},
+    {"p": [6.15, 9.92], "szer": 1.05, "wys": 0.42, "prog": 2.45, "warstwa": "zdjecia"},
+    {"p": [7.3, 9.92], "szer": 1.05, "wys": 0.42, "prog": 2.45, "warstwa": "zdjecia"},
+    {"p": [4.6, 12.57], "szer": 1.2, "wys": 0.55, "prog": 2.55, "warstwa": "zdjecia"},
+    {"p": [5.9, 12.57], "szer": 1.2, "wys": 0.55, "prog": 2.55, "warstwa": "zdjecia"},
+    {"p": [8.6, 12.57], "szer": 1.2, "wys": 0.55, "prog": 2.55, "warstwa": "zdjecia"},
+    {"p": [9.9, 12.57], "szer": 1.2, "wys": 0.55, "prog": 2.55, "warstwa": "zdjecia"}
+  ],
+  "drzwi": [
+    {"p": [15.05, 13.86], "typ": "przelot", "szer": 1.6, "wys": 2.1, "warstwa": "zdjecia", "na_zewnatrz": true},
+    {"p": [15.05, 10.8], "typ": "przelot", "szer": 1.1, "wys": 2.1, "warstwa": "zdjecia", "na_zewnatrz": true},
+    {"p": [12.3, 9.92], "typ": "mahon", "szer": 0.9, "wys": 2.05, "warstwa": "zdjecia"},
+    {"p": [9.6, 12.57], "typ": "sosnowe", "szer": 0.9, "wys": 2.05, "warstwa": "umowne", "prog": 0.18, "slepe": true},
+    {"p": [0.1, 11.2], "typ": "pcv_przeszklone", "szer": 1.5, "wys": 2.1, "warstwa": "zdjecia", "skrzydla": 2, "prog": 0.5, "na_zewnatrz": true}
+  ]
+}
