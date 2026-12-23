@@ -18,7 +18,7 @@ Wokół są dziedziniec, boiska, parkingi, drzewa i sąsiednie budynki.
 | F | widok z lotu (E i Q: góra, dół) |
 | telefon | lewa strona ekranu: chodzenie, prawa: rozglądanie |
 
-Drzwi otwierają się same. Uruchomienie u siebie: `python3 -m http.server`, potem `http://localhost:8000`.
+Drzwi otwierają się same. Na wolniejszym sprzęcie strona sama zmniejsza ostrość; można to ustawić ręcznie, dopisując do adresu `?jakosc=min` albo `?jakosc=max`. Uruchomienie u siebie: `python3 -m http.server`, potem `http://localhost:8000`.
 
 ## Pliki
 
@@ -29,13 +29,14 @@ Drzwi otwierają się same. Uruchomienie u siebie: `python3 -m http.server`, pot
 * `dane/`: opis każdej kondygnacji w JSON. Tu poprawia się sale, drzwi i meble. Teren, boiska, drzewa i dachy: `dane/otoczenie.json`.
 * `narzedzia/`: generator w Pythonie. `web/`: przeglądarka.
 
-Węzły `drzwi|…` mają oś w zawiasie, a w `extras` kąt otwarcia (`obrot`) albo przesunięcie (`przesun`).
+Jak użyć modelu w Godot, Unity, Unreal i Blenderze: [docs/SILNIKI.md](docs/SILNIKI.md).
 
 Przebudowa modelu wymaga pakietu z danymi GUGiK (katalogi `02_mapy` i `05_dane`):
 
 ```bash
 pip install -r narzedzia/requirements.txt
 cd narzedzia && python -m zse.eksport ŚCIEŻKA_DO_PAKIETU
+python -m zse.dokumentacja ŚCIEŻKA_DO_PAKIETU   # wykaz sal i źródeł (wymaga też 03_panoramy/indeks.json)
 ```
 
 Przeglądarkę buduje `npm install && npm run build` w katalogu `web`.
@@ -50,7 +51,7 @@ Przeglądarkę buduje `npm install && npm run build` w katalogu `web`.
 
 Przybliżone są też kolory, wzory na tablicach, sprzęt na biurkach, gatunki drzew oraz liczba i kolory ryb w oczku.
 Samochody stoją tam, gdzie na ortofotomapie, ale nie mają marek ani numerów. Sąsiednie budynki to proste bryły z umownymi oknami, a teren dalej niż 120 × 60 m od środka działki jest tylko tłem.
-Szczegóły pomiarów: [docs/POMIARY.md](docs/POMIARY.md). Model nie jest dokumentacją budowlaną ani planem ewakuacji.
+Szczegóły: [przybliżenia](docs/PRZYBLIZENIA.md), [wykaz sal ze źródłami](docs/SALE.md), [źródła](docs/ZRODLA.md), [notatki pomiarowe](docs/POMIARY.md). Model nie jest dokumentacją budowlaną ani planem ewakuacji.
 
 ## Licencja i źródła
 

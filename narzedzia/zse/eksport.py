@@ -82,7 +82,7 @@ def wersja(kat):
 def eksport(zrodla, wyj):
     t0 = time.time(); os.makedirs(wyj, exist_ok=True); zb = zbuduj(); teren, cien = otoczenie(zb, zrodla); lm, uv2 = swiatlo(zb); lm.save(wyj+'/swiatlo.png', optimize=True); maty = wczytaj('dane', 'style.json')['materialy']; g = GLB('ZSE 3D')
     def pbr(tex, r=.8, **k): return dict(pbrMetallicRoughness=dict(baseColorTexture=dict(index=tex), metallicFactor=0, roughnessFactor=r), **k)
-    def mat(n): return g.material(n, **pbr(g.tekstura(n, jpg(Image.fromarray(tekstury.tekstura(n, maty[n]))), 'image/jpeg'), .35 if n.startswith(('pcv', 'lastryko', 'plytki', 'pan', 'park')) else .85))
+    def mat(n): return g.material(n, **pbr(g.tekstura(n, jpg(Image.fromarray(tekstury.tekstura(n, maty[n]))), 'image/jpeg'), .35 if n.startswith(('pcv', 'lastryko', 'plytki', 'pan', 'park', 'boisko')) else .85))
     for e in zb.elementy: siatka_elementu(e)                       # wypełnia atlasy palety i szyldów
     kol, mr, em = PALETA.obrazy(); szk = dict(pbrMetallicRoughness=dict(baseColorFactor=[.72, .84, .88, .16], metallicFactor=0, roughnessFactor=.08), alphaMode='BLEND', doubleSided=True)
     M = dict(paleta=g.material('paleta', pbrMetallicRoughness=dict(baseColorTexture=dict(index=g.tekstura('paleta', png(kol), 'image/png', False)), metallicRoughnessTexture=dict(index=g.tekstura('paleta_mr', png(mr), 'image/png', False))), emissiveTexture=dict(index=g.tekstura('paleta_em', png(em), 'image/png', False)), emissiveFactor=[1, 1, 1]),
@@ -114,7 +114,11 @@ def eksport(zrodla, wyj):
     for e in zb.elementy:
         k, s = siatka_elementu(e)
         if k not in S: S[k] = g.siatka(e['typ'], [dict(p=a, n=b, uv=c, t=t, mat=M[m]) for m in s.cz for a, b, c, t in [s.tablice(m)]])
-        g.wezel(e.get('nazwa') or e['typ'], wezel(e['grupa'], e['warstwa']), S[k], e['poz'], e['kat'], e.get('extras'), e.get('skala'))
+        w = g.wezel(e.get('nazwa') or e['typ'], wezel(e['grupa'], e['warstwa']), S[k], e['poz'], e['kat'], e.get('extras'), e.get('skala'))
+        r = (e.get('extras') or {}).get('ruch')
+        if r:                                                          # ryby krążą także w silnikach gier (animacja o okresie obiegu)
+            t = np.linspace(0, r['okres'], 33); f = (t/r['okres']+r['faza'])*2*np.pi*r['zwrot']; y = np.unwrap(np.arctan2(-r['a']*np.sin(f)*r['zwrot'], r['b']*np.cos(f)*r['zwrot']))
+            g.animacja((e.get('nazwa') or e['typ']).replace('|', '_'), w, t, e['poz']+np.stack([r['a']*np.cos(f), 0*f, r['b']*np.sin(f)], 1), np.stack([0*y, np.sin(y/2), 0*y, np.cos(y/2)], 1))
     print('  zse.glb', round(g.zapisz(wyj+'/zse.glb')/1e6, 1), 'MB')
     V, F, rzut = pudla(zb); K = [(q['p'], q['t']) for q in teren if not q.get('kraw')]+[(V, F)]+[(p.pkt(), p.tri) for p in zb.platy if p.kolizja]+[(np.asarray(q), np.array([(0, 1, 2), (0, 2, 3)])) for q in zb.kolizje]; o = np.cumsum([0]+[len(a) for a, _ in K]); h = GLB('ZSE 3D'); PK = np.vstack([a for a, _ in K]); h.wezel('kolizje', None, h.siatka('kolizje', [dict(p=PK, n=np.tile((0, 1, 0), (len(PK), 1)), uv=np.zeros((len(PK), 2)), t=np.vstack([t+b for (_, t), b in zip(K, o)]), mat=h.material('kolizje'))])); print('  kolizje.glb', round(h.zapisz(wyj+'/kolizje.glb')/1e6, 1), 'MB')
     sale = []

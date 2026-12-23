@@ -40,6 +40,10 @@ class GLB:
             if c.get('c') is not None: at['COLOR_0'] = self.tablica(np.asarray(c['c'], np.uint8), 'VEC4', norm=True)
             t = np.asarray(c['t']).ravel(); t = t.astype(np.uint16 if len(p) < 65535 else np.uint32); pr.append(dict(attributes=at, indices=self.tablica(t, 'SCALAR', 34963), material=c['mat']))
         self.j['meshes'].append(dict(name=nazwa, primitives=pr)); return len(self.j['meshes'])-1
+    def animacja(self, nazwa, wezel, t, przesuniecie, kwaternion):
+        """zapętlona animacja węzła: czasy, położenia i obroty"""
+        i = self.tablica(np.asarray(t, np.float32), 'SCALAR', None, minmax=True); s = [dict(input=i, output=self.tablica(np.asarray(a, np.float32), k, None), interpolation='LINEAR') for a, k in ((przesuniecie, 'VEC3'), (kwaternion, 'VEC4'))]
+        self.j.setdefault('animations', []).append(dict(name=nazwa, samplers=s, channels=[dict(sampler=n, target=dict(node=wezel, path=p)) for n, p in enumerate(('translation', 'rotation'))]))
     def wezel(self, nazwa, rodzic=None, siatka=None, poz=None, kat=None, extras=None, skala=None):
         n = dict(name=nazwa)
         if siatka is not None: n['mesh'] = siatka

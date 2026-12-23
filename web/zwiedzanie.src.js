@@ -19,13 +19,34 @@ const scena = new THREE.Scene(); scena.fog = new THREE.Fog('#d3e0ec', 140, 460);
 }
 const kam = new THREE.PerspectiveCamera(72, 1, .06, 700); kam.rotation.order = 'YXZ';
 scena.add(new THREE.HemisphereLight('#ffffff', '#b5aa9c', 2.5)); const sl = new THREE.DirectionalLight('#fff4e2', .9); sl.position.set(-.4, 1, .7); scena.add(sl);
-const ostrosc = () => Math.min(devicePixelRatio, dotyk ? 1.5 : 2); let skalaObrazu = 1, kl_n = 0, kl_t = 0;
+const ostrosc = () => Math.min(devicePixelRatio, JAKOSC === 'min' ? .8 : dotyk ? 1.5 : 2); let skalaObrazu = 1, kl_n = 0, kl_t = 0; const JAKOSC = new URLSearchParams(location.search).get('jakosc');      // ?jakosc=max: zawsze pełna ostrość i odbicia, ?jakosc=min: dla słabych urządzeń
 const rozmiar = () => { R.setPixelRatio(ostrosc() * skalaObrazu); R.setSize(innerWidth, innerHeight, false); kam.aspect = innerWidth / innerHeight; kam.updateProjectionMatrix(); }; addEventListener('resize', rozmiar); rozmiar();
 
 let sale = [], bvh, gotowe = false, lot = false, lata = false, tu = null, w_srodku = null, warstwy = {};
 const drzwi = [], ryby = [], gracz = { p: new THREE.Vector3(), vy: 0, yaw: 0, pitch: 0, ziemia: false }, WYS = 1.62, PROM = .24;
 const pietro = g => ({ A0: 'Parter A', A1: 'I piętro A', A2: 'II piętro A', A3: 'III piętro A', Ak: 'Klatki schodowe', Bk: 'Klatki schodowe', B0: 'Piwnica B', B1: 'I półpiętro B', B2: 'II półpiętro B', B3: 'III półpiętro B', C0: 'TELE i łącznik (C)', D0: 'Dawna sala gimnastyczna i orkiestra (D)', G0: 'Hala sportowa – parter', G1: 'Hala sportowa – piętro', Gk: 'Hala sportowa – klatki schodowe', F0: 'Internat – niski parter', F1: 'Internat – stołówka', E0: 'Internat – dolny hol', E1: 'Internat – parter', Ek: 'Internat – schody' }[g] || g);
 const WAR = { pomiar: 'zmierzone', zdjecia: 'odtworzone ze zdjęć', umowne: 'układ umowny, bez zdjęć' };
+
+// odbicia w gładkich posadzkach: po wejściu do sali rysuje się z jej środka sześć małych widoków, a posadzka czyta je z poprawką na wymiary sali
+const ODB = { zKostka: { value: null }, zSrodek: { value: new THREE.Vector3() }, zObrot: { value: new THREE.Vector2(1, 0) }, zMin: { value: new THREE.Vector3() }, zMax: { value: new THREE.Vector3() }, zMoc: { value: 0 } };
+function polysk(q) {
+  Object.assign(q.uniforms, ODB); q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 zPoz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nzPoz = position;');
+  q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 zPoz; uniform samplerCube zKostka; uniform vec3 zSrodek, zMin, zMax; uniform vec2 zObrot; uniform float zMoc;').replace('#include <envmap_fragment>', `
+    if (zMoc > .004) { mat2 o = mat2(zObrot.x, zObrot.y, -zObrot.y, zObrot.x); vec3 p = zPoz; p.xz = o * p.xz;
+      if (all(greaterThan(p, zMin - .06)) && all(lessThan(p, zMax + .06))) { vec3 v = normalize(zPoz - cameraPosition), r = vec3(v.x, abs(v.y) + 1e-4, v.z); r.xz = o * r.xz; vec3 f = max((zMax - p) / r, (zMin - p) / r); float d = min(min(f.x, f.y), f.z); vec3 c = zSrodek; c.xz = o * c.xz; vec3 k = p + r * d - c; k.xz = k.xz * o;
+        outgoingLight = mix(outgoingLight, textureLod(zKostka, k, clamp(.6 + log2(1. + d * .4), .6, 3.6)).rgb, zMoc * (.045 + .72 * pow(1. - abs(v.y), 3.2))); } }`);
+}
+const lustro = { sala: null, faza: 9, kam: null };
+function odbicia() {
+  const q = w_srodku; if ((dotyk && JAKOSC !== 'max') || JAKOSC === 'min' || !gotowe) return; if (lot || skalaObrazu < 1 || !q) { ODB.zMoc.value = 0; if (!q) lustro.sala = null; return; }
+  if (!lustro.kam) { const rt = new THREE.WebGLCubeRenderTarget(192, { type: THREE.HalfFloatType, minFilter: THREE.LinearMipmapLinearFilter }); lustro.rt = rt; lustro.kam = new THREE.CubeCamera(.06, 200, rt); lustro.kam.coordinateSystem = R.coordinateSystem; lustro.kam.updateCoordinateSystem(); ODB.zKostka.value = rt.texture; }
+  if (q !== lustro.sala) {
+    lustro.sala = q; lustro.faza = 0; ODB.zMoc.value = 0; let m = 0, c = 1, s = 0; q.obrys.forEach(([x, z], i) => { const [u, v] = q.obrys[(i + 1) % q.obrys.length], l = Math.hypot(u - x, v - z); if (l > m) { m = l; c = (u - x) / l; s = (v - z) / l; } });
+    const X = q.obrys.map(([x, z]) => x * c + z * s), Z = q.obrys.map(([x, z]) => -x * s + z * c); ODB.zObrot.value.set(c, -s); ODB.zMin.value.set(Math.min(...X), q.y, Math.min(...Z)); ODB.zMax.value.set(Math.max(...X), q.y1, Math.max(...Z)); lustro.kam.position.set(q.start[0], (q.ys ?? q.y) + Math.min(1.4, (q.y1 - q.y) / 2), q.start[1]); lustro.kam.updateMatrixWorld(true); ODB.zSrodek.value.copy(lustro.kam.position);
+  }
+  if (lustro.faza < 6) { const rt = lustro.rt; rt.texture.generateMipmaps = lustro.faza === 5; ODB.zKostka.value = null; R.setRenderTarget(rt, lustro.faza); R.render(scena, lustro.kam.children[lustro.faza++]); R.setRenderTarget(null); ODB.zKostka.value = rt.texture; }
+  else ODB.zMoc.value += (1 - ODB.zMoc.value) * .09;
+}
 
 function wczytaj(gltf, lm) {
   const kosze = new Map(), mat = new Map(); gltf.scene.updateMatrixWorld(true);
@@ -37,7 +58,7 @@ function wczytaj(gltf, lm) {
     else if (m.name === 'siatka') n = new THREE.MeshBasicMaterial({ map: m.map, transparent: true, side: THREE.DoubleSide, depthWrite: false });
     else if (m.name.startsWith('teren')) n = new THREE.MeshBasicMaterial({ map: m.map, lightMap: m.aoMap, lightMapIntensity: 1.15 * Math.PI, vertexColors: m.vertexColors });
     else if (m.name === 'firana') n = new THREE.MeshLambertMaterial({ color: m.color, transparent: true, opacity: m.opacity, side: THREE.DoubleSide, depthWrite: false });
-    else if (arch) n = new THREE.MeshBasicMaterial({ map: m.map, lightMap: lm, lightMapIntensity: 1.8 * Math.PI });
+    else if (arch) { n = new THREE.MeshBasicMaterial({ map: m.map, lightMap: lm, lightMapIntensity: 1.8 * Math.PI }); if (m.roughness < .5 && (!dotyk || JAKOSC === 'max')) n.onBeforeCompile = polysk; }
     else n = new THREE.MeshLambertMaterial({ map: m.map, emissive: m.emissive, emissiveMap: m.emissiveMap, side: m.side });
     mat.set(k, n); return n;
   };
@@ -153,8 +174,8 @@ function klatka(t) {
     if (t - lk > 120) { lk = t; odswiez(); widoczne(); }
   }
   // za wolno? zmniejsz rozdzielczość obrazu, zamiast gubić klatki
-  if (gotowe && $('powitanie').hidden && !document.hidden) { const d = t - tp; if (d < 400) { kl_t += d; if (++kl_n === 90) { if (kl_t / 90 > 31 && ostrosc() * skalaObrazu > .8) { skalaObrazu *= .82; rozmiar(); } kl_n = kl_t = 0; } } } tp = t;
-  R.render(scena, kam); requestAnimationFrame(klatka);
+  if (gotowe && !JAKOSC && $('powitanie').hidden && !document.hidden) { const d = t - tp; if (d < 400) { kl_t += d; if (++kl_n === 90) { if (kl_t / 90 > 31 && ostrosc() * skalaObrazu > .8) { skalaObrazu *= .82; rozmiar(); } kl_n = kl_t = 0; } } } tp = t;
+  odbicia(); R.render(scena, kam); requestAnimationFrame(klatka);
 }
 // GitHub Pages każe przeglądarce trzymać pliki 10 minut. Gdy na serwerze jest nowsza wersja, strona odświeża się raz i nie łączy starych plików z nowymi.
 async function nowsza() {
@@ -168,7 +189,7 @@ async function laduj() {
   const L = new GLTFLoader(), pas = v => $('pasek').style.width = v + '%', mb = v => Math.round(v / 1e6), post = e => { const c = V['zse.glb']?.[1] || e.total; if (!c) return; pas(90 * Math.min(1, e.loaded / c)); $('start').textContent = e.loaded < c ? `Wczytuję model… ${mb(e.loaded)} z ${mb(c)} MB` : 'Składam szkołę…'; };
   const [m, k, s, lm] = await Promise.all([L.loadAsync(u('zse.glb'), post), L.loadAsync(u('kolizje.glb')), fetch(u('sale.json')).then(r => { if (!r.ok) throw Error('sale.json ' + r.status); return r.json(); }), new THREE.TextureLoader().loadAsync(u('swiatlo.png'))]);
   lm.flipY = false; lm.colorSpace = THREE.SRGBColorSpace; lm.channel = 1; sale = s; wczytaj(m, lm); k.scene.updateMatrixWorld(true); k.scene.traverse(o => { if (o.isMesh) bvh = new MeshBVH(o.geometry); });
-  lista(); idz(sale.find(q => q.id === new URLSearchParams(location.search).get('sala')) || start()); gotowe = true; pas(100); $('start').disabled = false; $('start').textContent = 'Wejdź do szkoły'; window.ZSE = { gracz, idz, sale, R, drzwi, ustawLot, krok, skok, stan: () => ({ lot, lata, ziemia: gracz.ziemia }) };
+  lista(); idz(sale.find(q => q.id === new URLSearchParams(location.search).get('sala')) || start()); gotowe = true; pas(100); $('start').disabled = false; $('start').textContent = 'Wejdź do szkoły'; window.ZSE = { odb: ODB, gracz, idz, sale, R, drzwi, ustawLot, krok, skok, stan: () => ({ lot, lata, ziemia: gracz.ziemia }) };
 }
 $('start').onclick = () => { $('powitanie').hidden = true; $('hud').hidden = false; }; $('menu').onclick = pokazListe; $('lot').onclick = () => ustawLot(!lot); for (const [i, k] of [['skok', 'g'], ['dol', 'd']]) { const o = $(i); o.onpointerdown = e => { e.preventDefault(); o.setPointerCapture?.(e.pointerId); if (k === 'g') skok(); kl[k] = 1; }; o.onpointerup = o.onpointercancel = () => { kl[k] = 0; }; }
 $('telefon').hidden = !dotyk; $('szukaj').oninput = e => lista(e.target.value); $('zamknij').onclick = pokazListe;

@@ -1,0 +1,40 @@
+# Przybliżenia
+
+Model odtwarza szkołę na podstawie danych publicznych, zdjęć i filmu. Nikt nie mierzył wnętrz na miejscu.
+Każda sala ma swoją podstawę i źródła w [wykazie sal](SALE.md), a linki do materiałów są w [spisie źródeł](ZRODLA.md).
+
+## Zmierzone (`pomiar`)
+
+* Obrysy budynków z EGiB, bez uproszczeń.
+* Wysokości dachów, attyk i terenu z LiDAR: dokładność ok. 0,1 m.
+* Położenie drzew i krzewów, ich wysokość oraz szerokość korony. Kształt korony jest jednym z kilku wzorów.
+* Obrysy i wysokości sąsiednich budynków w granicach 240 × 120 m.
+
+## Odtworzone ze zdjęć (`zdjecia`)
+
+* Ściany wewnętrzne: zwykle z błędem 0,1–0,2 m, w długich korytarzach do 0,5 m.
+* Kolory: zdjęcia mają różny balans bieli, więc odcienie mogą się różnić od prawdziwych.
+* Tablice korkowe, plakaty i ekrany: zgadzają się miejsce i wielkość, treść jest neutralna.
+* Meble i sprzęt: zgadzają się rodzaj, liczba i układ, bez marek i drobnych szczegółów.
+* Oczko wodne: kształt i miejsce ze zdjęć; liczba, kolory i ruch ryb są umowne.
+* Boiska, parkingi, ścieżki, ławki i lampy: położenie z ortofotomapy (błąd do ok. 0,3 m).
+* Samochody: miejsca i kolory z ortofotomapy, bez marek i numerów rejestracyjnych.
+* Kanały i centrale na dachu hali oraz panele na dachu B: układ z ortofotomapy, wysokość z LiDAR.
+
+## Umowne (`umowne`)
+
+Tego nie widać na żadnym zdjęciu. W przeglądarce te miejsca mają gwiazdkę i można je ukryć.
+
+* 102 ze 163 pomieszczeń: podział na sale wynika z rozstawu okien i drzwi, a wyposażenie jest typowe.
+* Piętra internatu: tylko elewacje, za oknami nie ma wnętrz.
+* Piwnica budynku B poza przedsionkiem.
+* Okna sąsiednich budynków.
+* Teren i drzewa dalej niż 120 m na wschód i zachód oraz 60 m na północ i południe od środka działki.
+* Słońce: jedna pora dnia, z południowego zachodu, 51° nad horyzontem.
+
+## Czego nie ma
+
+* Osób, nazwisk i portretów.
+* Zamkniętych zapleczy: do pięciu w budynku A i portierni internatu nie da się wejść, bo nie znamy ich drzwi.
+
+Model nie jest dokumentacją budowlaną ani planem ewakuacji.
