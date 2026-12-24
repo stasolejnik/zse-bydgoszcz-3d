@@ -7,13 +7,17 @@ vec3 naEkran(vec3 k) { float d = log2(max(jasn(k), 1e-6)) - uWBp.x; return k * e
 export const WSPOLNE = /* glsl */`
 precision highp float; precision highp int; precision highp sampler2D; precision highp sampler3D; precision highp samplerCube; precision highp sampler2DShadow;
 const float PI = 3.14159265;
-uniform vec3 uSl, uSlE; uniform float uCzas, uKlatka; uniform vec2 uRoz;
+uniform vec3 uSl, uSlE; uniform float uCzas, uKlatka, uMaks; uniform vec2 uRoz;
 float ign(vec2 p) { p += 5.588238 * uKlatka; return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
 float los(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 vec2 los2(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
 float szum(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(los(i), los(i + vec2(1, 0)), f.x), mix(los(i + vec2(0, 1)), los(i + vec2(1, 1)), f.x), f.y); }
 float szum5(vec2 p) { float s = 0., a = .5; for (int i = 0; i < 4; i++) { s += a * szum(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.3; a *= .5; } return s; }
 float jasn(vec3 c) { return dot(c, vec3(.2126, .7152, .0722)); }
+float p5(float x) { x = clamp(x, 0., 1.); float q = x * x; return q * q * x; }
+float azymut(vec3 d) { return abs(d.x) + abs(d.z) > 1e-6 ? atan(d.z, d.x) : 0.; }
+vec3 jedn(vec3 v, vec3 z) { float l = dot(v, v); return l > 1e-26 ? v * inversesqrt(l) : z; }      // wektor jednostkowy; z: gdy v jest zerowy
+vec3 pewny(vec3 k) { return any(equal(floatBitsToUint(k) & 0x7f800000u, uvec3(0x7f800000u))) ? vec3(0) : clamp(k, 0., uMaks); }      // bez NaN i nieskończoności: jedna taka wartość rozlałaby się po odbiciach i poświacie
 vec2 okta(vec3 n) { n /= abs(n.x) + abs(n.y) + abs(n.z); vec2 e = n.z >= 0. ? n.xy : (1. - abs(n.yx)) * vec2(n.x >= 0. ? 1. : -1., n.y >= 0. ? 1. : -1.); return e * .5 + .5; }
 vec3 zOkty(vec2 e) { e = e * 2. - 1.; vec3 n = vec3(e, 1. - abs(e.x) - abs(e.y)); float t = max(-n.z, 0.); n.xy += vec2(n.x >= 0. ? -t : t, n.y >= 0. ? -t : t); return normalize(n); }
 `;
@@ -50,7 +54,7 @@ void main() {
 `;
 // kierunek <-> punkt mapy nieba; gęściej przy horyzoncie
 export const NIEBO_UV = /* glsl */`
-vec2 nieboUV(vec3 d) { float el = asin(clamp(d.y, -1., 1.)), t = sqrt(abs(el) / (PI * .5)); return vec2(atan(d.z, d.x) / (2. * PI), el >= 0. ? .25 + .75 * t : .25 - .25 * t); }
+vec2 nieboUV(vec3 d) { float el = asin(clamp(d.y, -1., 1.)), t = sqrt(abs(el) / (PI * .5)); return vec2(azymut(d) / (2. * PI), el >= 0. ? .25 + .75 * t : .25 - .25 * t); }
 vec3 zNieba(vec2 u) { float t = u.y >= .25 ? (u.y - .25) / .75 : (.25 - u.y) / .25, el = t * t * PI * .5 * (u.y >= .25 ? 1. : -1.), a = u.x * 2. * PI; return vec3(cos(el) * cos(a), sin(el), cos(el) * sin(a)); }
 `;
 export const SZUM3D_FS = /* glsl */`
@@ -146,8 +150,8 @@ float cien(vec3 P, vec3 N, float j) {
 // liście: krycie kępy w punkcie; z daleka i na skraju kępy krawędź rozprasza się w czasie, a karty oglądane od kantu znikają
 export const LISTOWIE = /* glsl */`
 bool kora(vec2 u) { return u.y > .75 && u.x < .75; }
-float listek(sampler2D m, float al, vec2 u, vec3 P, float luz) {           // > 0: widać
-  if (kora(u)) return 1.; vec2 q = u * vec2(textureSize(m, 0)), a = dFdx(q), b = dFdy(q); float lod = max(0., .5 * log2(max(max(dot(a, a), dot(b, b)), 1e-8)) - (JAK >= 2 ? 1.1 : 0.)); vec3 n = cross(dFdx(P), dFdy(P)), v = cameraPosition - P; float k = abs(dot(n, v)) / max(length(n) * length(v), 1e-12), e = smoothstep(.03, .36, k); al *= 1. + min(lod, 4.) * .24;
+float listek(sampler2D m, float al, vec2 u, vec2 ux, vec2 uy, vec3 P, vec3 Px, vec3 Py, float luz) {      // > 0: widać; ux, uy, Px, Py: pochodne u i P na ekranie
+  if (kora(u)) return 1.; vec2 r = vec2(textureSize(m, 0)), a = ux * r, b = uy * r; float lod = max(0., .5 * log2(max(max(dot(a, a), dot(b, b)), 1e-8)) - (JAK >= 2 ? 1.1 : 0.)); vec3 n = cross(Px, Py), v = cameraPosition - P; float k = abs(dot(n, v)) / max(length(n) * length(v), 1e-12), e = smoothstep(.03, .36, k); al *= 1. + min(lod, 4.) * .24;
 #if JAK >= 2
   return min(al, e * 1.6) - mix(.42, .10 + .72 * ign(gl_FragCoord.xy), clamp(max(lod * .34, 1.15 - e), 0., 1.)) + luz;
 #else
@@ -229,7 +233,7 @@ void main() {
 export const ODBICIA = /* glsl */`
 uniform sampler2D uNiebo; uniform samplerCube uKostka; uniform vec3 uKS, uKA, uKB; uniform vec4 uKO; uniform float uNieboL;      // uKO: obrót sali (cos, sin), siła odbić sali, liczba poziomów kostki
 vec3 tlo(vec3 d, float lod) {                                             // niebo z linią drzew i zabudowy, dla odbić
-  vec3 n = textureLod(uNiebo, nieboUV(d), lod).rgb; float a = atan(d.z, d.x), w = .09 + .07 * szum(vec2(a * 5., 1.)) + .05 * szum(vec2(a * 17., 4.)), k = smoothstep(w + .02 + lod * .02, w - .02 - lod * .02, d.y); vec3 las = textureLod(uNiebo, vec2(.5, .8), uNieboL).rgb * vec3(.10, .13, .07) + uSlE * vec3(.010, .012, .005) * (1. - dot(d.xz, uSl.xz)) * .5; return mix(n, las, k * step(-.4, d.y));
+  vec3 n = textureLod(uNiebo, nieboUV(d), lod).rgb; float a = azymut(d), w = .09 + .07 * szum(vec2(a * 5., 1.)) + .05 * szum(vec2(a * 17., 4.)), k = smoothstep(w + .02 + lod * .02, w - .02 - lod * .02, d.y); vec3 las = textureLod(uNiebo, vec2(.5, .8), uNieboL).rgb * vec3(.10, .13, .07) + uSlE * vec3(.010, .012, .005) * (1. - dot(d.xz, uSl.xz)) * .5; return mix(n, las, k * step(-.4, d.y));
 }
 // odbicie z obrazu sali, z poprawką na jej wymiary; w = 1, gdy punkt leży w tej sali
 vec4 zSali(vec3 P, vec3 R, float lod, float zapas) {
@@ -243,7 +247,7 @@ uniform sampler2D uGl, uPrzed; uniform mat4 uVPp; uniform mat4 uPr; uniform floa
 // odbicie z obrazu poprzedniej klatki: marsz promienia po głębi ekranu
 vec4 zEkranu(vec3 P, vec3 R, float r, float j, float zas) {
   if (uSSR < .5) return vec4(0); vec3 a = (viewMatrix * vec4(P, 1)).xyz, d = mat3(viewMatrix) * R; const int N = JAK >= 3 ? 34 : 20; float t0 = .02, t = 0., q = pow(zas / .06, 1. / float(N)), k = .06 * mix(1., q, j); vec2 uv = vec2(0); bool ok = false; float tr = 0.;
-  if (d.z > 0.) zas = min(zas, (-a.z - .08) / d.z);
+  if (d.z > 0.) zas = max(min(zas, (-a.z - .08) / d.z), .02);
   for (int i = 0; i < N; i++) {
     t = min(k, zas); vec3 p = a + d * t; vec4 c = uPr * vec4(p, 1); uv = c.xy / c.w * .5 + .5; if (any(lessThan(uv, vec2(0))) || any(greaterThan(uv, vec2(1)))) break; float z = textureLod(uGl, uv, 0.).r, dz = -p.z - z;
     if (dz > 0.) { if (dz < .12 + (t - tr) * 1.6) { float lo = tr, hi = t; for (int b = 0; b < 5; b++) { float m = (lo + hi) * .5; p = a + d * m; c = uPr * vec4(p, 1); uv = c.xy / c.w * .5 + .5; if (-p.z - textureLod(uGl, uv, 0.).r > 0.) hi = m; else lo = m; } t = hi; ok = true; } if (ok) break; }
@@ -296,7 +300,8 @@ float zalamania(vec2 p, float t) { const mat3 m = mat3(-2, -1, 2, 3, -2, 1, 1, 2
 #endif
 vec2 polaczenie(float r, float nv) { vec4 q = r * vec4(-1., -.0275, -.572, .022) + vec4(1., .0425, 1.04, -.04); float a = min(q.x * q.x, exp2(-9.28 * nv)) * q.x + q.y; return vec2(-1.04, 1.04) * a + q.zw; }
 void main() {
-  vec3 V = cameraPosition - vP; float od = length(V); V /= od; vec3 N = normalize(vN), Ng = N; float j = ign(gl_FragCoord.xy);
+  vec2 dUx = dFdx(vU), dUy = dFdy(vU); vec3 dPx = dFdx(vP), dPy = dFdy(vP);      // pochodne tylko tutaj: po discard i w rozgałęzieniach są nieokreślone i na części kart dają NaN
+  vec3 V = cameraPosition - vP; float od = max(length(V), 1e-4); V /= od; vec3 N = jedn(vN, V), Ng = N; float j = ign(gl_FragCoord.xy);
 #if defined(LISCIE) && JAK >= 2
   vec4 T = texture(map, vU, -1.1);                                        // wygładzanie w czasie pozwala na ostrzejszy obraz liści
 #else
@@ -304,9 +309,9 @@ void main() {
 #endif
 #ifdef LISCIE
 #if JAK == 1
-  float kr = listek(map, T.a, vU, vP, 0.); kr = clamp(kr / max(fwidth(kr), .02) + .5, 0., 1.); if (kr < .06) discard;
+  float kr = listek(map, T.a, vU, dUx, dUy, vP, dPx, dPy, 0.); kr = clamp(kr / max(fwidth(kr), .02) + .5, 0., 1.); if (kr < .06) discard;
 #else
-  if (listek(map, T.a, vU, vP, .01) <= 0.) discard;
+  if (listek(map, T.a, vU, dUx, dUy, vP, dPx, dPy, .01) <= 0.) discard;
 #endif
 #endif
   vec3 alb = T.rgb; float r = uR, met = uMet, kal = 0.; vec3 E;
@@ -319,17 +324,17 @@ void main() {
   vec3 mr = texture(uMr, vU).rgb; r = clamp(mr.g, .06, 1.); met = mr.b; bool lak = vLa > 7. && abs(met - .2) < .03 && r < .4, tka = abs(met - .1) < .03 && r > .8; if (tka) met = 0.; if (met < .15 && r > .29 && !lak) r = max(r, .72);      // blaty i malowane meble są matowe
 #if JAK >= 1
   if (vU.y < .75) {                                                       // drewno: słoje wzdłuż deski; w metrach, x wzdłuż, y w poprzek
-    float ps = floor(vU.y * 10.6667); vec2 w = vec2(vU.x * 4., (vU.y * 10.6667 - ps) * .375); vec3 sr = textureLod(map, vec2(.5, (ps + .5) * .09375), 4.).rgb; w.y += .010 * szum(vec2(w.x * 1.3, w.y * 9. + ps)) + .003 * szum(vec2(w.x * 6., w.y * 30.)); float g = 1. / max(length(fwidth(w)), 1e-5);
+    float ps = floor(vU.y * 10.6667); vec2 w = vec2(vU.x * 4., (vU.y * 10.6667 - ps) * .375); vec3 sr = textureLod(map, vec2(.5, (ps + .5) * .09375), 4.).rgb; w.y += .010 * szum(vec2(w.x * 1.3, w.y * 9. + ps)) + .003 * szum(vec2(w.x * 6., w.y * 30.)); float g = 1. / max(4. * length(abs(dUx) + abs(dUy)), 1e-5);
     w.y += .016 * szum(vec2(w.x * .45 + ps, w.y * 3.7)); float a = szum(vec2(w.x * .5, w.y * 21. + ps * 7.)) - .5, m = szum(vec2(w.x * .9 + 5., w.y * 74.)) - .5, b = szum(vec2(w.x * 2.2, w.y * 205.)) - .5, d = szum(vec2(w.x * 9., w.y * 620.)) - .5;      // od szerokich smug po pory
     float k = 1. + .13 * a + .24 * m * smoothstep(70., 170., g) + .24 * b * smoothstep(190., 420., g) + .20 * d * smoothstep(620., 1500., g); alb = pow(sr, vec3(mix(1.25, .8, clamp(k - .5, 0., 1.)))) * k; r = clamp(r - (k - 1.) * .12, .62, .9);
   } else
 #endif
   if (vLa > 7. && abs(mr.g - .85) < .006 && alb.r > alb.b * 1.25) { vec2 h = vec2(dot(vP.xz, normalize(vec2(-vN.z, vN.x) + 1e-4)), vP.y); float k = .66 + .46 * szum(vec2(h.x * 95., h.y * 2.1)) + .24 * szum(vec2(h.x * 240., h.y * 7.)); k *= 1. - .45 * smoothstep(.80, .93, szum(vec2(h.x * 26., h.y * 9.))); alb *= mix(k, 1., smoothstep(7., 24., od)); }      // zwietrzałe deski płotu
-  if (mr.g > .90 && vN.y > .9 && jasn(alb) < .05 && alb.b > alb.r) { vec2 q = vP.xz * mat2(.963, -.27, .27, .963); float k = mix(smoothstep(.2, .5, abs(fract(q.x * 45.) - .5) * 2.), .62, smoothstep(.18, .5, fwidth(q.x * 45.))); alb *= mix(.55, 1.5, k) * (.75 + .5 * szum(vP.xz * 260.)); }      // wycieraczki: rowki i włókna
+  if (mr.g > .90 && vN.y > .9 && jasn(alb) < .05 && alb.b > alb.r) { vec2 q = vP.xz * mat2(.963, -.27, .27, .963); float k = mix(smoothstep(.2, .5, abs(fract(q.x * 45.) - .5) * 2.), .62, smoothstep(.18, .5, 45. * (abs(dot(dPx.xz, vec2(.963, -.27))) + abs(dot(dPy.xz, vec2(.963, -.27)))))); alb *= mix(.55, 1.5, k) * (.75 + .5 * szum(vP.xz * 260.)); }      // wycieraczki: rowki i włókna
 #endif
 #if JAK >= 2 && (defined(ARCH) || defined(TEREN))
   if (uRel > 0. && od < 22.) {                                            // drobny relief z jasności tekstury: fugi, deski, ziarno tynku
-    vec2 dx = dFdx(vU), dy = dFdy(vU); float h0 = jasn(alb), hx = jasn(textureGrad(map, vU + dx, dx, dy).rgb) - h0, hy = jasn(textureGrad(map, vU + dy, dx, dy).rgb) - h0; vec3 px = dFdx(vP), py = dFdy(vP), a = cross(py, N), b = cross(N, px); float de = dot(px, a), k = uRel * smoothstep(22., 8., od); vec3 g = sign(de) * (hx * a + hy * b) * k; N = normalize(abs(de) * N - g);
+    float h0 = jasn(alb), hx = jasn(textureGrad(map, vU + dUx, dUx, dUy).rgb) - h0, hy = jasn(textureGrad(map, vU + dUy, dUx, dUy).rgb) - h0; vec3 a = cross(dPy, N), b = cross(N, dPx); float de = dot(dPx, a), k = uRel * smoothstep(22., 8., od); vec3 g = sign(de) * (hx * a + hy * b) * k; N = jedn(abs(de) * N - g, Ng);
     if (dot(N, V) < .02) N = Ng;
   }
 #endif
@@ -371,9 +376,9 @@ void main() {
 #ifdef LISCIE
   bool ko = vU.y > .75 && vU.x < .5; alb = mix(vec3(jasn(alb)), alb, .88);
 #if JAK >= 2
-  if (!ko) { vec3 sr = textureLod(map, vU, 6.).rgb; alb = max(alb + (alb - sr * vB) * .45 * smoothstep(3., 12., od), alb * .35); vec2 ce = floor(vU * 46.); N = normalize(N + (vec3(los2(ce), los(ce.yx + 3.)) - .5) * 1.25 * smoothstep(4., 11., od) * smoothstep(75., 40., od)); }      // z daleka każdy liść łapie światło trochę inaczej
+  if (!ko) { vec3 sr = textureLod(map, vU, 6.).rgb; alb = max(alb + (alb - sr * vB) * .45 * smoothstep(3., 12., od), alb * .35); vec2 ce = floor(vU * 46.); N = jedn(N + (vec3(los2(ce), los(ce.yx + 3.)) - .5) * 1.25 * smoothstep(4., 11., od) * smoothstep(75., 40., od), N); }      // z daleka każdy liść łapie światło trochę inaczej
   if (od < 45.) {
-    vec2 dx = dFdx(vU) * 1.6, dy = dFdy(vU) * 1.6; float h0 = jasn(T.rgb), hx = jasn(textureGrad(map, vU + dx, dx, dy).rgb) - h0, hy = jasn(textureGrad(map, vU + dy, dx, dy).rgb) - h0; vec3 px = dFdx(vP) * 1.6, py = dFdy(vP) * 1.6, a = cross(py, N), b = cross(N, px); float de = dot(px, a), k = (ko ? .02 : .07) * smoothstep(45., 18., od); vec3 g = sign(de) * (hx * a + hy * b) * k; float lg = length(g), ld = abs(de) * 1.1; if (lg > ld) g *= ld / lg; N = normalize(abs(de) * N - g);
+    vec2 dx = dUx * 1.6, dy = dUy * 1.6; float h0 = jasn(T.rgb), hx = jasn(textureGrad(map, vU + dx, dx, dy).rgb) - h0, hy = jasn(textureGrad(map, vU + dy, dx, dy).rgb) - h0; vec3 px = dPx * 1.6, py = dPy * 1.6, a = cross(py, N), b = cross(N, px); float de = dot(px, a), k = (ko ? .02 : .07) * smoothstep(45., 18., od); vec3 g = sign(de) * (hx * a + hy * b) * k; float lg = length(g), ld = abs(de) * 1.1; if (lg > ld) g *= ld / lg; N = jedn(abs(de) * N - g, N);
   }
 #endif
 #endif
@@ -384,7 +389,7 @@ void main() {
   else {                                                                  // liście stoją pod różnymi kątami: część światła odbijają, część przepuszczają
     float gle = mix(1., vB.g, .45); alb /= mix(1., max(vB.g, .2), .35); vec3 prz = alb * vec3(1.18, 1.10, .42) * (.75 + .5 * T.g); E = mix(E, (vE + vEt) * .5, .35) * gle;
     kol = alb / PI * E * 1.06 + S * c / PI * (alb * (.20 + .62 * max(nl, 0.)) + prz * (.17 + .42 * max(-nl, 0.) + 1.15 * pow(pr, 7.)) * gle);
-    vec3 H = normalize(V + uSl), Nl = normalize(N + (vec3(los2(floor(vU * 190.)), los(floor(vU.yx * 190.))) - .5) * 1.1); kol += S * c * max(dot(Nl, uSl), 0.) * ggx(max(dot(Nl, H), 0.), .22) * .010 + E / PI * .035 * pow(1. - abs(dot(N, V)), 3.);
+    vec3 H = jedn(V + uSl, V), Nl = jedn(N + (vec3(los2(floor(vU * 190.)), los(floor(vU.yx * 190.))) - .5) * 1.1, N); float sk = max(1. - abs(dot(N, V)), 0.); kol += S * c * max(dot(Nl, uSl), 0.) * ggx(max(dot(Nl, H), 0.), .22) * .010 + E / PI * .035 * sk * sk * sk;
   }
 #elif defined(TKANINA)
   float kry = clamp(T.a * uMat.a, 0., .97), skos = 1. / max(abs(dot(N, V)), .16); c = jasn(uSlE) > 0. ? cien(vP + uSl * .06, Ng * sign(ng), j) : 0.; alb = uMat.rgb;      // im bardziej z ukosa, tym więcej nitek po drodze
@@ -396,14 +401,14 @@ void main() {
   if (ng > 0. && nl > 0. && jasn(uSlE) > 0.) c = cien(vP, Ng, j) * smoothstep(0., .05, ng);
   float nv = max(dot(N, V), .02); vec3 F0 = mix(vec3(.04), alb, met), dif = alb * (1. - met);
 #ifdef TRAWNIKT
-  { float pp = max(dot(-V, uSl), 0.); kol = dif / PI * E + S * c * dif / PI * (max(nl, 0.) * (.72 + .5 * pow(1. - nv, 2.)) + .10 + .75 * pow(pp, 4.)); }
+  { float pp = max(dot(-V, uSl), 0.); kol = dif / PI * E + S * c * dif / PI * (max(nl, 0.) * (.72 + .5 * (1. - nv) * (1. - nv)) + .10 + .75 * pow(pp, 4.)); }
 #else
   kol = dif / PI * (E + S * max(nl, 0.) * c);
 #ifdef MEBEL
   if (tka) kol += dif / PI * S * c * max(-nl, 0.) * mix(.20, .42, jasn(alb));  // słońce prześwitujące przez tkaninę
 #endif
 #endif
-  if (c > 0. && nl > 0.) { vec3 H = normalize(V + uSl); float a = max(r * r, .012), nh = max(dot(N, H), 0.), vh = max(dot(V, H), 0.), k = a * .5, vis = .25 / ((nl * (1. - k) + k) * (nv * (1. - k) + k)); vec3 F = F0 + (1. - F0) * pow(1. - vh, 5.); kol += min(S * nl * c * ggx(nh, a) * vis * F, vec3(400.)); }
+  if (c > 0. && nl > 0.) { vec3 H = jedn(V + uSl, N); float a = max(r * r, .012), nh = max(dot(N, H), 0.), vh = max(dot(V, H), 0.), k = a * .5, vis = .25 / ((nl * (1. - k) + k) * (nv * (1. - k) + k)); vec3 F = F0 + (1. - F0) * p5(1. - vh); kol += min(S * nl * c * ggx(nh, a) * vis * F, vec3(400.)); }
 #ifdef MEBEL
   { vec3 em = texture(uEm, vU).rgb; float s = jasn(em); if (s > .002) kol = vLa > .5 && vLa < 7. ? kol * .3 + em * vec3(1., .94, .85) * (vLa < 1.5 ? uLampy.x : uLampy.y) * 5.5 : kol + em * .42; }
 #endif
@@ -414,7 +419,7 @@ void main() {
   const float PR = .62;
 #endif
   if (r < PR || met > .3) {                                              // odbicia: ekran, potem obraz sali, na końcu niebo albo średnie światło otoczenia
-    vec2 ab = polaczenie(r, nv); vec3 sp = F0 * ab.x + ab.y; vec3 R = reflect(-V, N); if (dot(R, Ng) < 0.) R = normalize(R - 1.02 * dot(R, Ng) * Ng);
+    vec2 ab = polaczenie(r, nv); vec3 sp = F0 * ab.x + ab.y; vec3 R = reflect(-V, N); if (dot(R, Ng) < 0.) R = jedn(R - 1.02 * dot(R, Ng) * Ng, Ng);
     vec3 od0 = E / PI; vec4 q = zSali(vP, R, clamp(r * uKO.w * 1.25, 0., uKO.w), .3);
 #ifdef MEBEL
     if (vLa > 7.) { od0 = tlo(R, r * uNieboL) * clamp(jasn(E) / max(jasn(textureLod(uNiebo, vec2(.5, .9), uNieboL).rgb) * PI * .55, 1e-4), 0., 1.); q.a = 0.; }
@@ -430,11 +435,11 @@ void main() {
   }
 #ifdef MEBEL
   if (lak) {
-    vec3 R = reflect(-V, N), o1 = tlo(R, 0.) * smoothstep(0., .4, jasn(E) / max(jasn(textureLod(uNiebo, vec2(.5, .9), uNieboL).rgb) * PI * .6, 1e-4)); float F = .045 + .955 * pow(1. - nv, 5.); if (R.y < 0.) o1 = mix(o1, E / PI * .25, smoothstep(0., -.15, R.y));
+    vec3 R = reflect(-V, N), o1 = tlo(R, 0.) * smoothstep(0., .4, jasn(E) / max(jasn(textureLod(uNiebo, vec2(.5, .9), uNieboL).rgb) * PI * .6, 1e-4)); float F = .045 + .955 * p5(1. - nv); if (R.y < 0.) o1 = mix(o1, E / PI * .25, smoothstep(0., -.15, R.y));
 #if JAK >= 2
     { vec4 e = zEkranu(vP + Ng * .01, R, .04, j, 40.); o1 = mix(o1, e.rgb, e.a); }
 #endif
-    kol = kol * (1. - F) + o1 * F; vec3 H = normalize(V + uSl); kol += min(S * max(nl, 0.) * c * ggx(max(dot(N, H), 0.), .05) * F * .25, vec3(300.));
+    kol = kol * (1. - F) + o1 * F; vec3 H = jedn(V + uSl, N); kol += min(S * max(nl, 0.) * c * ggx(max(dot(N, H), 0.), .05) * F * .25, vec3(300.));
   }
 #endif
 #endif
@@ -448,11 +453,11 @@ void main() {
   kol = srgb(agx(naEkran(kol)));
 #endif
 #ifdef TKANINA
-  wyj = vec4(kol * wyj.a, wyj.a);
+  wyj = vec4(pewny(kol) * wyj.a, wyj.a);
 #elif defined(LISCIE) && JAK == 1
-  wyj = vec4(kol, kr);
+  wyj = vec4(pewny(kol), kr);
 #else
-  wyj = vec4(kol, 1);
+  wyj = vec4(pewny(kol), 1);
 #endif
 }
 `;
@@ -479,15 +484,15 @@ void main() {
     else { if (q.w < .72 && abs(f.x) < W + .3) { float kr = clamp((.50 + .24 * g) * (.8 + .4 * szum(f.xy * vec2(60., 60.))), 0., .92); w = mix(w, vec3(.86, .86, .83) / PI * (E2 * (.75 + .4 * g) + L2 * 1.5), kr); }
       if (q.x > .42 && abs(f.x) > W - zw) { float g2 = .5 + .5 * sin(f.x * 46. + vOk.w * 40.); vec3 kz = q.z < .4 ? vec3(.50, .40, .26) : q.z < .6 ? vec3(.36, .12, .12) : q.z < .8 ? vec3(.20, .28, .40) : vec3(.28, .36, .20); w = kz / PI * (E2 * (.55 + .6 * g2) + L2 * (.5 + .5 * g2)); } } }
   vec3 Ng = N; N = normalize(N + T * (vOk.z - .5) * .016 + vec3(0, (vOk.w - .5) * .012, 0) + (vec3(szum(vP.xy * 2.3), szum(vP.yz * 2.3), szum(vP.zx * 2.3)) - .5) * .010);
-  float nv = max(dot(N, V), 1e-3), F = min(1., (.02 + .98 * pow(1. - nv, 5.)) * 1.9 + .045); vec3 R = reflect(-V, N), od = tlo(R, .6);
+  float nv = max(dot(N, V), 1e-3), F = min(1., (.02 + .98 * p5(1. - nv)) * 1.9 + .045); vec3 R = reflect(-V, N), od = tlo(R, .6);
 #if JAK >= 2
   { vec4 e = zEkranu(vP + Ng * .03, R, .06, j, 40.); od = mix(od, e.rgb, e.a); }
 #endif
-  vec3 Hh = normalize(V + uSl), kol = w * .80 * (1. - F) + od * F + min(S * c * max(dot(N, uSl), 0.) * ggx(max(dot(N, Hh), 0.), .035) * .08, vec3(260.));
+  vec3 Hh = jedn(V + uSl, N), kol = w * .80 * (1. - F) + od * F + min(S * c * max(dot(N, uSl), 0.) * ggx(max(dot(N, Hh), 0.), .035) * .08, vec3(260.));
 #if JAK == 0
   kol = srgb(agx(naEkran(kol)));
 #endif
-  wyj = vec4(kol, 1);
+  wyj = vec4(pewny(kol), 1);
 }
 `;
 // szyby, woda i siatka ogrodzeń: przezroczyste, kolor już pomnożony przez krycie
@@ -509,11 +514,11 @@ void main() {
 #ifdef WODA
   { vec2 p = vP.xz * 7.; float t = uCzas * .55; vec2 g = vec2(szum(p + t) - szum(p + vec2(.35, 0) + t), szum(p.yx - t * 1.2) - szum(p.yx + vec2(.35, 0) - t * 1.2)) + .5 * vec2(szum(p * 2.7 - t) - szum(p * 2.7 + vec2(.35, 0) - t), szum(p.yx * 2.9 + t) - szum(p.yx * 2.9 + vec2(.35, 0) + t)); N = normalize(N + vec3(g.x, 0, g.y) * .11); nv = max(dot(N, V), 1e-3); }
 #endif
-  float F = .02 + .98 * pow(1. - nv, 5.); vec3 R = reflect(-V, N);
+  float F = .02 + .98 * p5(1. - nv); vec3 R = reflect(-V, N);
 #ifndef WODA
   F = min(1., F * 1.9 + .035); N = normalize(N + (vec3(szum(vP.xy * 3.), szum(vP.yz * 3.), szum(vP.zx * 3.)) - .5) * .006); R = reflect(-V, N);
 #endif
-  float c = jasn(uSlE) > 0. && dot(N, uSl) > 0. ? cien(vP + N * .05, N, j) : 0.; vec4 q = zSali(vP + R * .08, R, 1., .75); vec3 H = normalize(V + uSl);
+  float c = jasn(uSlE) > 0. && dot(N, uSl) > 0. ? cien(vP + N * .05, N, j) : 0.; vec4 q = zSali(vP + R * .08, R, 1., .75); vec3 H = jedn(V + uSl, N);
 #ifdef WODA
   vec3 od = mix(vE / PI, q.rgb, q.a);                                     // oczko leży pod dachem: odbija salę, nie niebo
 #else
@@ -532,7 +537,7 @@ void main() {
 #if JAK == 0
   kol = srgb(agx(naEkran(kol / max(a, .001)))) * a;
 #endif
-  wyj = vec4(kol, a);
+  wyj = vec4(pewny(kol), a);
 }
 `;
 // głębia i normalne przed właściwym obrazem; ten sam program rysuje mapy cieni
@@ -558,7 +563,7 @@ void main() {
   if (texture(map, vU).a < .40) discard;
 #else
   float al = texture(map, vU, -1.1).a;
-  if (listek(map, al, vU, vP, 0.) <= 0.) discard;
+  if (listek(map, al, vU, dFdx(vU), dFdy(vU), vP, dFdx(vP), dFdy(vP), 0.) <= 0.) discard;
 #endif
 #endif
 #ifdef TKANINA
@@ -597,7 +602,7 @@ void main() {
 #if JAK == 0
   k = srgb(agx(naEkran(k)));
 #endif
-  wyj = vec4(k, 1);
+  wyj = vec4(pewny(k), 1);
 }
 `;
 export const OKOLICA = /* glsl */`
@@ -622,7 +627,7 @@ void main() {
   for (int s = 0; s < S; s++) {
     float f = (float(s) + j) * PI / float(S); vec2 o = vec2(cos(f), sin(f)); vec3 d = vec3(o, 0), dV = d - V * dot(d, V), ax = normalize(cross(d, V)), pn = N - ax * dot(N, ax); float ln = max(length(pn), 1e-4), n = sign(dot(dV, pn)) * acos(clamp(dot(pn, V) / ln, -1., 1.)); vec2 h = vec2(-1);
     for (int e = 0; e < 2; e++) { float zn = e == 0 ? 1. : -1.; for (int k = 0; k < K; k++) { float t = (float(k) + j2) / float(K); t = t * t + .012; vec2 u = v + o * as * zn * t * rs; if (any(lessThan(u, vec2(0))) || any(greaterThan(u, vec2(1)))) break; vec3 q = poz(u) - P; float l = length(q), c = dot(q, V) / max(l, 1e-5); c = mix(c, -1., clamp((l / ra - .55) / .45, 0., 1.)); if (e == 0) h.x = max(h.x, c); else h.y = max(h.y, c); } }
-    float a1 = n + min(acos(h.x) - n, PI * .5), a2 = n + max(-acos(h.y) - n, -PI * .5); w += ln * .25 * (-cos(2. * a1 - n) + cos(n) + 2. * a1 * sin(n) - cos(2. * a2 - n) + cos(n) + 2. * a2 * sin(n));
+    h = clamp(h, -1., 1.); float a1 = n + min(acos(h.x) - n, PI * .5), a2 = n + max(-acos(h.y) - n, -PI * .5); w += ln * .25 * (-cos(2. * a1 - n) + cos(n) + 2. * a1 * sin(n) - cos(2. * a2 - n) + cos(n) + 2. * a2 * sin(n));
   }
   w = clamp(w / float(S), 0., 1.); w = pow(w, uRzut.w); wyj = vec4(mix(w, 1., smoothstep(35., 60., z)));
 }
@@ -744,7 +749,7 @@ void main() { if (vW < .5) discard; vec3 k = vK;
 #if JAK == 0
   k = srgb(agx(naEkran(k)));
 #endif
-  wyj = vec4(k, 1); }
+  wyj = vec4(pewny(k), 1); }
 `;
 export const PYL_VS = /* glsl */`
 in vec3 aZ; out float vA; uniform float uPylu; const vec3 B = vec3(9., 4.2, 9.);
