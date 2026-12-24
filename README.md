@@ -47,7 +47,7 @@ Przeglądarkę buduje `npm install && npm run build` w katalogu `web`.
 |---|---|
 | `pomiar` | bryły, dachy i teren z EGiB, LiDAR i NMT |
 | `zdjecia` | odtworzone z panoram i filmu; ściany zwykle z błędem 0,1–0,2 m, w długich korytarzach do 0,5 m |
-| `umowne` | układ założony, bez zdjęć. W przeglądarce oznaczony gwiazdką, można go ukryć |
+| `umowne` | układ założony, zwykle bez zdjęć. W przeglądarce oznaczony gwiazdką, można go ukryć |
 
 Przybliżone są też kolory, wzory na tablicach, sprzęt na biurkach, gatunki drzew oraz liczba i kolory ryb w oczku.
 Samochody stoją tam, gdzie na ortofotomapie, ale nie mają marek ani numerów. Sąsiednie budynki to proste bryły z umownymi oknami, a teren dalej niż 120 × 60 m od środka działki jest tylko tłem.

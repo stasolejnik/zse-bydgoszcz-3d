@@ -38,7 +38,7 @@ Plik tworzy `python -m zse.dokumentacja`. „Ze zdjęć” znaczy: wygląd odtwo
 | 110 – matematyka | A1 | **umowne** | plan lekcji, [ogłoszenie z 2023-05-11](https://zse.bydgoszcz.pl/drzwi-otwarte-pierwsza-odslona-w1,10,65818.html) |
 | 111 – matematyka | A1 | **umowne** | plan lekcji |
 | Pomieszczenia północne | A1 | **umowne** | brak |
-| Pokój nauczycielski | A1 | **umowne** | [ogłoszenie z 2026-03-16](https://zse.bydgoszcz.pl/dzien-kobiet-w-naszej-szkole-w1,10,110504.html) |
+| Pokój nauczycielski | A1 | ze zdjęć | [ogłoszenie z 2026-03-16](https://zse.bydgoszcz.pl/dzien-kobiet-w-naszej-szkole-w1,10,110504.html), miejsce potwierdzone |
 | Pomieszczenia południowe | A1 | **umowne** | brak |
 | Pomieszczenia północne | A1 | **umowne** | brak |
 | Hol II piętra | A2 | ze zdjęć | [panorama 22](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/22-ii-pitro---hol.min.jpg) |
@@ -86,7 +86,7 @@ Plik tworzy `python -m zse.dokumentacja`. „Ze zdjęć” znaczy: wygląd odtwo
 | Klatka główna | Bk | ze zdjęć | [panorama 02](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/2-parter---hol-gwny.min.jpg), [panorama 22](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/22-ii-pitro---hol.min.jpg), [panorama 30](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/30-iii-pitro---hol.min.jpg), film 7–13 s |
 | Klatka zachodnia | Bk | ze zdjęć | film 36–38 s |
 | Przedsionek piwnicy | B0 | **umowne** | brak |
-| Warsztat w piwnicy | B0 | **umowne** | [ogłoszenie z 2023-05-11](https://zse.bydgoszcz.pl/drzwi-otwarte-pierwsza-odslona-w1,10,65818.html) |
+| Warsztat w piwnicy | B0 | ze zdjęć | [ogłoszenie z 2023-05-11](https://zse.bydgoszcz.pl/drzwi-otwarte-pierwsza-odslona-w1,10,65818.html), miejsce potwierdzone |
 | Hol I półpiętra | B1 | ze zdjęć | [panorama 13](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/13-i-p-pitro---hol.min.jpg), [ogłoszenie z 2026-10-05](https://zse.bydgoszcz.pl/nie-krecisz-nie-grasz-w1,10,99457.html) |
 | Izba Tradycji | B1 | ze zdjęć | [panorama 15](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/15-i-p-pitro---izba-tradycji.min.jpg) |
 | Warsztat W4 (115) | B1 | ze zdjęć | [panorama 14](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/14-i-p-pitro---w4.min.jpg), [ogłoszenie z 2023-05-11](https://zse.bydgoszcz.pl/drzwi-otwarte-pierwsza-odslona-w1,10,65818.html) |

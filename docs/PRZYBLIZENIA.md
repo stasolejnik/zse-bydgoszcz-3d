@@ -16,6 +16,7 @@ Każda sala ma swoją podstawę i źródła w [wykazie sal](SALE.md), a linki do
 * Kolory: zdjęcia mają różny balans bieli, więc odcienie mogą się różnić od prawdziwych.
 * Tablice korkowe, plakaty i ekrany: zgadzają się miejsce i wielkość, treść jest neutralna.
 * Meble i sprzęt: zgadzają się rodzaj, liczba i układ, bez marek i drobnych szczegółów. W stołówce i sali orkiestry liczba krzeseł jest przybliżona.
+* Pokój nauczycielski i warsztat w piwnicy B: wygląd ze zdjęć, miejsce potwierdzone przez osobę znającą szkołę. Ich wymiary i wejścia są założeniem.
 * Gdy zdjęcia z różnych lat pokazują co innego, model trzyma się nowszych. Na przykład pracownia PC3 ma kremowe ściany, a w 2021 r. były żółtozielone.
 * Dawna sala gimnastyczna: wymiary z EGiB i LiDAR, kratownice, galeria i drabinki ze zdjęć (błąd do ok. 0,2 m).
 * Napis i okna na szczycie budynku A oraz okna internatu od strony boiska: położenie obliczone ze zdjęć (błąd do ok. 0,2 m).
@@ -30,8 +31,8 @@ Każda sala ma swoją podstawę i źródła w [wykazie sal](SALE.md), a linki do
 
 Tego nie widać na zdjęciach albo nie wiadomo dokładnie, gdzie się znajduje. W przeglądarce te miejsca mają gwiazdkę i można je ukryć.
 
-* 104 ze 167 pomieszczeń: podział na sale wynika z rozstawu okien i drzwi, a meble są typowe dla takich sal.
-* Osiem z nich wygląda jak na zdjęciach z ogłoszeń, ale ich miejsce i wymiary są założeniem: pokój nauczycielski, warsztat w piwnicy B, świetlica oraz sale 110, 213, 306, 309 i 311. Numery sal dobrano według przedmiotów z planu lekcji.
+* 102 ze 167 pomieszczeń: podział na sale wynika z rozstawu okien i drzwi, a meble są typowe dla takich sal.
+* Sześć z nich wygląda jak na zdjęciach z ogłoszeń, ale ich miejsce i wymiary są założeniem: świetlica oraz sale 110, 213, 306, 309 i 311. Numery sal dobrano według przedmiotów z planu lekcji.
 * Piętra internatu: tylko elewacje, za oknami nie ma wnętrz.
 * Piwnica budynku B poza warsztatem i przedsionkiem: nie ma jej w modelu.
 * Okna sąsiednich budynków.
