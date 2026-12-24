@@ -7,7 +7,7 @@ Plik tworzy `python -m zse.dokumentacja`. „Ze zdjęć” znaczy: wygląd odtwo
 | sala | kondygnacja | podstawa | źródła |
 |---|---|---|---|
 | Klatka przy oczku wodnym | Ak | ze zdjęć | [panorama 07](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/7-parter---oczko-wodne.min.jpg), [panorama 19](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/19-i-pitro---hol-gwny-2.min.jpg) |
-| Hol główny | A0 | ze zdjęć | [panorama 02](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/2-parter---hol-gwny.min.jpg), film 5–8 s |
+| Hol główny | A0 | ze zdjęć | [panorama 02](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/2-parter---hol-gwny.min.jpg), film 5–8 s, [ogłoszenie z 2023-05-11](https://zse.bydgoszcz.pl/drzwi-otwarte-pierwsza-odslona-w1,10,65818.html) |
 | Wiatrołap | A0 | ze zdjęć | [panorama 01](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/1-parter---portiernia.min.jpg) |
 | Portiernia | A0 | **umowne** | [panorama 01](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/1-parter---portiernia.min.jpg), [panorama 02](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/2-parter---hol-gwny.min.jpg) |
 | Pomieszczenie | A0 | **umowne** | brak |
@@ -25,34 +25,34 @@ Plik tworzy `python -m zse.dokumentacja`. „Ze zdjęć” znaczy: wygląd odtwo
 | Hol przy sklepie | A0 | ze zdjęć | [panorama 08](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/8-parter---hol-teleinf--orkiestry.min.jpg) |
 | Sklepik | A0 | **umowne** | [panorama 08](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/8-parter---hol-teleinf--orkiestry.min.jpg) |
 | Sala 4 | A0 | **umowne** | plan lekcji |
-| Świetlica (5) | A0 | **umowne** | plan lekcji |
+| Świetlica (5) | A0 | **umowne** | plan lekcji, [ogłoszenie z 2023-05-11](https://zse.bydgoszcz.pl/drzwi-otwarte-pierwsza-odslona-w1,10,65818.html) |
 | Sala 6 – angielski | A0 | **umowne** | plan lekcji |
 | Korytarz północny | A0 | **umowne** | [panorama 02](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/2-parter---hol-gwny.min.jpg) |
-| Hol główny I piętra | A1 | ze zdjęć | [panorama 18](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/18-i-pitro---hol-gwny.min.jpg), [panorama 19](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/19-i-pitro---hol-gwny-2.min.jpg) |
+| Hol główny I piętra | A1 | ze zdjęć | [panorama 18](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/18-i-pitro---hol-gwny.min.jpg), [panorama 19](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/19-i-pitro---hol-gwny-2.min.jpg), [ogłoszenie z 2025-11-12](https://zse.bydgoszcz.pl/swieto-niepodleglosci-w-naszej-szkole-w1,10,104973.html) |
 | 104 – niemiecki | A1 | **umowne** | plan lekcji |
 | 105 – matematyka | A1 | **umowne** | plan lekcji |
 | 106 – historia | A1 | **umowne** | plan lekcji |
 | 107 – historia | A1 | **umowne** | plan lekcji |
 | 108 – język polski | A1 | **umowne** | plan lekcji |
 | 109 – język polski | A1 | **umowne** | plan lekcji |
-| 110 – matematyka | A1 | **umowne** | plan lekcji |
+| 110 – matematyka | A1 | **umowne** | plan lekcji, [ogłoszenie z 2023-05-11](https://zse.bydgoszcz.pl/drzwi-otwarte-pierwsza-odslona-w1,10,65818.html) |
 | 111 – matematyka | A1 | **umowne** | plan lekcji |
 | Pomieszczenia północne | A1 | **umowne** | brak |
-| Pomieszczenia północne | A1 | **umowne** | brak |
+| Pokój nauczycielski | A1 | **umowne** | [ogłoszenie z 2026-03-16](https://zse.bydgoszcz.pl/dzien-kobiet-w-naszej-szkole-w1,10,110504.html) |
 | Pomieszczenia południowe | A1 | **umowne** | brak |
 | Pomieszczenia północne | A1 | **umowne** | brak |
 | Hol II piętra | A2 | ze zdjęć | [panorama 22](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/22-ii-pitro---hol.min.jpg) |
 | 203 / 204 – angielski | A2 | **umowne** | plan lekcji |
 | 211 – fizyka | A2 | **umowne** | plan lekcji |
-| 213 – biologia, EDB | A2 | **umowne** | plan lekcji |
+| 213 – biologia, EDB | A2 | **umowne** | plan lekcji, [ogłoszenie bez daty](https://zse.bydgoszcz.pl/ivy-class-technology-technik-elektronik-w1,460,37873.html), [ogłoszenie z 2023-06-23](https://zse.bydgoszcz.pl/koniec-roku-szkolnego-rozpoczynamy-wakacje--w1,10,70567.html) |
 | 214 – informatyka | A2 | **umowne** | plan lekcji |
 | 215 – język polski | A2 | **umowne** | plan lekcji |
 | 216 | A2 | **umowne** | plan lekcji |
 | 217 – teleinformatyka | A2 | **umowne** | plan lekcji |
 | 218 – informatyka | A2 | **umowne** | plan lekcji |
 | Zaplecze sali 220 | A2 | ze zdjęć | film 26–28 s |
-| 220 – sala wykładowa | A2 | ze zdjęć | [panorama 23](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/23-ii-pitro---sala-220.min.jpg), film 14–26 s |
-| 226 – pracownia językowa | A2 | ze zdjęć | [panorama 24](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/24-ii-pitro---pracownia-jzykowa-226.min.jpg) |
+| 220 – sala wykładowa | A2 | ze zdjęć | [panorama 23](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/23-ii-pitro---sala-220.min.jpg), film 14–26 s, [ogłoszenie z 2023-03-15](https://zse.bydgoszcz.pl/welconomy-genius-2023-w1,530,65567.html) |
+| 226 – pracownia językowa | A2 | ze zdjęć | [panorama 24](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/24-ii-pitro---pracownia-jzykowa-226.min.jpg), [ogłoszenie z 2024-05-20](https://zse.bydgoszcz.pl/zadania-maturalne-jezykiem-elektronika-w1,10,83225.html) |
 | Pomieszczenie bez okien | A2 | **umowne** | [panorama 22](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/22-ii-pitro---hol.min.jpg) |
 | Pomieszczenia zachodnie | A2 | **umowne** | brak |
 | Pomieszczenia zachodnie | A2 | **umowne** | brak |
@@ -62,10 +62,10 @@ Plik tworzy `python -m zse.dokumentacja`. „Ze zdjęć” znaczy: wygląd odtwo
 | Hol III piętra | A3 | ze zdjęć | [panorama 25](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/25-iii-p-pitro---hol.min.jpg) |
 | 301 / 302 – angielski | A3 | **umowne** | plan lekcji |
 | 303 – niemiecki | A3 | **umowne** | plan lekcji |
-| 306 – chemia, teleinformatyka | A3 | **umowne** | plan lekcji |
+| 306 – chemia, teleinformatyka | A3 | **umowne** | plan lekcji, [ogłoszenie z 2023-05-11](https://zse.bydgoszcz.pl/drzwi-otwarte-pierwsza-odslona-w1,10,65818.html) |
 | 308 – urządzenia mikroprocesorowe | A3 | **umowne** | plan lekcji |
-| 309 – pracownia zawodowa | A3 | **umowne** | plan lekcji |
-| 311 – elektronika | A3 | **umowne** | plan lekcji |
+| 309 – pracownia zawodowa | A3 | **umowne** | plan lekcji, [ogłoszenie z 2023-05-11](https://zse.bydgoszcz.pl/drzwi-otwarte-pierwsza-odslona-w1,10,65818.html) |
+| 311 – elektronika | A3 | **umowne** | plan lekcji, [ogłoszenie z 2023-05-11](https://zse.bydgoszcz.pl/drzwi-otwarte-pierwsza-odslona-w1,10,65818.html) |
 | 312 – klasa matematyczna | A3 | ze zdjęć | [panorama 33](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/33-iii-pitro---sala-312.min.jpg) |
 | 313 – pracownia elektroniczna | A3 | ze zdjęć | [panorama 31](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/31-iii-pitro---sala-313.min.jpg), [panorama 32](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/32-iii-pitro---sala-313-2.min.jpg), film 54–62 s |
 | Pomieszczenie | A3 | **umowne** | brak |
@@ -86,10 +86,11 @@ Plik tworzy `python -m zse.dokumentacja`. „Ze zdjęć” znaczy: wygląd odtwo
 | Klatka główna | Bk | ze zdjęć | [panorama 02](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/2-parter---hol-gwny.min.jpg), [panorama 22](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/22-ii-pitro---hol.min.jpg), [panorama 30](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/30-iii-pitro---hol.min.jpg), film 7–13 s |
 | Klatka zachodnia | Bk | ze zdjęć | film 36–38 s |
 | Przedsionek piwnicy | B0 | **umowne** | brak |
-| Hol I półpiętra | B1 | ze zdjęć | [panorama 13](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/13-i-p-pitro---hol.min.jpg) |
+| Warsztat w piwnicy | B0 | **umowne** | [ogłoszenie z 2023-05-11](https://zse.bydgoszcz.pl/drzwi-otwarte-pierwsza-odslona-w1,10,65818.html) |
+| Hol I półpiętra | B1 | ze zdjęć | [panorama 13](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/13-i-p-pitro---hol.min.jpg), [ogłoszenie z 2026-10-05](https://zse.bydgoszcz.pl/nie-krecisz-nie-grasz-w1,10,99457.html) |
 | Izba Tradycji | B1 | ze zdjęć | [panorama 15](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/15-i-p-pitro---izba-tradycji.min.jpg) |
-| Warsztat W4 (115) | B1 | ze zdjęć | [panorama 14](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/14-i-p-pitro---w4.min.jpg) |
-| Biblioteka | B1 | ze zdjęć | [panorama 16](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/16-i-p-pitro---biblioteka.min.jpg), [panorama 17](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/17-i-p-pitro---biblioteka-2.min.jpg) |
+| Warsztat W4 (115) | B1 | ze zdjęć | [panorama 14](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/14-i-p-pitro---w4.min.jpg), [ogłoszenie z 2023-05-11](https://zse.bydgoszcz.pl/drzwi-otwarte-pierwsza-odslona-w1,10,65818.html) |
+| Biblioteka | B1 | ze zdjęć | [panorama 16](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/16-i-p-pitro---biblioteka.min.jpg), [panorama 17](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/17-i-p-pitro---biblioteka-2.min.jpg), [ogłoszenie z 2023-06-15](https://zse.bydgoszcz.pl/xxii-konkurs-matematyczny-euklides-w1,10,70057.html) |
 | Zaplecze biblioteki | B1 | **umowne** | [panorama 17](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/17-i-p-pitro---biblioteka-2.min.jpg) |
 | Pomieszczenia południowe | B1 | **umowne** | brak |
 | Pomieszczenia południowe | B1 | **umowne** | brak |
@@ -147,12 +148,12 @@ Plik tworzy `python -m zse.dokumentacja`. „Ze zdjęć” znaczy: wygląd odtwo
 
 | sala | kondygnacja | podstawa | źródła |
 |---|---|---|---|
-| Pracownia informatyczna PC3 | F0 | ze zdjęć | [panorama 51](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/51-internat---pc3.min.jpg), film 88–95 s |
+| Pracownia informatyczna PC3 | F0 | ze zdjęć | [panorama 51](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/51-internat---pc3.min.jpg), film 88–95 s, [ogłoszenie z 2023-12-13](https://zse.bydgoszcz.pl/olimpiada-statystyczna-w1,10,76509.html) |
 | Przedsionek PC3 | F0 | ze zdjęć | film 95–96 s |
 | Niski hol internatu | F0 | ze zdjęć | film 96–97 s |
 | Przedsionek przy łączniku | F0 | ze zdjęć | film 97–98 s |
 | Portiernia | F0 | **umowne** | film 97–98 s |
-| Stołówka internatu | F1 | ze zdjęć | [panorama 52](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/52-internat---stowka.min.jpg) |
+| Stołówka internatu | F1 | ze zdjęć | [panorama 52](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/52-internat---stowka.min.jpg), [ogłoszenie z 2023-05-11](https://zse.bydgoszcz.pl/drzwi-otwarte-pierwsza-odslona-w1,10,65818.html), [ogłoszenie z 2024-04-16](https://zse.bydgoszcz.pl/drzwi-otwarte-dziekujemy-za-odwiedziny--w1,10,81677.html) |
 
 ## Budynek G (hala sportowa)
 

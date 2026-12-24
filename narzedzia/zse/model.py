@@ -47,7 +47,7 @@ def przy_oknach(cz):
 
 def lampy(cz):
     zb, u = cz.zb, cz.u
-    MOC = {'raster': 1.0, 'raster_poprzeczne': 1.0, 'led60': 1.0, 'kaseton_raster': .9, 'swietlowka': .8, 'liniowe': .9, 'kule': .9, 'oczka': .22, 'plafon': .5, 'arena': 6.0, 'naswietlacz': 1.7}
+    MOC = {'raster': 1.0, 'raster_poprzeczne': 1.0, 'led60': 1.0, 'kaseton_raster': .9, 'swietlowka': .8, 'liniowe': .9, 'kule': .9, 'kule_biale': 1.1, 'oczka': .22, 'plafon': .5, 'arena': 6.0, 'naswietlacz': 1.7}
     for r in cz.pokoje:
         st = cz.styl(r.styl); typ = r.dane.get('lampy_typ', st.get('lampy')); lista = r.dane.get('lampy')
         if not typ and not lista: continue
@@ -56,7 +56,7 @@ def lampy(cz):
             lista = []; pr = [r.poly] if r.poly.area > .82*(x1-x0)*(y1-y0) else [box(*r.dane['obrys'][0], *r.dane['obrys'][1])] + [box(min(w[0], w[2]), min(w[1], w[3]), max(w[0], w[2]), max(w[1], w[3])) for w in r.dane.get('wneki', []) if abs(w[2]-w[0]) > 1.2 and abs(w[3]-w[1]) > 1.2]
             zaj = []
             for q in pr:
-                a0, b0, a1, b1 = q.bounds; kx, ky = {'raster': (2.6, 2.6), 'raster_poprzeczne': (2.6, 3.0), 'led60': (2.4, 3.0), 'kaseton_raster': (2.4, 2.4), 'liniowe': (2.4, 2.4), 'oczka': (1.6, 1.6), 'swietlowka': (2.6, 2.8), 'kule': (2.6, 2.6), 'plafon': (3, 3)}.get(typ, (2.6, 2.6))
+                a0, b0, a1, b1 = q.bounds; kx, ky = {'raster': (2.6, 2.6), 'raster_poprzeczne': (2.6, 3.0), 'led60': (2.4, 3.0), 'kaseton_raster': (2.4, 2.4), 'liniowe': (2.4, 2.4), 'oczka': (1.6, 1.6), 'swietlowka': (2.6, 2.8), 'kule': (2.6, 2.6), 'kule_biale': (2.7, 3.2), 'plafon': (3, 3)}.get(typ, (2.6, 2.6))
                 if (a1-a0) > (b1-b0) and typ == 'raster_poprzeczne': kx, ky = ky, kx
                 nx, ny = max(1, round((a1-a0)/kx)), max(1, round((b1-b0)/ky))
                 for i in range(nx):
@@ -68,7 +68,7 @@ def lampy(cz):
             obr = (90 if dlx else 0) if typ == 'raster_poprzeczne' else (0 if dlx else 90); obr = r.dane.get('lampy_obrot', obr)
             h = r.z1; w = {'raster': 1.24, 'raster_poprzeczne': 1.24, 'swietlowka': 1.25, 'liniowe': 1.25}.get(typ, .6); gl = {'raster': .3, 'raster_poprzeczne': .3, 'swietlowka': .12, 'liniowe': .1}.get(typ, .6)
             zb.element('lampa', u, p, h, obr, r.warstwa, G, r.id, typ=typ, **({'w': 1.24} if typ in ('raster', 'raster_poprzeczne', 'swietlowka', 'liniowe') else {}), **({'zwis': r.dane['lampy_zwis']} if r.dane.get('lampy_zwis') else {}))
-            zb.lampy.append(dict(poz=u.gl(np.array(p, float), h-r.dane.get('lampy_zwis', 0)-(.7 if typ == 'kule' else .2 if typ == 'arena' else .1)), kat=math.radians(obr+u.kat), w=w, gl=gl, moc=MOC.get(typ, 1)*r.dane.get('lampy_moc', 1), grupa=G))
+            zb.lampy.append(dict(poz=u.gl(np.array(p, float), h-r.dane.get('lampy_zwis', 0)-(.7 if typ == 'kule' else .5 if typ == 'kule_biale' else .2 if typ == 'arena' else .1)), kat=math.radians(obr+u.kat), w=w, gl=gl, moc=MOC.get(typ, 1)*r.dane.get('lampy_moc', 1), grupa=G))
 
 def detale(cz, el):
     """pilastry, pasy, bryły i daszki z pliku elewacji"""

@@ -26,6 +26,7 @@ let sale = [], bvh, gotowe = false, lot = false, lata = false, tu = null, w_srod
 const drzwi = [], ryby = [], gracz = { p: new THREE.Vector3(), vy: 0, yaw: 0, pitch: 0, ziemia: false }, WYS = 1.62, PROM = .24;
 const pietro = g => ({ A0: 'Parter A', A1: 'I piętro A', A2: 'II piętro A', A3: 'III piętro A', Ak: 'Klatki schodowe', Bk: 'Klatki schodowe', B0: 'Piwnica B', B1: 'I półpiętro B', B2: 'II półpiętro B', B3: 'III półpiętro B', C0: 'TELE i łącznik (C)', D0: 'Dawna sala gimnastyczna i orkiestra (D)', G0: 'Hala sportowa – parter', G1: 'Hala sportowa – piętro', Gk: 'Hala sportowa – klatki schodowe', F0: 'Internat – niski parter', F1: 'Internat – stołówka', E0: 'Internat – dolny hol', E1: 'Internat – parter', Ek: 'Internat – schody' }[g] || g);
 const WAR = { pomiar: 'zmierzone', zdjecia: 'odtworzone ze zdjęć', umowne: 'układ umowny, bez zdjęć' };
+const opis = q => q.warstwa === 'umowne' && q.zrodla.some(z => z.startsWith('www:')) ? 'układ umowny, wyposażenie według zdjęć' : WAR[q.warstwa];
 
 // odbicia w gładkich posadzkach: po wejściu do sali rysuje się z jej środka sześć małych widoków, a posadzka czyta je z poprawką na wymiary sali
 const ODB = { zKostka: { value: null }, zSrodek: { value: new THREE.Vector3() }, zObrot: { value: new THREE.Vector2(1, 0) }, zMin: { value: new THREE.Vector3() }, zMax: { value: new THREE.Vector3() }, zMoc: { value: 0 } };
@@ -159,7 +160,7 @@ const wsr = (o, x, z) => { let w = false; for (let i = 0, j = o.length - 1; i < 
 const mapa = $('mapa'), mc = mapa.getContext('2d'); let sk = 5;
 function odswiez() {
   const P = gracz.p, y = lot ? 1e9 : P.y, n = sale.filter(q => y > q.y - .7 && y < q.y1 && wsr(q.obrys, P.x, P.z)).sort((u, v) => v.y - u.y)[0]; w_srodku = n; if (n) tu = n;
-  $('gdzie').textContent = n ? n.nazwa : lot ? 'Widok z lotu' : 'Na zewnątrz'; $('skad').textContent = n ? `${pietro(n.grupa)} · ${WAR[n.warstwa]}` : 'bryła zmierzona, otoczenie uproszczone';
+  $('gdzie').textContent = n ? n.nazwa : lot ? 'Widok z lotu' : 'Na zewnątrz'; $('skad').textContent = n ? `${pietro(n.grupa)} · ${opis(n)}` : 'bryła zmierzona, otoczenie uproszczone';
   const w = mapa.width, h = mapa.height; mc.setTransform(1, 0, 0, 1, 0, 0); mc.clearRect(0, 0, w, h); const r = tu ? tu.y : 0; mc.translate(w / 2, h / 2); mc.scale(sk, sk); mc.translate(-P.x, -P.z); mc.lineWidth = .25;
   for (const q of sale) if (Math.abs(q.y - (lot ? r : P.y)) < 1) { mc.beginPath(); q.obrys.forEach(([x, z], i) => i ? mc.lineTo(x, z) : mc.moveTo(x, z)); mc.closePath(); mc.fillStyle = q === n ? '#f0c869' : q.warstwa === 'umowne' ? '#dfe3e6' : '#fff'; mc.fill(); mc.strokeStyle = '#54606b'; mc.stroke(); }
   mc.translate(P.x, P.z); mc.rotate(-gracz.yaw); mc.beginPath(); mc.moveTo(0, -2.2); mc.lineTo(1.3, 1.4); mc.lineTo(-1.3, 1.4); mc.closePath(); mc.fillStyle = '#a8242a'; mc.fill();

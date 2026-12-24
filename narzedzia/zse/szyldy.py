@@ -36,15 +36,22 @@ def polska(d, x, y, s, wyp, obr, gr=2):
 
 class Szyldy:
     def __init__(self, W=2048, H=2048):
-        self.W, self.H = W, H; self.im = Image.new('RGB', (W, H), (214, 212, 206)); self.y = 2; self.polki = []; self.r = {}
+        self.W, self.H = W, H; self.im = Image.new('RGB', (W, H), (214, 212, 206)); self.wolne = [(0, 0, W, H)]; self.r = {}
+    def miejsce(self, w, h):
+        """wybiera najlepiej dopasowany wolny prostokąt (metoda MaxRects) i zwraca lewy górny róg pola w x h"""
+        P = min(((min(c-a-w, d-b-h), max(c-a-w, d-b-h), b, a) for a, b, c, d in self.wolne if c-a >= w and d-b >= h), default=None)
+        if P is None: return None
+        x, y = P[3], P[2]; n = []
+        for a, b, c, d in self.wolne:
+            if x >= c or x+w <= a or y >= d or y+h <= b: n.append((a, b, c, d)); continue
+            n += [q for q in ((a, b, x, d), (x+w, b, c, d), (a, b, c, y), (a, y+h, c, d)) if q[2]-q[0] > 20 and q[3]-q[1] > 12]
+        n = sorted(set(n)); self.wolne = [q for q in n if not any(o != q and o[0] <= q[0] and o[1] <= q[1] and o[2] >= q[2] and o[3] >= q[3] for o in n)]; return x, y
     def daj(self, klucz, w, h, rysuj):
         """zwraca (u0,v0,u1,v1); rysuj(obraz_d, w, h, im) wywoływane raz"""
         if klucz in self.r: return self.r[klucz]
-        w, h = int(w), int(h)
-        P = min((q for q in self.polki if h <= q[1] <= h*1.3+6 and q[2]+w+2 <= self.W), key=lambda q: q[1], default=None)      # półki [y, wysokość, zajęte x]
-        if P is None: P = [self.y, h, 2]; self.polki.append(P); self.y += h+4
-        x, y = P[2], P[0]; P[2] += w+4
-        if y + h + 2 > self.H: raise RuntimeError(f'atlas szyldów pełny przy {klucz}')
+        w, h = int(w), int(h); p = self.miejsce(w+4, h+4)
+        if p is None: raise RuntimeError(f'atlas szyldów pełny przy {klucz}')
+        x, y = p[0]+2, p[1]+2
         im = Image.new('RGB', (w*2, h*2), 'white'); d = ImageDraw.Draw(im); im2 = rysuj(d, w*2, h*2, im); im = (im2 or im).resize((w, h), Image.LANCZOS)
         a = np.asarray(im); b = np.pad(a, ((2, 2), (2, 2), (0, 0)), 'edge'); self.im.paste(Image.fromarray(b), (x-2, y-2))
         self.r[klucz] = ((x+.5)/self.W, (y+.5)/self.H, (x+w-.5)/self.W, (y+h-.5)/self.H); return self.r[klucz]

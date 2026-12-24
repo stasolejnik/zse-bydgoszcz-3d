@@ -34,10 +34,20 @@ Zdjęć nie ma w repozytorium. Osób, nazwisk i dzieł widocznych na zdjęciach 
 
 | data | ogłoszenie | co z niego odczytano |
 |---|---|---|
-| 2024-04-16 | [Drzwi otwarte. Dziękujemy za odwiedziny](https://zse.bydgoszcz.pl/drzwi-otwarte-dziekujemy-za-odwiedziny--w1,10,81677.html) | dawna sala gimnastyczna, sala orkiestry, stołówka i pracownia po remoncie |
+| 2026-10-05 | [Nie kręcisz - nie grasz!](https://zse.bydgoszcz.pl/nie-krecisz-nie-grasz-w1,10,99457.html) | hol I półpiętra B: automat z rowerem, gablota, listwy |
+| 2026-03-16 | [Dzień Kobiet w naszej szkole](https://zse.bydgoszcz.pl/dzien-kobiet-w-naszej-szkole-w1,10,110504.html) | pokój nauczycielski: boazeria, skrytki, stoły, żyrandole |
+| 2025-11-12 | [Święto Niepodległości w naszej szkole](https://zse.bydgoszcz.pl/swieto-niepodleglosci-w-naszej-szkole-w1,10,104973.html) | hol I piętra: boazeria, plakaty, zegar, listwy |
+| 2024-05-20 | [Zadania maturalne językiem elektronika](https://zse.bydgoszcz.pl/zadania-maturalne-jezykiem-elektronika-w1,10,83225.html) | pracownia językowa z monitorem interaktywnym |
+| 2024-04-16 | [Drzwi otwarte. Dziękujemy za odwiedziny](https://zse.bydgoszcz.pl/drzwi-otwarte-dziekujemy-za-odwiedziny--w1,10,81677.html) | dawna sala gimnastyczna, sala orkiestry, stołówka i sala 316 |
+| 2023-12-13 | [Olimpiada statystyczna](https://zse.bydgoszcz.pl/olimpiada-statystyczna-w1,10,76509.html) | pracownia PC3: ściany, boksy, monitory i szafy |
 | 2023-09-27 | [Pożegnanie Dyrektora](https://zse.bydgoszcz.pl/pozegnanie-dyrektora-w1,10,72201.html) | elewacja internatu od strony boiska, piłkochwyty |
+| 2023-06-23 | [Koniec roku szkolnego Rozpoczynamy wakacje](https://zse.bydgoszcz.pl/koniec-roku-szkolnego-rozpoczynamy-wakacje--w1,10,70567.html) | sala biologiczna i ścieżka z kostki |
+| 2023-06-15 | [XXII Konkurs Matematyczny Euklides](https://zse.bydgoszcz.pl/xxii-konkurs-matematyczny-euklides-w1,10,70057.html) | biblioteka: regały i stół |
+| 2023-05-11 | [Drzwi Otwarte - pierwsza odsłona](https://zse.bydgoszcz.pl/drzwi-otwarte-pierwsza-odslona-w1,10,65818.html) | pracownie w dniu drzwi otwartych: meble, ściany, zasłony i sprzęt |
 | 2023-03-21 | [Wagary są słabe](https://zse.bydgoszcz.pl/wagary-sa-slabe-w1,10,65924.html) | boisko z drona: linie, znak szkoły, piłkochwyty; elewacja internatu |
+| 2023-03-15 | [Welconomy Genius 2023](https://zse.bydgoszcz.pl/welconomy-genius-2023-w1,530,65567.html) | sala 220: monitor, tablice i żaluzje |
 | 2023-01-09 | [XXII Konkurs Matematyczny "Euklides"](https://zse.bydgoszcz.pl/xxiikonkursmatematycznyeuklides-w1,10,62936.html) | dawna sala gimnastyczna: kratownice, galeria, luksfery, drabinki, znak na podłodze |
+| bez daty | [IVY Class Technology - technik elektronik](https://zse.bydgoszcz.pl/ivy-class-technology-technik-elektronik-w1,460,37873.html) | pracownie: boazeria, plansze, meble |
 | bez daty | [Ogródek SPACJA](https://zse.bydgoszcz.pl/ogrodek-spacja-w1,10,71826.html) | szczyt budynku A z napisem, daszek, ogródek z murkiem i schodkami |
 
 ## Panoramy

@@ -133,11 +133,14 @@ def lampa(typ='raster', w=1.2, gl=.3, zwis=0.0):
     elif typ == 'kule':
         s.walec((0, -.55, 0), (0, 0, 0), .012, 'mosiadz', 6); s.kula((0, -.55, 0), .05, 'mosiadz', 8, 5)
         for k in range(5): a = k*2*math.pi/5; x, z = .27*math.cos(a), .27*math.sin(a); s.walec((0, -.55, 0), (x, -.6, z), .009, 'mosiadz', 5); s.kula((x, -.68, z), .075, 'lampa', 10, 6)
+    elif typ == 'kule_biale':
+        s.walec((0, -.09, 0), (0, 0, 0), .025, 'bialy', 12, r2=.05); s.walec((0, -.42, 0), (0, -.09, 0), .009, 'bialy', 6); s.kula((0, -.43, 0), .05, 'bialy', 8, 5)
+        for k in range(4): a = k*math.pi/2+.4; s.kula((.135*math.cos(a), -.5, .135*math.sin(a)), .095, 'lampa', 12, 8)
     elif typ == 'plafon': s.toczone([(.04, -.12), (.13, -.09), (.17, -.03), (.17, 0)], 'lampa', 14); s.walec((0, -.02, 0), (0, 0, 0), .185, 'bialy', 14, denka=(True, False))
     elif typ == 'arena': s.pudelko(-.45, .45, -.16, -.04, -.2, .2, '#d7d8d8', 'd'); s.czworokat([(-.43, -.16, -.18), (.43, -.16, -.18), (.43, -.16, .18), (-.43, -.16, .18)], 'lampa'); [s.walec((x, -.04, 0), (x, .25, 0), .008, 'stal', 5) for x in (-.4, .4)]
     return s
 
-ZASLONY = {'bordo': ('#6a2433|0.9', None), 'granat': ('#28385e|0.9', None), 'zielone': ('#27463a|0.9', None), 'ciemne': ('#3a3440|0.9', None), 'brazowe': ('#6b4a39|0.9', None), 'firana': (None, '#f3f1ea|0.95'), 'firana_pelna': ('#efece2|0.95', '#f3f1ea|0.95'), 'lambrekin': (None, '#f2f0e8|0.95'), 'zolte': ('#d9b45c|0.9', None)}
+ZASLONY = {'bordo': ('#6a2433|0.9', None), 'granat': ('#28385e|0.9', None), 'zielone': ('#27463a|0.9', None), 'ciemne': ('#3a3440|0.9', None), 'brazowe': ('#6b4a39|0.9', None), 'firana': (None, '#f3f1ea|0.95'), 'firana_pelna': ('#efece2|0.95', '#f3f1ea|0.95'), 'lambrekin': (None, '#f2f0e8|0.95'), 'zolte': ('#d9b45c|0.9', None), 'pomaranczowe': ('#d5863a|0.9', None)}
 def _fald(s, x0, x1, y0, y1, z, kol, a=.035, fale=None):
     n = fale or max(3, int((x1-x0)/.055)); xs = np.linspace(x0, x1, n*2+1); zs = z+a*np.where(np.arange(n*2+1) % 2, 1, -1)*(.75+.25*np.sin(np.arange(n*2+1)*1.7))
     for i in range(n*2): s.czworokat([(xs[i], y0, zs[i]), (xs[i+1], y0, zs[i+1]), (xs[i+1], y1, zs[i+1]*.4+z*.6), (xs[i], y1, zs[i]*.4+z*.6)], kol, dwustronny=True)
@@ -149,9 +152,13 @@ def zaslona(w, h, typ='bordo', dol=.05):
         s.pudelko(-w/2, w/2, h-.04, h, .02, .06, '#d9cdb4')
         for k in range(int((h-dol)/.05)): y = h-.05-k*.05; s.czworokat([(-w/2, y-.028, .055), (w/2, y-.028, .055), (w/2, y, .028), (-w/2, y, .028)], '#dccfb2|0.6', dwustronny=True)
         return s
-    if typ == 'wertikale':
+    if typ in ('wertikale', 'wertikale_bez'):
         s.pudelko(-w/2, w/2, h-.04, h, .02, .07, 'bialy'); n = int(w/.11)
-        for k in range(n): x = -w/2+(k+.5)*w/n; s.czworokat([(x-.045, dol, .025), (x+.03, dol, .07), (x+.03, h-.04, .07), (x-.045, h-.04, .025)], '#e4ddc9|0.8', dwustronny=True)
+        for k in range(n): x = -w/2+(k+.5)*w/n; s.czworokat([(x-.045, dol, .025), (x+.03, dol, .07), (x+.03, h-.04, .07), (x-.045, h-.04, .025)], '#e4ddc9|0.8' if typ == 'wertikale' else '#f8e8c0|0.8', dwustronny=True)
+        return s
+    if typ == 'wertikale_pom':                                          # pomarańczowe pasy zsunięte na lewą połowę okna
+        s.pudelko(-w/2, w/2, h-.04, h, .02, .07, 'bialy'); n = max(4, int(w*.55/.085)); b = w*.55/n
+        for k in range(n): x = -w/2+(k+.5)*b; s.czworokat([(x-b*.62, dol, .03), (x+b*.58, dol, .06), (x+b*.58, h-.04, .06), (x-b*.62, h-.04, .03)], ['#cf5b2c|0.85', '#c9552a|0.85'][k % 2], dwustronny=True)
         return s
     if typ == 'wertikale_zamkniete':
         s.pudelko(-w/2-.1, w/2+.1, h-.04, h, .02, .07, 'bialy'); n = int((w+.2)/.115); b = (w+.2)/n

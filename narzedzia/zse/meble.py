@@ -36,6 +36,28 @@ def krzeslo(typ='szkolne', kol=None):
         k = kol or '#3c4a5e|0.8'
         for x in (-.2, .2): s.rura([(x, 0, .2), (x, .45, .2), (x, .45, -.2), (x, 0, -.24)], .012, 'chrom', 6); s.rura([(x, .45, -.2), (x, .86, -.25)], .012, 'chrom', 6)
         s.pudelko(-.2, .2, .45, .49, -.2, .21, k); s.czworokat([(-.18, .62, -.205), (.18, .62, -.205), (.18, .84, -.235), (-.18, .84, -.235)], k, dwustronny=True)
+    elif typ == 'tapicer':                                              # drewniane z wysokim oparciem obitym wzorzystą tkaniną
+        k = kol or '#a9642c|0.4'
+        def r(q, W, H, im):
+            q.rectangle((0, 0, W, H), fill='#cfc0a4')
+            for i in range(4):
+                for j in range(6): x, y = W*(.14+.25*i+(.12 if j % 2 else 0)), H*(.08+.17*j); q.ellipse((x-W*.075, y-H*.045, x+W*.075, y+H*.045), fill='#7d6750'); q.ellipse((x-W*.03, y-H*.02, x+W*.03, y+H*.02), fill='#d9ccb3'); q.line((x, y+H*.04, x+W*.1, y+H*.11), fill='#8d785f', width=4); q.ellipse((x+W*.07, y+H*.06, x+W*.13, y+H*.09), fill='#94805f')
+        u0, v0, u1, v1 = SZYLDY.daj('obicie', 44, 76, r); uv = [(u0, v1), (u1, v1), (u1, v0), (u0, v0)]
+        for x in (-.2, .2): s.pudelko(x-.02, x+.02, 0, .4, .165, .205, k, 'dg'); s.rura([(x, 0, -.25), (x, .42, -.205), (x*.95, .99, -.285)], .024, k, 4)
+        s.pudelko(-.22, .22, .37, .42, -.2, .215, k); s.pudelko(-.205, .205, .42, .475, -.19, .21, '#bcab8e|0.95', 'd'); s.rura([(-.19, .98, -.283), (-.09, 1.035, -.288), (.09, 1.035, -.288), (.19, .98, -.283)], .026, k, 5); s.rura([(-.2, .53, -.22), (.2, .53, -.22)], .018, k, 4)
+        p = [(-.135, .55, -.205), (.135, .55, -.205), (.135, 1.0, -.262), (-.135, 1.0, -.262)]; s.czworokat(p, k, 'szyldy', uv); s.czworokat([(.135, .55, -.235), (-.135, .55, -.235), (-.135, 1.0, -.292), (.135, 1.0, -.292)], k, 'szyldy', uv)
+        for x in (-.145, .145): s.rura([(x, .53, -.22), (x, 1.01, -.28)], .014, k, 4)
+    elif typ == 'szczebelkowe':                                         # czerwonobrązowe, pionowe szczeble w oparciu (stołówka)
+        k = kol or '#7d3420|0.42'
+        for x in (-.19, .19): s.pudelko(x-.019, x+.019, 0, .42, .16, .198, k, 'dg'); s.rura([(x, 0, -.235), (x, .43, -.195), (x, .95, -.27)], .024, k, 4); s.pudelko(x-.011, x+.011, .17, .205, -.21, .165, k, 'ft')
+        s.pudelko(-.205, .205, .385, .425, -.2, .205, k); s.pudelko(-.195, .195, .425, .465, -.18, .2, '#6c665a|0.95', 'd')
+        for y0, y1, z in ((.86, .95, -.263), (.53, .575, -.213)): s.pudelko(-.19, .19, y0, y1, z-.012, z+.012, k, 'lp')
+        for x in (-.12, -.06, 0, .06, .12): s.czworokat([(x-.016, .57, -.205), (x+.016, .57, -.205), (x+.016, .87, -.25), (x-.016, .87, -.25)], k, dwustronny=True)
+    elif typ == 'skladane':                                             # czarne składane (próby orkiestry)
+        k = kol or 'tapicerka_czarna'; m = 'plastik_czarny'
+        for x in (-.21, .21): s.rura([(x, 0, .24), (x, .45, -.1), (x, .84, -.24)], .011, m, 5); s.rura([(x*.92, 0, -.25), (x*.92, .44, .16)], .011, m, 5)
+        for z in (.24, -.25): s.walec((-.2, .02, z), (.2, .02, z), .009, m, 5)
+        s.pudelko(-.2, .2, .44, .475, -.17, .19, k); s.czworokat([(-.19, .62, -.15), (.19, .62, -.15), (.19, .83, -.225), (-.19, .83, -.225)], k); s.czworokat([(.19, .62, -.175), (-.19, .62, -.175), (-.19, .83, -.25), (.19, .83, -.25)], k)
     elif typ == 'taboret': 
         k = kol or 'd:brzoza'; nogi(s, .34, .34, .45, 'plastik_czarny', .012); s.pudelko(-.18, .18, .45, .475, -.18, .18, k)
     return s
@@ -170,6 +192,15 @@ def regal(w=.9, h=2.0, d=.3, kol='d:buk', polki=5, tresc='ksiazki', ziarno=0):
                 if g.random() < .06: x += g.uniform(.05, .18)
         elif tresc == 'segregatory':
             while x < w/2-.09: s.pudelko(x, x+.07, y, y+.3, -d/2+.02, d/2-.02, ['#23262b|0.6', '#2f5f9a|0.6', '#b3302a|0.6', '#d9d6cc|0.6'][g.integers(4)], 'dt'); s.pudelko(x+.015, x+.055, y+.14, y+.24, d/2-.02, d/2-.018, 'bialy', 't'); x += .078
+        elif tresc == 'rozne':                                           # książki, doniczki i pojemniki
+            while x < w/2-.14:
+                q = g.random()
+                if q < .4:
+                    for _ in range(g.integers(3, 8)):
+                        if x < w/2-.06: b = g.uniform(.018, .045); s.pudelko(x, x+b-.002, y, y+min(H*.8, g.uniform(.17, .27)), -d/2+.02, d/2-.07, ['#2f7a52|0.7', '#d9c9a0|0.7', '#8f3a33|0.7', '#2f5078|0.7', '#e8e4da|0.7'][g.integers(5)], 'dt'); x += b
+                elif q < .62: s.toczone([(.035, 0), (.045, .075), (.001, .07)], ['#efeeea|0.5', 'doniczka'][g.integers(2)], 8, c=(x+.06, y, 0)); [s.kula((x+.06+.03*math.cos(a), y+.11+.02*(i % 2), .03*math.sin(a)), .045, ['lisc', 'lisc2'][i % 2], 5, 3) for i, a in enumerate(np.linspace(0, 4.4, 3))]; x += .15
+                elif q < .82: s.walec((x+.05, y, 0), (x+.05, y+g.uniform(.09, .17), 0), .038, ['#dfe6e4|0.2', '#efeeea|0.4', '#c98b43|0.5'][g.integers(3)], 8); x += .11
+                x += g.uniform(.03, .2)
         elif tresc == 'sprzet':
             while x < w/2-.2: b = g.uniform(.16, .34); s.pudelko(x, min(x+b, w/2-.03), y, y+g.uniform(.1, H*.7), -d/2+.03, d/2-.05, ['#cfd2d0|0.5', '#3a3d42|0.5', '#c4b89a|0.6', '#6d7f8c|0.5', '#b89b72|0.8'][g.integers(5)], 'dt'); x += b+g.uniform(.02, .1)
     return s
@@ -188,7 +219,7 @@ def gablota(w=1.0, h=1.9, d=.35, kol='d:buk', tresc='puchary', ziarno=0):
 @element('tablica')
 def tablica(w=3.0, h=1.2, typ='zielona', tekst='', skrzydla=0, ramka_kol=None):
     """dolna krawędź w y=0; skrzydla>0 = rozkładane boki tablicy potrójnej"""
-    s = Siatka(); tlo = {'zielona': '#2a4538', 'biala': '#f6f7f7', 'czarna': '#22262a'}[typ]; uv = SZYLDY.tablica(tekst, 320, max(64, int(320*h/w)), tlo) if typ != 'biala' or tekst else None; r = ramka_kol or ('alu' if typ != 'zielona' else 'd:sosna')
+    s = Siatka(); tlo = {'zielona': '#2a4538', 'biala': '#f6f7f7', 'czarna': '#22262a'}[typ]; uv = SZYLDY.tablica(tekst, 240, max(64, int(240*h/w)), tlo) if typ != 'biala' or tekst else None; r = ramka_kol or ('alu' if typ != 'zielona' else 'd:sosna')
     if uv: s.obraz(-w/2, w/2, 0, h, .02, uv)
     else: s.czworokat([(-w/2, 0, .02), (w/2, 0, .02), (w/2, h, .02), (-w/2, h, .02)], 'tablica_biala')
     ramka(s, -w/2-.03, w/2+.03, -.03, h+.03, 0, .03, .03, r); s.pudelko(-w/2, w/2, -.05, -.03, .0, .08, r)
@@ -445,17 +476,6 @@ def sciana_1968(w=3.4, h=2.95):
     for i in range(3):
         for j in range(3): x, y = -.95+i*.62+g.uniform(-.04, .04), 1.35+j*.37; s.obraz(x-.13, x+.13, y, y+.31, .068, SZYLDY.plakat((i*3+j) % 5)); ramka(s, x-.15, x+.15, y-.02, y+.33, .055, .02, .016, ['d:mahon', 'd:sosna', 'mosiadz'][(i+j) % 3])
     s.pudelko(-1.1, .35, .35, 1.1, .058, .1, '#2d2a28|0.4', 't'); ramka(s, -1.13, .38, .32, 1.13, .058, .04, .05, 'd:orzech'); return s
-@element('emblemat')
-def emblemat(d=.9, gr=.04):
-    """okrągła tablica szkoły w uproszczeniu: atom w czerwonym polu (rysunek własny, nie oficjalne logo)"""
-    s = Siatka(); n = 28
-    def r(q, W, H, im):
-        q.rectangle((0, 0, W, H), fill='#9d2227'); q.ellipse((W*.02, H*.02, W*.98, H*.98), fill='#f1ece2'); q.ellipse((W*.05, H*.05, W*.95, H*.95), fill='#a8242a'); q.ellipse((W*.2, H*.2, W*.8, H*.8), fill='#f1ece2'); q.ellipse((W*.225, H*.225, W*.775, H*.775), fill='#a8242a')
-        for a in (0, 60, 120):
-            p = [(W*(.5+.25*math.cos(t)*math.cos(math.radians(a))-.09*math.sin(t)*math.sin(math.radians(a))), H*(.5+.25*math.cos(t)*math.sin(math.radians(a))+.09*math.sin(t)*math.cos(math.radians(a)))) for t in np.linspace(0, 6.284, 40)]; q.line(p, fill='#f6f2ea', width=7)
-        q.ellipse((W*.46, H*.46, W*.54, H*.54), fill='#f6f2ea')
-        for k in range(24): a = 2*math.pi*k/24; q.rectangle((W*(.5+.375*math.cos(a))-6, H*(.5+.375*math.sin(a))-6, W*(.5+.375*math.cos(a))+6, H*(.5+.375*math.sin(a))+6), fill='#f6f2ea')
-    u0, v0, u1, v1 = SZYLDY.daj('emblemat', 144, 144, r); t = np.linspace(0, 2*math.pi, n+1)[:-1]; P = np.stack([d/2*np.cos(t), d/2+d/2*np.sin(t), np.full(n, gr)], 1); U = np.stack([u0+(u1-u0)*(.5+.49*np.cos(t)), v0+(v1-v0)*(.5-.49*np.sin(t))], 1); s._d('szyldy', P, np.tile((0, 0, 1), (n, 1)), U, [(0, i, i+1) for i in range(1, n-1)]); s.walec((0, d/2, 0), (0, d/2, gr), d/2, 'd:mahon', n, denka=(True, False)); return s
 @element('stol_pierscien')
 def stol_pierscien(w=7.0, d=2.0, szer=.62, h=.75, kol='#c08a55|0.45', n=40):
     """długi owalny stół z pustym środkiem (biblioteka, PC3)"""

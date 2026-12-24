@@ -1,10 +1,20 @@
 {
   "opis": "Ogłoszenia ze strony szkoły, z których zdjęć odczytano wygląd budynku. Zdjęć nie ma w repozytorium.",
   "ogloszenia": [
+    {"id": 37873, "data": null, "tytul": "IVY Class Technology - technik elektronik", "url": "https://zse.bydgoszcz.pl/ivy-class-technology-technik-elektronik-w1,460,37873.html", "co": "pracownie: boazeria, plansze, meble"},
     {"id": 62936, "data": "2023-01-09", "tytul": "XXII Konkurs Matematyczny \"Euklides\"", "url": "https://zse.bydgoszcz.pl/xxiikonkursmatematycznyeuklides-w1,10,62936.html", "co": "dawna sala gimnastyczna: kratownice, galeria, luksfery, drabinki, znak na podłodze"},
+    {"id": 65567, "data": "2023-03-15", "tytul": "Welconomy Genius 2023", "url": "https://zse.bydgoszcz.pl/welconomy-genius-2023-w1,530,65567.html", "co": "sala 220: monitor, tablice i żaluzje"},
+    {"id": 65818, "data": "2023-05-11", "tytul": "Drzwi Otwarte - pierwsza odsłona", "url": "https://zse.bydgoszcz.pl/drzwi-otwarte-pierwsza-odslona-w1,10,65818.html", "co": "pracownie w dniu drzwi otwartych: meble, ściany, zasłony i sprzęt"},
     {"id": 65924, "data": "2023-03-21", "tytul": "Wagary są słabe", "url": "https://zse.bydgoszcz.pl/wagary-sa-slabe-w1,10,65924.html", "co": "boisko z drona: linie, znak szkoły, piłkochwyty; elewacja internatu"},
+    {"id": 70057, "data": "2023-06-15", "tytul": "XXII Konkurs Matematyczny Euklides", "url": "https://zse.bydgoszcz.pl/xxii-konkurs-matematyczny-euklides-w1,10,70057.html", "co": "biblioteka: regały i stół"},
+    {"id": 70567, "data": "2023-06-23", "tytul": "Koniec roku szkolnego Rozpoczynamy wakacje", "url": "https://zse.bydgoszcz.pl/koniec-roku-szkolnego-rozpoczynamy-wakacje--w1,10,70567.html", "co": "sala biologiczna i ścieżka z kostki"},
     {"id": 71826, "data": null, "tytul": "Ogródek SPACJA", "url": "https://zse.bydgoszcz.pl/ogrodek-spacja-w1,10,71826.html", "co": "szczyt budynku A z napisem, daszek, ogródek z murkiem i schodkami"},
     {"id": 72201, "data": "2023-09-27", "tytul": "Pożegnanie Dyrektora", "url": "https://zse.bydgoszcz.pl/pozegnanie-dyrektora-w1,10,72201.html", "co": "elewacja internatu od strony boiska, piłkochwyty"},
-    {"id": 81677, "data": "2024-04-16", "tytul": "Drzwi otwarte. Dziękujemy za odwiedziny", "url": "https://zse.bydgoszcz.pl/drzwi-otwarte-dziekujemy-za-odwiedziny--w1,10,81677.html", "co": "dawna sala gimnastyczna, sala orkiestry, stołówka i pracownia po remoncie"}
+    {"id": 76509, "data": "2023-12-13", "tytul": "Olimpiada statystyczna", "url": "https://zse.bydgoszcz.pl/olimpiada-statystyczna-w1,10,76509.html", "co": "pracownia PC3: ściany, boksy, monitory i szafy"},
+    {"id": 81677, "data": "2024-04-16", "tytul": "Drzwi otwarte. Dziękujemy za odwiedziny", "url": "https://zse.bydgoszcz.pl/drzwi-otwarte-dziekujemy-za-odwiedziny--w1,10,81677.html", "co": "dawna sala gimnastyczna, sala orkiestry, stołówka i sala 316"},
+    {"id": 83225, "data": "2024-05-20", "tytul": "Zadania maturalne językiem elektronika", "url": "https://zse.bydgoszcz.pl/zadania-maturalne-jezykiem-elektronika-w1,10,83225.html", "co": "pracownia językowa z monitorem interaktywnym"},
+    {"id": 99457, "data": "2026-10-05", "tytul": "Nie kręcisz - nie grasz!", "url": "https://zse.bydgoszcz.pl/nie-krecisz-nie-grasz-w1,10,99457.html", "co": "hol I półpiętra B: automat z rowerem, gablota, listwy"},
+    {"id": 104973, "data": "2025-11-12", "tytul": "Święto Niepodległości w naszej szkole", "url": "https://zse.bydgoszcz.pl/swieto-niepodleglosci-w-naszej-szkole-w1,10,104973.html", "co": "hol I piętra: boazeria, plakaty, zegar, listwy"},
+    {"id": 110504, "data": "2026-03-16", "tytul": "Dzień Kobiet w naszej szkole", "url": "https://zse.bydgoszcz.pl/dzien-kobiet-w-naszej-szkole-w1,10,110504.html", "co": "pokój nauczycielski: boazeria, skrytki, stoły, żyrandole"}
   ]
 }

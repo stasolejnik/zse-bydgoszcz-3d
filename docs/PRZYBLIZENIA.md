@@ -15,7 +15,8 @@ Każda sala ma swoją podstawę i źródła w [wykazie sal](SALE.md), a linki do
 * Ściany wewnętrzne: zwykle z błędem 0,1–0,2 m, w długich korytarzach do 0,5 m.
 * Kolory: zdjęcia mają różny balans bieli, więc odcienie mogą się różnić od prawdziwych.
 * Tablice korkowe, plakaty i ekrany: zgadzają się miejsce i wielkość, treść jest neutralna.
-* Meble i sprzęt: zgadzają się rodzaj, liczba i układ, bez marek i drobnych szczegółów.
+* Meble i sprzęt: zgadzają się rodzaj, liczba i układ, bez marek i drobnych szczegółów. W stołówce i sali orkiestry liczba krzeseł jest przybliżona.
+* Gdy zdjęcia z różnych lat pokazują co innego, model trzyma się nowszych. Na przykład pracownia PC3 ma kremowe ściany, a w 2021 r. były żółtozielone.
 * Dawna sala gimnastyczna: wymiary z EGiB i LiDAR, kratownice, galeria i drabinki ze zdjęć (błąd do ok. 0,2 m).
 * Napis i okna na szczycie budynku A oraz okna internatu od strony boiska: położenie obliczone ze zdjęć (błąd do ok. 0,2 m).
 * Piłkochwyty, murek i schodki w ogródku: położenie i wysokość z LiDAR, wygląd ze zdjęć.
@@ -27,11 +28,12 @@ Każda sala ma swoją podstawę i źródła w [wykazie sal](SALE.md), a linki do
 
 ## Umowne (`umowne`)
 
-Tego nie widać na żadnym zdjęciu. W przeglądarce te miejsca mają gwiazdkę i można je ukryć.
+Tego nie widać na zdjęciach albo nie wiadomo dokładnie, gdzie się znajduje. W przeglądarce te miejsca mają gwiazdkę i można je ukryć.
 
-* 102 ze 163 pomieszczeń: podział na sale wynika z rozstawu okien i drzwi, a wyposażenie jest typowe.
+* 104 ze 167 pomieszczeń: podział na sale wynika z rozstawu okien i drzwi, a meble są typowe dla takich sal.
+* Osiem z nich wygląda jak na zdjęciach z ogłoszeń, ale ich miejsce i wymiary są założeniem: pokój nauczycielski, warsztat w piwnicy B, świetlica oraz sale 110, 213, 306, 309 i 311. Numery sal dobrano według przedmiotów z planu lekcji.
 * Piętra internatu: tylko elewacje, za oknami nie ma wnętrz.
-* Piwnica budynku B poza przedsionkiem.
+* Piwnica budynku B poza warsztatem i przedsionkiem: nie ma jej w modelu.
 * Okna sąsiednich budynków.
 * Teren i drzewa dalej niż 120 m na wschód i zachód oraz 60 m na północ i południe od środka działki.
 * Słońce: jedna pora dnia, z południowego zachodu, 51° nad horyzontem.
