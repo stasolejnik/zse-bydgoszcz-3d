@@ -83,7 +83,8 @@ def otoczenie(zb, zrodla):
     """dokłada do zbioru elementy otoczenia i zwraca części terenu [dict(mat, p, uv, uv2, c, t)] oraz mapę cieni"""
     O = wczytaj('dane', 'otoczenie.json'); maty = wczytaj('dane', 'style.json')['materialy']; u0 = Uklad((0, 0), (1, 0)); obr = {b['kod']: Polygon(b['obrys_EN_m']) for b in wczytaj('dane', 'zrodla', 'budynki_egib.json')['budynki']}
     nmt, nmpt = raster(zrodla+'/05_dane/nmt_2024.asc'), raster(zrodla+'/05_dane/nmpt_2024.asc'); h = lambda e, n: odczyt(nmt, e, n); ort = np.asarray(Image.open(zrodla+'/02_mapy/ortofoto_HR.jpg').convert('RGB').resize((2400, 1200), Image.LANCZOS)).astype(float)
-    szk = unary_union([unary_union([obr[k].buffer(.06, join_style=2) for k in GOTOWE]).buffer(-.26, join_style=2)]+[Polygon(cz.u.en(np.array([(a, b), (c, b), (c, d), (a, d)], float))) for cz in zb.czesci.values() for a, b, c, d in cz.wytnij])
+    wyt = [Polygon(cz.u.en(np.array([(a, b), (c, b), (c, d), (a, d)], float))) for cz in zb.czesci.values() for a, b, c, d in cz.wytnij]
+    szk = unary_union([unary_union([obr[k].buffer(.06, join_style=2) for k in GOTOWE]).buffer(-.26, join_style=2)]+wyt)
     sas = {b['id']: Polygon(b['obrys']).buffer(0) for b in O['budynki']}; wolne = OBSZAR.difference(szk).difference(unary_union([p.buffer(-.1, join_style=2) for p in sas.values()]))
     # --- nawierzchnie: późniejsze przykrywają wcześniejsze
     reg = {}; pola = [(b['mat'], boisko_obrys(b), b) for b in O['boiska']]+[(q['mat'], nawierzchnia(q), None) for q in reversed(O['nawierzchnie'])]
@@ -98,6 +99,13 @@ def otoczenie(zb, zrodla):
         if m in ('trawa', 'teren_sucha'):                            # duże plamy bujnej i suchej trawy według barwy ortofotomapy
             k = suche[np.clip(((60-P[:, 1])*10).astype(int), 0, 1199), np.clip(((P[:, 0]+120)*10).astype(int), 0, 2399)]; s = np.clip((k[:, 0]/k[:, 1]-.93)/.2, 0, 1)[:, None]; c = np.hstack([(1-s)*[.84, .95, .80]+s*[1., .95, .82], np.ones((len(P), 1))]); c = np.round(np.clip(c, 0, 1)*255)
         cz.append(dict(mat=m, p=np.stack([P[:, 0], h(P[:, 0], P[:, 1])-H0-.02, -P[:, 1]], 1), uv=uv, uv2=_mapa(P), c=c, t=T))
+    # --- obrzeża wycięć (podesty, schody): bez pustki pod trawnikiem, który leży wyżej od płytek
+    V = np.vstack([c['p'] for c in cz]); V = np.unique(np.round(np.stack([V[:, 0], -V[:, 2]], 1), 6), axis=0); P = []; brzeg = szk.boundary
+    for p in wyt:
+        l = p.exterior if p.exterior.is_ccw else LineString(p.exterior.coords[::-1]); q = V[shapely.distance(l, shapely.points(V)) < 1e-5]; s = shapely.line_locate_point(l, shapely.points(q)); q = q[np.argsort(s)]; s = np.sort(s)
+        for a, b, d in zip(q, np.roll(q, -1, 0), (np.roll(s, -1)-s) % l.length):
+            if 1e-3 < d < 3 and brzeg.distance(shapely.Point(*(a+b)/2)) < 1e-3: P.append([(*k, float(h(*k))-H0-.02-g) for k, g in ((a, .6), (a, 0), (b, 0), (b, .6))])
+    if P: P = np.array(P).reshape(-1, 3); i = np.arange(0, len(P), 4)[:, None]; cz.append(dict(mat='teren_kraweznik', p=np.stack([P[:, 0], P[:, 2], -P[:, 1]], 1), uv=np.stack([P[:, 0]+P[:, 1], P[:, 2]], 1), uv2=_mapa(P), c=None, t=np.vstack([i+[0, 1, 2], i+[0, 2, 3]]), kraw=True))
     # --- krawężniki na granicy trawy z nawierzchnią i jezdni z chodnikiem
     tw = unary_union([r for m, r in reg.items() if m not in ('trawa', 'teren_sucha', 'beton')]); mk = unary_union([reg['trawa'], reg.get('teren_sucha', Polygon())]).buffer(.03); gr = [tw.boundary.intersection(mk)]
     if 'teren_asfalt' in reg and 'teren_plyty' in reg: gr.append(reg['teren_asfalt'].boundary.intersection(reg['teren_plyty'].buffer(.03)))
@@ -111,7 +119,8 @@ def otoczenie(zb, zrodla):
                 n = len(q); k = sum(len(x) for x in P); L, R = q+a, q+b; P += [np.stack([L[:, 0], z+za, -L[:, 1]], 1), np.stack([R[:, 0], z+zc, -R[:, 1]], 1)]; U += [np.stack([s, 0*s], 1), np.stack([s, 0*s+.12], 1)]; i = np.arange(n-1); T += [np.stack([k+i, k+i+1, k+n+i+1], 1), np.stack([k+i, k+n+i+1, k+n+i], 1)]
     P = np.vstack(P); cz.append(dict(mat='teren_kraweznik', p=P, uv=np.vstack(U), uv2=_mapa(P*[1, 1, -1] @ np.array([[1, 0], [0, 0], [0, 1.]])), c=None, t=np.vstack(T), kraw=True))
     # --- pas wokół zmierzonego obszaru, żeby teren nie kończył się krawędzią
-    B = np.array(OBSZAR.exterior.segmentize(4.0).coords)[::-1]; z = h(B[:, 0], B[:, 1])-H0-.02; w = B/np.maximum(np.abs(B[:, :1])/120, np.abs(B[:, 1:])/60); ring = [(B, z), (w*[1+14/120, 1+14/60], z*.4-.6), (w*[1+280/120, 1+280/60], z*0-1.2)]; n = len(B); i = np.arange(n-1)
+    q = np.vstack([c['p'][:, [0, 2]]*[1, -1] for c in cz if not c.get('kraw')]+[np.array([(-120, -60), (120, -60), (120, 60), (-120, 60)], float)]); q = np.unique(np.round(q[(np.abs(np.abs(q[:, 0])-120) < 1e-6) | (np.abs(np.abs(q[:, 1])-60) < 1e-6)], 6), axis=0)      # te same wierzchołki co na brzegu terenu: bez szpar
+    l = LineString(np.array(OBSZAR.exterior.coords)[::-1]); B = q[np.argsort(shapely.line_locate_point(l, shapely.points(q)))]; B = np.vstack([B, B[:1]]); z = h(B[:, 0], B[:, 1])-H0-.02; w = B/np.maximum(np.abs(B[:, :1])/120, np.abs(B[:, 1:])/60); ring = [(B, z), (w*[1+14/120, 1+14/60], z*.4-.6), (w*[1+280/120, 1+280/60], z*0-1.2)]; n = len(B); i = np.arange(n-1)
     P = np.vstack([np.stack([a[:, 0], b, -a[:, 1]], 1) for a, b in ring]); T = np.vstack([np.vstack([np.stack([k*n+i, k*n+i+1, k*n+n+i+1], 1), np.stack([k*n+i, k*n+n+i+1, k*n+n+i], 1)]) for k in (0, 1)]); cz.append(dict(mat='trawa', p=P, uv=P[:, [0, 2]]/3., uv2=np.full((len(P), 2), [5/2048, 5/1024]), c=np.tile([222, 236, 208, 255], (len(P), 1)), t=T, dal=True))
     # --- sąsiednie budynki
     for b in O['budynki']:
@@ -126,10 +135,11 @@ def otoczenie(zb, zrodla):
         if 'kalenica' not in b: zb.wielokat(u0, p, z1, b['dach'], G, 'pomiar', skala=maty[b['dach']].get('skala', (2, 2)))
     # --- drzewa i krzewy z NMPT, gatunek z barwy korony
     d, x0, y0, c = nmpt; E, N = np.meshgrid(x0+np.arange(d.shape[1])*c, y0+np.arange(d.shape[0])*c); w = gaussian_filter(d-odczyt(nmt, E, N), 1.2); f = lambda g: shapely.contains_xy(g, E.ravel(), N.ravel()).reshape(E.shape); bud = f(unary_union(list(obr.values())+list(sas.values())).buffer(1.4)); G = 'otoczenie_zielen'
+    bz = O.get('bez_zieleni', {}); nie = f(unary_union([Polygon(q) for q in bz.get('obrysy', [])]+[shapely.Point(*q).buffer(1.3) for q in bz.get('punkty', [])])); bud |= nie
     popr = {(a, b): t for a, b, t in O.get('gatunki', [])}; bliski = lambda e, n, r: next((t for (a, b), t in popr.items() if np.hypot(a-e, b-n) < r), None)
     for k, (e, n, t) in enumerate(zip(*(a[(w == maximum_filter(w, 9)) & (w > 3.2) & ~bud] for a in (E, N, w)))):
         g = bliski(e, n, 2.2) or _gatunek(_barwa(ort, e, n)); t = min(float(t), 20.); _drzewo(zb, u0, (e, n), float(h(e, n)), k*47 % 360, 'pomiar', t, min(max(t*(.19 if g == 'swierk' else .27), 1.3), 3.9), g, k)
-    w = gaussian_filter(d-odczyt(nmt, E, N), .6); pas = f(unary_union([tw.buffer(.3)]+[p for p in sas.values()]).union(unary_union(list(obr.values())).buffer(.55)))
+    w = gaussian_filter(d-odczyt(nmt, E, N), .6); pas = f(unary_union([tw.buffer(.3)]+[p for p in sas.values()]).union(unary_union(list(obr.values())).buffer(.55))) | nie
     for k, (e, n, t) in enumerate(zip(*(a[(w == maximum_filter(w, 3)) & (w > .6) & (w <= 3.2) & ~pas] for a in (E, N, w)))):
         g = _gatunek(_barwa(ort, e, n, .6)); t = float(t)*1.15; r = min(max(t*.5, .45), 1.1); g = {'rude': 'zolty'}.get(g, g); zb.element('krzak', u0, (e, n), float(h(e, n))-.05, k*67 % 360, 'pomiar', G, skala=(r/.5, t, r/.5), kol=g, ziarno=k % 2)
     rng = np.random.default_rng(11)                                    # drzewa poza zmierzonym obszarem: umowne tło

@@ -34,6 +34,16 @@ w południowo‑zachodnim narożniku. Okna A powtarzają się co 3,00 m od `y = 
 * A, parter: strefa komunikacji do `x ≈ 6,2`, sale od `x ≈ 6,35`.
 * B: ściana 0,45 · hol 5,2 · pas zabudowy ok. 1,1 · sale północne 5,4 (W4 bez pasa: 6,5).
 
+## Wejście główne
+
+Pozycję kamery w trzech klatkach filmu (1,05 s, 2,60 s i 3,05 s) wyliczono z siatki okien elewacji, a potem z tych klatek
+wymiary tego, co stoi przed ścianą. Panorama sprzed wejścia daje te same wartości z różnicą do ok. 0,3 m.
+
+* Podest i daszek: `x` od 12,5 do 22,1, szerokość 6,0 m, oś na `y = 60,6`. Spód daszku na wysokości 39,97, góra 40,35.
+* Słupki: cztery pary, 2,3 m od osi, co ok. 3,1 m.
+* Balustrada z siatki przy samej krawędzi daszku: 4,6 × 0,9 m.
+* Maszty: `x = 22,3`, pierwsze na `y = 57,2` i `y = 64,0`, wysokość ok. 4 m, poprzeczka 2,65 m nad ziemią.
+
 ## Skąd wiadomo, gdzie leżą sale
 
 | sala | położenie | na czym oparte |

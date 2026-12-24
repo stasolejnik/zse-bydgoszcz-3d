@@ -75,7 +75,7 @@
     "elewacja": {"typ": "tynk_gruby", "kolor": "#d2c3b4", "skala": [3, 3]},
     "elewacja_szczyt": {"typ": "tynk_gruby", "kolor": "#bdb09a", "skala": [3, 3]},
     "el_pilaster": {"typ": "tynk_gruby", "kolor": "#dfdbd2", "skala": [3, 3]},
-    "el_panel": {"typ": "tynk_gruby", "kolor": "#d0b5a4", "skala": [3, 3]},
+    "el_panel": {"typ": "tynk_gruby", "kolor": "#d2bdb0", "skala": [3, 3]},
     "el_cokol": {"typ": "beton", "kolor": "#8d877d", "skala": [3, 3]},
     "el_krem": {"typ": "tynk_gruby", "kolor": "#eadfb4", "skala": [3, 3]},
     "el_int_panel": {"typ": "tynk_gruby", "kolor": "#e0bf73", "skala": [3, 3]},

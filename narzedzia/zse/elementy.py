@@ -185,11 +185,8 @@ def balustrada(L, dh=0.0, typ='szkolna', h=1.05, prety=.13):
         for k in range(1, 5): pas(.115+k*.17, .127+k*.17, -.006, .006, pr)
         for x in np.linspace(.03, L-.03, max(2, int(L/1.1)+1)): s.walec((x, y(x), 0), (x, y(x)+h-.05, 0), .02, pr, 8, denka=(False, False))
     elif typ == 'daszek':
-        for x in np.linspace(.02, L-.02, max(2, int(L/1.5)+1)): s.pudelko(x-.02, x+.02, y(x), y(x)+h, -.02, .02, pr)
-        n = int(L/.11); 
-        for k in range(n):
-            x0 = k*L/n; x1 = x0+L/n
-            for a, b in ((x0, x1), (x1, x0)): s.czworokat([(a-.004, .11, 0), (a+.004, .11, 0), (b+.004, h-.08, 0), (b-.004, h-.08, 0)], pr, dwustronny=True)
+        for x in np.linspace(.02, L-.02, max(2, int(L/4)+1)): s.pudelko(x-.02, x+.02, y(x), y(x)+h, -.02, .02, pr)
+        s.czworokat([(0, .1, 0), (L, .1, 0), (L, h-.06, 0), (0, h-.06, 0)], None, 'siatka', [(0, 0), (L, 0), (L, (h-.16)/2), (0, (h-.16)/2)])
     else:
         for x in np.linspace(.02, L-.02, max(2, int(L/1.2)+1)): s.pudelko(x-.018, x+.018, y(x), y(x)+h-.06, -.018, .018, pr, 'dg')
         n = max(1, int(L/prety))

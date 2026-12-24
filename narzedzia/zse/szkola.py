@@ -59,20 +59,27 @@ def globus(r=.17):
 
 # ------------------------------------------------------------------ wejście główne
 @element('daszek_wejscia')
-def daszek_wejscia(w=6.0, d=9.1, h=2.12, gr=.38):
+def daszek_wejscia(w=6.0, d=9.55, h=2.12, gr=.38):
     """daszek nad wejściem: tył przy ścianie (z=0), y=0 to posadzka; kremowa fascja, słupki, siatka i tablice"""
-    s = Siatka(); zo, sp, W = '#eadfa9|0.7', '#e3d08c|0.7', w/2; H = h+gr
+    s = Siatka(); zo, sp, W = '#f4edc0|0.7', '#e3d3a5|0.7', w/2; H = h+gr
     s.pudelko(-W, W, h, H, 0, d, zo, 'dgt'); s.czworokat([(-W, h, 0), (W, h, 0), (W, h, d), (-W, h, d)], sp); s.czworokat([(-W, H, d), (W, H, d), (W, H, 0), (-W, H, 0)], '#8b8985|0.9')
     s.pudelko(-W-.05, W+.05, H-.02, H+.04, d-.02, d+.05, BRAZ); [s.pudelko(x, x+.07, H-.02, H+.04, 0, d, BRAZ) for x in (-W-.05, W-.02)]
-    for x in (-2.55, 2.55):
-        for z in (d-.55, d*.66, d*.38, d*.12): s.walec((x, 0, z), (x, h, z), .055, BRAZ, 10, denka=(False, False)); s.walec((x, 0, z), (x, .012, z), .09, BRAZ, 10)
+    for x in (-2.28, 2.28):
+        for z, r in ((d-.13, .07), (d*.67, .057), (d*.33, .057), (.32, .057)): s.walec((x, 0, z), (x, h, z), r, BRAZ, 10, denka=(False, False)); s.walec((x, 0, z), (x, .012, z), r+.035, BRAZ, 10)
     for x in (-1.3, 1.3):
         for z in (d*.12, d*.37, d*.62, d*.87): s.toczone([(.04, h-.11), (.13, h-.085), (.17, h-.03), (.17, h)], 'lampa', 14, c=(x, 0, z))
-    zb, b = d-.75, 2.35                                                # siatkowa balustrada na daszku
-    s.wstaw(balustrada(2*b, typ='daszek', h=1.0), -b, H, zb); [s.wstaw(balustrada(zb-.1, typ='daszek', h=1.0), x, H, zb, 90) for x in (-b, b)]
-    for x, y, t in ((-1.2, .55, 'TECHNIKUM ELEKTRONICZNE\nw BYDGOSZCZY'), (-.02, .71, 'ZESPÓŁ SZKÓŁ ELEKTRONICZNYCH\nim. WOJSKA POLSKIEGO\nw BYDGOSZCZY'), (1.14, .58, 'BRANŻOWA SZKOŁA I stopnia nr 7\nELEKTRONICZNA\nw BYDGOSZCZY')):
-        s.pudelko(x-.41, x+.41, H+y, H+y+.26, zb+.02, zb+.035, '#8f1c20|0.5', 'f'); s.obraz(x-.41, x+.41, H+y, H+y+.26, zb+.036, SZYLDY.czerwona(t))
-    s.obraz(-W+.32, -W+.94, h+.09, h+.28, d+.004, SZYLDY.obiekt()); return s
+    zb, b = d-.06, 2.28                                                # siatkowa balustrada przy krawędzi daszku
+    s.wstaw(balustrada(2*b, typ='daszek', h=.9), -b, H, zb); [s.wstaw(balustrada(zb-.1, typ='daszek', h=.9), x, H, zb, 90) for x in (-b, b)]
+    for x, y, t in ((-1.17, .455, 'TECHNIKUM ELEKTRONICZNE\nw BYDGOSZCZY'), (-.03, .592, 'ZESPÓŁ SZKÓŁ ELEKTRONICZNYCH\nim. WOJSKA POLSKIEGO\nw BYDGOSZCZY'), (1.12, .464, 'BRANŻOWA SZKOŁA I stopnia nr 7\nELEKTRONICZNA\nw BYDGOSZCZY')):
+        s.pudelko(x-.405, x+.405, H+y, H+y+.253, zb+.02, zb+.035, '#8f1c20|0.5', 'f'); s.obraz(x-.405, x+.405, H+y, H+y+.253, zb+.036, SZYLDY.czerwona(t))
+    s.obraz(-W+.24, -W+.88, h+.11, h+.3, d+.004, SZYLDY.obiekt()); return s
+
+@element('maszty')
+def maszty(n=3, odstep=.85, h=4.0, hp=2.65, strona=1):
+    """rząd stalowych masztów flagowych wzdłuż x·strona, z dwiema poprzeczkami i zastrzałami do tyłu; x=0 to pierwszy maszt"""
+    s = Siatka(); X = [strona*i*odstep for i in range(n)]
+    for x in X: s.walec((x, -.3, 0), (x, h, 0), .027, BRAZ, 8); s.walec((x, 1.55, 0), (x, -.1, -.72), .017, BRAZ, 6, denka=(False, False))
+    [s.walec((min(X), y, 0), (max(X), y, 0), .02, BRAZ, 6) for y in (.42, hp)]; return s
 
 @element('stojak_rowerowy')
 def stojak_rowerowy(n=5, odstep=.95):

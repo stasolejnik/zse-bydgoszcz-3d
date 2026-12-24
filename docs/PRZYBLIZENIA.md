@@ -7,7 +7,7 @@ Każda sala ma swoją podstawę i źródła w [wykazie sal](SALE.md), a linki do
 
 * Obrysy budynków z EGiB, bez uproszczeń.
 * Wysokości dachów, attyk i terenu z LiDAR: dokładność ok. 0,1 m.
-* Położenie drzew i krzewów, ich wysokość oraz szerokość korony. Kształt korony jest jednym z kilku wzorów.
+* Położenie drzew i krzewów, ich wysokość oraz szerokość korony. Kształt korony jest jednym z kilku wzorów. Daszki, murki i pojemniki, które w LiDAR wyglądały jak rośliny, usunięto po sprawdzeniu na ortofotomapie.
 * Obrysy i wysokości sąsiednich budynków w granicach 240 × 120 m.
 
 ## Odtworzone ze zdjęć (`zdjecia`)
@@ -20,9 +20,12 @@ Każda sala ma swoją podstawę i źródła w [wykazie sal](SALE.md), a linki do
 * Gdy zdjęcia z różnych lat pokazują co innego, model trzyma się nowszych. Na przykład pracownia PC3 ma kremowe ściany, a w 2021 r. były żółtozielone.
 * Dawna sala gimnastyczna: wymiary z EGiB i LiDAR, kratownice, galeria i drabinki ze zdjęć (błąd do ok. 0,2 m).
 * Napis i okna na szczycie budynku A oraz okna internatu od strony boiska: położenie obliczone ze zdjęć (błąd do ok. 0,2 m).
+* Wejście główne: podest, daszek, słupki i balustrada obliczone z trzech klatek filmu (błąd do ok. 0,3 m). Krzewy obok: miejsce z ortofotomapy i LiDAR, wygląd z filmu.
+* Maszty przy wejściu: miejsce i wysokość z filmu, liczba i rozstaw z panoramy.
+* Drewniany płot od wschodu: przebieg z ortofotomapy, wygląd z panoramy.
 * Piłkochwyty, murek i schodki w ogródku: położenie i wysokość z LiDAR, wygląd ze zdjęć.
 * Pasy z czerwonej kostki na dziedzińcu: z ortofotomapy; część linii między samochodami uzupełniono w równych odstępach.
-* Oczko wodne: kształt i miejsce ze zdjęć; liczba, kolory i ruch ryb są umowne.
+* Oczko wodne: kształt i miejsce ze zdjęć. Trzy ryby: liczbę podała osoba znająca szkołę, ich kolory i ruch są umowne.
 * Boiska, parkingi, ścieżki, ławki i lampy: położenie z ortofotomapy (błąd do ok. 0,3 m).
 * Samochody: miejsca i kolory z ortofotomapy, bez marek i numerów rejestracyjnych.
 * Kanały i centrale na dachu hali oraz panele na dachu B: układ z ortofotomapy, wysokość z LiDAR.
