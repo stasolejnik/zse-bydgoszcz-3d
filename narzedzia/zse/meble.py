@@ -290,11 +290,12 @@ def automat(kol='#9e1f24|0.4', h=1.83, w=.85, typ='przekaski'):
 @element('roslina')
 def roslina(h=1.4, r=.45, typ='wysoka', ziarno=0):
     s = Siatka(); g = np.random.default_rng(ziarno+3); d = min(.17, h*.14); s.toczone([(d*.75, 0), (d, d*1.7)], ['doniczka', 'bialy', 'braz'][ziarno % 3], 12); s.walec((0, d*1.55, 0), (0, d*1.6, 0), d*.95, 'ziemia', 12); y0 = d*1.6
-    n = 16 if typ == 'wysoka' else 12
-    for i in range(n):
-        a = i*2.4+g.uniform(-.2, .2); t = (i+1)/n; b = y0+(h-y0)*t*.55 if typ == 'wysoka' else y0; L = r*g.uniform(.7, 1.1); e = min(h, b+(h-y0)*.42); k = ['lisc', 'lisc2'][i % 2]; w = .05*(1+h*.35); c, q = math.cos(a), math.sin(a); p0 = np.array([0, b, 0]); p1 = np.array([c*L*.55, e, q*L*.55]); p2 = np.array([c*L, e-.12*h, q*L]); sz = np.array([-q, 0, c])*w
-        s.czworokat([p0-sz*.3, p0+sz*.3, p1+sz, p1-sz], k, dwustronny=True); s.czworokat([p1-sz, p1+sz, p2+sz*.15, p2-sz*.15], k, dwustronny=True)
-    if typ == 'wysoka': s.walec((0, y0, 0), (0, y0+(h-y0)*.6, 0), .012, 'braz', 5)
+    from .przyroda import lisc
+    if typ == 'wysoka':                                                # pęd z rozetami długich, przewieszonych liści
+        s.walec((0, y0, 0), (.03, y0+(h-y0)*.62, .02), .013, 'braz', 6)
+        for i in range(44): t = (i+.5)/44; lisc(s, (.03*t, y0+(h-y0)*(.06+.56*t), .02*t), i*2.399+g.uniform(-.25, .25), r*g.uniform(.95, 1.45)*(1.15-.35*t), r*g.uniform(.055, .085), 38+38*t+g.uniform(-9, 9), g.uniform(75, 125), ['lisc', 'lisc2', '#2c5426|0.45'][i % 3], 5)
+    else:                                                              # niska kępa szerszych liści
+        for i in range(30): t = (i+.5)/30; k = i*2.399+g.uniform(-.3, .3); lisc(s, (.35*d*math.cos(k), y0, .35*d*math.sin(k)), k, (h-y0)*g.uniform(.75, 1.15)+r*.35, r*g.uniform(.09, .16), 82-46*t+g.uniform(-8, 8), g.uniform(70, 115), ['lisc', 'lisc2', '#3d6b2f|0.5'][i % 3], 4)
     return s
 @element('sztaluga')
 def sztaluga(nr=0):

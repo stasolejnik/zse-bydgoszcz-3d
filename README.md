@@ -26,14 +26,16 @@ Drzwi otwierają się same. Na wolniejszym sprzęcie strona sama zmniejsza ostro
 * `model/kolizje.glb`: uproszczona siatka kolizji.
 * `model/swiatlo.png`: wypalone światło dla drugiego zestawu UV (sRGB, wartość 1 odpowiada jasności 1,8). Zawiera też słońce wpadające przez okna.
 * `model/wersja.json`: skróty plików modelu; dzięki nim przeglądarka nie łączy starych plików z nowymi.
+* Pozostałe pliki w `model/` są potrzebne tylko przeglądarce.
 * `dane/`: opis każdej kondygnacji w JSON. Tu poprawia się sale, drzwi i meble. Teren, boiska, drzewa i dachy: `dane/otoczenie.json`.
 * `narzedzia/`: generator w Pythonie. `web/`: przeglądarka.
 
 Jak użyć modelu w Godot, Unity, Unreal i Blenderze: [docs/SILNIKI.md](docs/SILNIKI.md).
 
-Przebudowa modelu wymaga pakietu z danymi GUGiK (katalogi `02_mapy` i `05_dane`):
+Przebudowa modelu wymaga pakietu z danymi GUGiK (katalogi `02_mapy` i `05_dane`) oraz g++ z biblioteką Embree. Na czterech rdzeniach trwa ok. 30 minut:
 
 ```bash
+sudo apt install g++ libembree-dev
 pip install -r narzedzia/requirements.txt
 cd narzedzia && python -m zse.eksport ŚCIEŻKA_DO_PAKIETU
 python -m zse.dokumentacja ŚCIEŻKA_DO_PAKIETU   # wykaz sal i źródeł (wymaga też 03_panoramy/indeks.json)

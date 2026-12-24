@@ -6,7 +6,7 @@
   "sufit": 15.2,
   "pomieszczenia": [
     {"id": "B_klatka", "nazwa": "Klatka główna", "obrys": [[35.5, 0.62], [39.55, 5.65]], "styl": "klatka", "warstwa": "zdjecia", "zrodla": ["pano:02", "pano:22", "pano:30", "film:7-13s"], "z1": 51.2, "bryly": [{"obrys": [35.5, 0.62, 38.5, 0.97], "z": [37.6, 39.62], "mat": "w_klatka", "gora": "parapet_wewn", "bez": "Sd"}], "wyposazenie": [{"typ": "porecz_scienna", "p": [35.5, 5.65], "h_": 36.08, "L": 3.0, "dh": 1.85}, {"typ": "kwietnik", "p": [37.1, 0.8], "h_": 39.64, "h": 0.34, "ziarno": 2}, {"typ": "kwietnik", "p": [37.75, 0.8], "obrot": 70, "h_": 39.64, "h": 0.44000000000000006, "ziarno": 3}, {"typ": "kwietnik", "p": [38.3, 0.8], "obrot": 140, "h_": 39.64, "h": 0.34, "ziarno": 4}, {"typ": "szyld", "p": [38.72, 5.65], "h_": 39.35, "w": 0.24, "h": 0.33, "wzor": "plakat", "arg": 0, "ramka": "alu"}, {"typ": "szyld", "p": [39.05, 5.65], "h_": 39.35, "w": 0.24, "h": 0.33, "wzor": "plakat", "arg": 1, "ramka": "alu"}, {"typ": "szyld", "p": [39.38, 5.65], "h_": 39.35, "w": 0.24, "h": 0.33, "wzor": "plakat", "arg": 2, "ramka": "alu"}]},
-    {"id": "B_klatka_zach", "nazwa": "Klatka zachodnia", "obrys": [[0.45, 0.45], [5.4, 3.95]], "styl": "klatka", "warstwa": "zdjecia", "zrodla": ["film:36-38s"], "z1": 49.6, "uwagi": "Kierunek biegów z filmu, liczba stopni i dolne kondygnacje umowne."}
+    {"id": "B_klatka_zach", "nazwa": "Klatka zachodnia", "obrys": [[0.45, 0.45], [5.4, 3.95]], "styl": "klatka", "warstwa": "zdjecia", "zrodla": ["film:36-38s"], "z1": 49.6, "lampy_typ": "swietlowka", "lampy": [[2.9, 2.2]], "uwagi": "Kierunek biegów z filmu, liczba stopni i dolne kondygnacje umowne."}
   ],
   "przejscia": [
     {"p": [39.75, 3.15], "szer": 4.5, "wys": 2.9, "prog": 1.85, "warstwa": "zdjecia", "na_zewnatrz": true},

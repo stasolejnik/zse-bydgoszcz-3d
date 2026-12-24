@@ -9,7 +9,7 @@ from scipy.ndimage import maximum_filter, gaussian_filter
 from .rdzen import wczytaj, Uklad, triangulacja, H0
 from .model import GOTOWE
 
-OBSZAR = box(-120, -60, 120, 60); PX = 2048/240; SLONCE = (-.4, -.7)      # przesunięcie ku słońcu [E, N] na 1 m wysokości (to samo światło co w przeglądarce)
+OBSZAR = box(-120, -60, 120, 60); PX = 2048/240; SLONCE = (-.4, -.7)      # przesunięcie ku słońcu [E, N] na 1 m wysokości: mapa cieni w pliku modelu, dla silników gier
 
 def raster(plik):
     with open(plik) as f: L = f.read().split('\n')
@@ -20,6 +20,10 @@ def raster(plik):
 def odczyt(r, e, n):
     d, x0, y0, c = r; x = np.clip((np.asarray(e)-x0)/c, 0, d.shape[1]-1.001); y = np.clip((np.asarray(n)-y0)/c, 0, d.shape[0]-1.001); i, j = x.astype(int), y.astype(int); u, v = x-i, y-j
     return d[j, i]*(1-u)*(1-v)+d[j, i+1]*u*(1-v)+d[j+1, i]*(1-u)*v+d[j+1, i+1]*u*v
+
+def normalne(h, e, n, d=.8):
+    """kierunki prostopadłe do terenu, wprost z modelu wysokości: gładkie także na granicy nawierzchni"""
+    a, b = np.clip(e+d, -120, 120), np.clip(e-d, -120, 120); c, f = np.clip(n+d, -60, 60), np.clip(n-d, -60, 60); N = np.stack([-(h(a, n)-h(b, n))/(a-b), np.ones(len(e)), (h(e, c)-h(e, f))/(c-f)], 1); return N/np.linalg.norm(N, axis=1)[:, None]
 
 def boisko_uklad(b):
     """układ boiska: x wzdłuż dłuższego boku, y w dół (na południe) od narożnika płn.-zach."""
@@ -61,6 +65,10 @@ def cienie(nmt, nmpt):
 def _barwa(ort, e, n, r=1.8):
     """średnia barwa oświetlonej części korony na ortofotomapie i jej jasność"""
     x, y = (e+120)/240*ort.shape[1], (60-n)/120*ort.shape[0]; d = r/240*ort.shape[1]; q = ort[max(0, int(y-d)):int(y+d)+1, max(0, int(x-d)):int(x+d)+1].reshape(-1, 3); j = q.sum(1); a, b = np.quantile(j, [.45, .92]); return q[(j >= a) & (j <= b)].mean(0)
+def _krzak(h, r):
+    """wzorzec krzewu najbliższy podanej wysokości i promieniowi oraz skala, która go do nich dopasowuje"""
+    H, R = min(((1., .5), (2., .95), (3.1, 1.15), (5., 1.35)), key=lambda q: abs(math.log(q[0]/h))+.5*abs(math.log(q[1]/r))); return dict(h=H, r=R, skala=(r/R, h/H, r/R))
+
 def _gatunek(k):
     """rodzaj korony z barwy na ortofotomapie"""
     r, g, b = np.maximum(k, 1); rg, bg = r/g, b/g
@@ -69,7 +77,7 @@ def _gatunek(k):
     return 'jasna' if bg < .70 else 'oliwka' if rg > .972 else 'zielen'
 def _drzewo(zb, u, p, z, kat, warstwa, h, r, kol, k):
     """jedno z kilku wzorcowych drzew dopasowane skalą do zmierzonej wysokości i szerokości"""
-    sw = kol == 'swierk'; H, R = (6., 1.7) if h < 8.5 and not sw else (12., 3.1) if not sw else (9., 1.9); q = r/R; zb.element('drzewo', u, p, z, kat, warstwa, 'otoczenie_zielen', skala=(q, h/H, q), h=H, r=R, typ='swierk' if sw else 'lisciaste', kol=kol, ziarno=k % 2)
+    sw = kol == 'swierk'; H, R = (6., 1.7) if h < 8.5 and not sw else (12., 3.1) if not sw else (9., 1.9) if h < 12 else (16., 3.3); q = r/R; zb.element('drzewo', u, p, z, kat, warstwa, 'otoczenie_zielen', skala=(q, h/H, q), h=H, r=R, typ='swierk' if sw else 'lisciaste', kol=kol, ziarno=k % 2)
 
 def _dach_dwuspadowy(zb, u, b, c, G, maty):
     """dach dwuspadowy na czworokącie: kalenica łączy środki krótszych boków"""
@@ -98,7 +106,7 @@ def otoczenie(zb, zrodla):
         else: uv = P/np.array(maty[m].get('skala', [2, 2]))*[1, -1]
         if m in ('trawa', 'teren_sucha'):                            # duże plamy bujnej i suchej trawy według barwy ortofotomapy
             k = suche[np.clip(((60-P[:, 1])*10).astype(int), 0, 1199), np.clip(((P[:, 0]+120)*10).astype(int), 0, 2399)]; s = np.clip((k[:, 0]/k[:, 1]-.93)/.2, 0, 1)[:, None]; c = np.hstack([(1-s)*[.84, .95, .80]+s*[1., .95, .82], np.ones((len(P), 1))]); c = np.round(np.clip(c, 0, 1)*255)
-        cz.append(dict(mat=m, p=np.stack([P[:, 0], h(P[:, 0], P[:, 1])-H0-.02, -P[:, 1]], 1), uv=uv, uv2=_mapa(P), c=c, t=T))
+        cz.append(dict(mat=m, p=np.stack([P[:, 0], h(P[:, 0], P[:, 1])-H0-.02, -P[:, 1]], 1), n=normalne(h, P[:, 0], P[:, 1]), uv=uv, uv2=_mapa(P), c=c, t=T))
     # --- obrzeża wycięć (podesty, schody): bez pustki pod trawnikiem, który leży wyżej od płytek
     V = np.vstack([c['p'] for c in cz]); V = np.unique(np.round(np.stack([V[:, 0], -V[:, 2]], 1), 6), axis=0); P = []; brzeg = szk.boundary
     for p in wyt:
@@ -120,8 +128,10 @@ def otoczenie(zb, zrodla):
     P = np.vstack(P); cz.append(dict(mat='teren_kraweznik', p=P, uv=np.vstack(U), uv2=_mapa(P*[1, 1, -1] @ np.array([[1, 0], [0, 0], [0, 1.]])), c=None, t=np.vstack(T), kraw=True))
     # --- pas wokół zmierzonego obszaru, żeby teren nie kończył się krawędzią
     q = np.vstack([c['p'][:, [0, 2]]*[1, -1] for c in cz if not c.get('kraw')]+[np.array([(-120, -60), (120, -60), (120, 60), (-120, 60)], float)]); q = np.unique(np.round(q[(np.abs(np.abs(q[:, 0])-120) < 1e-6) | (np.abs(np.abs(q[:, 1])-60) < 1e-6)], 6), axis=0)      # te same wierzchołki co na brzegu terenu: bez szpar
-    l = LineString(np.array(OBSZAR.exterior.coords)[::-1]); B = q[np.argsort(shapely.line_locate_point(l, shapely.points(q)))]; B = np.vstack([B, B[:1]]); z = h(B[:, 0], B[:, 1])-H0-.02; w = B/np.maximum(np.abs(B[:, :1])/120, np.abs(B[:, 1:])/60); ring = [(B, z), (w*[1+14/120, 1+14/60], z*.4-.6), (w*[1+280/120, 1+280/60], z*0-1.2)]; n = len(B); i = np.arange(n-1)
-    P = np.vstack([np.stack([a[:, 0], b, -a[:, 1]], 1) for a, b in ring]); T = np.vstack([np.vstack([np.stack([k*n+i, k*n+i+1, k*n+n+i+1], 1), np.stack([k*n+i, k*n+n+i+1, k*n+n+i], 1)]) for k in (0, 1)]); cz.append(dict(mat='trawa', p=P, uv=P[:, [0, 2]]/3., uv2=np.full((len(P), 2), [5/2048, 5/1024]), c=np.tile([222, 236, 208, 255], (len(P), 1)), t=T, dal=True))
+    l = LineString(np.array(OBSZAR.exterior.coords)[::-1]); B = q[np.argsort(shapely.line_locate_point(l, shapely.points(q)))]; B = np.vstack([B, B[:1]]); z = h(B[:, 0], B[:, 1])-H0-.02; w = B/np.maximum(np.abs(B[:, :1])/120, np.abs(B[:, 1:])/60); ring = []
+    for t in (0, 1.5, 4, 8, 13, 19, 26, 60, 280): f = min(t/26, 1); f = f*f*(3-2*f); ring.append((w*[1+t/120, 1+t/60] if t else B, z*(1-f)-1.2*f))
+    n = len(B); i = np.arange(n-1); P = np.vstack([np.stack([a[:, 0], b, -a[:, 1]], 1) for a, b in ring]); T = np.vstack([np.vstack([np.stack([k*n+i, k*n+i+1, k*n+n+i+1], 1), np.stack([k*n+i, k*n+n+i+1, k*n+n+i], 1)]) for k in range(len(ring)-1)])
+    N = np.zeros_like(P); f = np.cross(P[T[:, 1]]-P[T[:, 0]], P[T[:, 2]]-P[T[:, 0]]); f *= np.sign(f[:, 1:2]+1e-12); [np.add.at(N, T[:, k], f) for k in range(3)]; N /= np.maximum(np.linalg.norm(N, axis=1), 1e-9)[:, None]; N[:n] = normalne(h, B[:, 0], B[:, 1]); cz.append(dict(mat='trawa', p=P, n=N, uv=P[:, [0, 2]]/3., uv2=np.full((len(P), 2), [5/2048, 5/1024]), c=np.tile([222, 236, 208, 255], (len(P), 1)), t=T, dal=True))
     # --- sąsiednie budynki
     for b in O['budynki']:
         p = sas[b['id']]; z0, z1 = b['z']; c = np.array(p.exterior.coords)[::-1] if p.exterior.is_ccw else np.array(p.exterior.coords); G = 'otoczenie_budynki'
@@ -141,12 +151,13 @@ def otoczenie(zb, zrodla):
         g = bliski(e, n, 2.2) or _gatunek(_barwa(ort, e, n)); t = min(float(t), 20.); _drzewo(zb, u0, (e, n), float(h(e, n)), k*47 % 360, 'pomiar', t, min(max(t*(.19 if g == 'swierk' else .27), 1.3), 3.9), g, k)
     w = gaussian_filter(d-odczyt(nmt, E, N), .6); pas = f(unary_union([tw.buffer(.3)]+[p for p in sas.values()]).union(unary_union(list(obr.values())).buffer(.55))) | nie
     for k, (e, n, t) in enumerate(zip(*(a[(w == maximum_filter(w, 3)) & (w > .6) & (w <= 3.2) & ~pas] for a in (E, N, w)))):
-        g = _gatunek(_barwa(ort, e, n, .6)); t = float(t)*1.15; r = min(max(t*.5, .45), 1.1); g = {'rude': 'zolty'}.get(g, g); zb.element('krzak', u0, (e, n), float(h(e, n))-.05, k*67 % 360, 'pomiar', G, skala=(r/.5, t, r/.5), kol=g, ziarno=k % 2)
+        g = _gatunek(_barwa(ort, e, n, .6)); t = float(t)*1.15; r = min(max(t*.5, .45), 1.1); g = {'rude': 'zolty'}.get(g, g); zb.element('krzak', u0, (e, n), float(h(e, n))-.05, k*67 % 360, 'pomiar', G, **_krzak(t, r), kol=g, ziarno=k % 2)
     rng = np.random.default_rng(11)                                    # drzewa poza zmierzonym obszarem: umowne tło
     for k in range(120): a = rng.uniform(0, 2*math.pi); q = np.array([math.cos(a), math.sin(a)]); q /= max(abs(q[0])/120, abs(q[1])/60); q *= 1+rng.uniform(6, 75)/np.hypot(*q); t = float(rng.uniform(7, 16)); _drzewo(zb, u0, q, H0-1.2, float(rng.integers(360)), 'umowne', t, t*.27, ('zielen', 'oliwka', 'zielen', 'jasna', 'swierk')[k % 5], k)
     # --- samochody, ogrodzenia, drobne elementy, dachy
     G = 'otoczenie_wyposazenie'
     for e, n, az, kol, typ in O['samochody']:
+        if typ == 'hatch': typ = ('hatch', 'sedan', 'kompakt', 'hatch', 'sedan')[int(abs(e*7.3+n*3.1)) % 5]      # rodzaj nadwozia umowny
         if OBSZAR.contains(shapely.Point(e, n)): zb.element('samochod', u0, (e, n), float(h(e, n)), 180-az, 'zdjecia', G, kol=kol, typ=typ)
     for q in O['ploty']:
         l = LineString(q['linia']); dl = 5.0 if q['typ'] == 'pilkochwyt' else 2.5
@@ -165,9 +176,8 @@ def otoczenie(zb, zrodla):
         a, b = np.array(q['linia'], float); L = float(np.hypot(*(b-a))); n = max(1, round(L/6)); kat = math.degrees(math.atan2(*(b-a)[::-1]))
         for i in range(n): p = a+(b-a)*(i+.5)/n; zb.element('zywoplot', u0, p, float(h(*p))-.05, kat, 'pomiar', G, skala=(L/n/6, q['h'], q['w']), L=6., h=1., w=1., ziarno=i % 2)
     for q in O['elementy']:
-        k = {a: b for a, b in q.items() if a not in ('typ', 'p', 'az', 'rodzaj', 'z')}; k.update({'typ': q['rodzaj']} if 'rodzaj' in q else {}); sk = (k['r']/.5, k['h'], k['r']/.5) if q['typ'] == 'krzak' else None
-        if sk: del k['r'], k['h']
-        zb.element(q['typ'], u0, q['p'], q['z'] if 'z' in q else float(h(*q['p'])), 180-q['az'], 'zdjecia', 'otoczenie_zielen' if q['typ'] == 'krzak' else G, skala=sk, **k)
+        k = {a: b for a, b in q.items() if a not in ('typ', 'p', 'az', 'rodzaj', 'z')}; k.update({'typ': q['rodzaj']} if 'rodzaj' in q else {}); sk = _krzak(k.pop('h'), k.pop('r')) if q['typ'] == 'krzak' else {}
+        zb.element(q['typ'], u0, q['p'], q['z'] if 'z' in q else float(h(*q['p'])), 180-q['az'], 'zdjecia', 'otoczenie_zielen' if q['typ'] == 'krzak' else G, **sk, **k)
     for q in O['dachy']:
         k = {a: b for a, b in q.items() if a not in ('typ', 'p', 'z', 'kat')}; e, n = q['p']
         if 'linia' in k: s = [(round(a-e, 2), round(b-n, 2)) for a, b in k['linia']]; k['linia'] = tuple(s); L = np.array(LineString(q['linia']).segmentize(1.).coords)

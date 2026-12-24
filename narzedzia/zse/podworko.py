@@ -1,43 +1,11 @@
-"""Elementy otoczenia szkoły: samochody, ławki parkowe, latarnie, ogrodzenia, krzewy, wyposażenie dachów."""
+"""Elementy otoczenia szkoły: ławki parkowe, latarnie, ogrodzenia, krzewy, wyposażenie dachów."""
 import math
 import numpy as np
 from .siatka import Siatka, PALETA
-from .liscie import karta, bryla, kula_kierunkow, CIEN
+from .liscie import karta, rura, kula_kierunkow
 from .elementy import element
 
-OPONA, FELGA, SZYBA = '#1a1b1d|0.8', '#8d9195|0.4|0.5', '#1d242b|0.15'
-
-def _loft(s, st, kolory):
-    """powłoka z przekrojów st = [(z, [(x, y), …])] symetrycznych względem x = 0; kolory(i, j) = kolor pola między przekrojami i, i+1"""
-    for i in range(len(st)-1):
-        (za, A), (zb, B) = st[i], st[i+1]
-        for j in range(len(A)-1):
-            a, b, c, d = (*A[j], za), (*B[j], zb), (*B[j+1], zb), (*A[j+1], za); k = kolory(i, j)
-            s.czworokat([b, a, d, c], k); s.czworokat([(-a[0], a[1], a[2]), (-b[0], b[1], b[2]), (-c[0], c[1], c[2]), (-d[0], d[1], d[2])], k)
-    for (z, A), przod in ((st[0], False), (st[-1], True)):                           # zamknięcia z tyłu i z przodu
-        for j in range(len(A)-1):
-            q = [(-A[j][0], A[j][1], z), (A[j][0], A[j][1], z), (A[j+1][0], A[j+1][1], z), (-A[j+1][0], A[j+1][1], z)]; s.czworokat(q if przod else q[::-1], kolory(-1, j))
-
-@element('samochod')
-def samochod(kol='#8d9296', typ='hatch'):
-    """umowny samochód bez marki i numerów, przód na +z"""
-    s = Siatka(); kol += '|0.3|0.2'; d = {'suv': .16, 'van': .1}.get(typ, 0); P = lambda z, lo, pas, gora, hd, hp, hg: (z, [(hd, lo), (hp, pas+d*.6), (hg, gora+d), (0, gora+d+.02)])
-    tyl = {'kombi': [P(-2.22, .45, .80, .88, .74, .80, .62), P(-2.12, .28, .90, 1.02, .82, .86, .68), P(-1.95, .24, .92, 1.43, .84, .87, .60)], 'van': [P(-2.35, .4, .95, 1.72, .84, .92, .82), P(-2.25, .26, .95, 1.80, .86, .94, .84)]}.get(typ,
-           [P(-2.08, .45, .78, .86, .74, .80, .62), P(-1.96, .28, .90, 1.00, .82, .86, .68), P(-1.50, .24, .92, 1.40, .84, .87, .60)])
-    if typ == 'van': st = tyl+[P(.75, .24, .95, 1.80, .87, .94, .84), P(1.55, .24, .95, 1.08, .87, .93, .80), P(2.2, .28, .80, .86, .84, .90, .74), P(2.35, .38, .60, .66, .78, .84, .72)]
-    else: st = tyl+[P(-.85, .24, .92, 1.47, .84, .87, .60), P(.10, .24, .92, 1.46, .84, .87, .61), P(.98, .24, .90, .95, .84, .87, .74), P(1.72, .25, .78, .82, .83, .86, .70), P(2.00, .30, .62, .68, .80, .83, .68), P(2.10, .38, .54, .58, .74, .77, .66)]
-    g = [q[1][2][1]-d for q in st]
-    def k(i, j):
-        if i < 0 or j == 0: return kol
-        wys = min(g[i], g[i+1]), max(g[i], g[i+1])
-        if j == 1: return SZYBA if wys[1] > 1.2 and not (typ == 'van' and st[i+1][0] < .5) else kol
-        return kol if wys[0] > 1.3 or wys[1] < 1.2 else SZYBA
-    _loft(s, st, k); zp, zt = st[-1][0], st[0][0]; s.czworokat([(-.8, .24, zp-.1), (-.8, .24, zt+.1), (.8, .24, zt+.1), (.8, .24, zp-.1)][::-1], OPONA)
-    for z in (1.30, -1.28):
-        for x in (-1, 1): s.walec((x*.68, .31, z), (x*.885, .31, z), .31, OPONA, 12); s.walec((x*.885, .31, z), (x*.892, .31, z), .2, FELGA, 10)
-    y = .62+d*.6
-    for x in (-1, 1): s.pudelko(x*.42, x*.74, y-.02, y+.09, zp-.14, zp-.02, '#e8eef2|0.2', 't'); s.pudelko(x*.5, x*.78, y+.08, y+.2, zt+.0, zt+.1, '#a02226|0.3', 'f')
-    s.pudelko(-.36, .36, .42, .53, zp-.04, zp+.012, OPONA, 't'); s.pudelko(-.26, .26, .55, .66, zt-.012, zt+.03, '#dfe0de|0.5', 'f'); return s
+OPONA, SZYBA = '#1a1b1d|0.8', '#1d242b|0.15'
 
 @element('lawka_park')
 def lawka_park(w=1.8):
@@ -54,7 +22,7 @@ def latarnia(h=4.0, typ='kula'):
     if typ == 'kula': s.walec((0, 0, 0), (0, .5, 0), .07, k, 8); s.walec((0, .5, 0), (0, h-.3, 0), .04, k, 8); s.walec((0, h-.34, 0), (0, h-.28, 0), .1, k, 10); s.kula((0, h-.08, 0), .22, '#f3f1ea|0.35|0|0.35', 12, 8)
     elif typ == 'stozek': s.walec((0, 0, 0), (0, 1.05, 0), .065, k, 10); s.walec((0, 1.05, 0), (0, h-.36, 0), .04, k, 10); s.toczone([(.045, h-.40), (.09, h-.36), (.25, h-.12), (.28, h-.07)], '#e9e7df|0.4|0|0.3', 16); s.toczone([(.28, h-.07), (.29, h-.05), (.2, h-.01), (0, h)], k, 16)
     else:
-        s.walec((0, 0, 0), (0, h, 0), .085, k, 8, .05); s.rura([(0, h-.05, 0), (0, h+.35, .5), (0, h+.42, 1.3)], .035, k, 6); s.pudelko(-.13, .13, h+.38, h+.48, 1.1, 1.75, '#c9ccce|0.4|0.3'); s.pudelko(-.1, .1, h+.37, h+.38, 1.15, 1.7, '#eceadd|0.3')
+        s.walec((0, 0, 0), (0, h, 0), .085, k, 8, .05); s.rura([(0, h-.05, 0), (0, h+.35, .5), (0, h+.42, 1.3)], .035, k, 6); s.pudelko(-.13, .13, h+.38, h+.48, 1.1, 1.75, '#c9ccce|0.4|0.3'); s.pudelko(-.1, .1, h+.37, h+.38, 1.15, 1.7, '#eceadd|0.3|0|0.9')
     return s
 
 @element('ogrodzenie')
@@ -68,7 +36,8 @@ def ogrodzenie(L=2.5, h=1.5, typ='siatka', koniec=False, rama=False):
         for i in range(1, n): x = -L/2+i*L/n; s.pudelko(x-.009, x+.009, .06, h, -.009, .009, k, 'gd')
     elif typ == 'sztachety':
         for y in (.35, h-.35): s.pudelko(-L/2, L/2, y, y+.05, -.03, 0, k)
-        n = max(1, round(L/.14)); [s.pudelko(-L/2+(i+.5)*L/n-.05, -L/2+(i+.5)*L/n+.05, .08, h-.04*(i % 2), 0, .02, k, 'gd') for i in range(n)]
+        n = max(1, round(L/.14)); g = np.random.default_rng(5); K = [k, '#524236|0.85', '#42332a|0.85', '#4d3b2d|0.85', '#574a40|0.85']                 # deski różnie zwietrzałe
+        for i in range(n): x = -L/2+(i+.5)*L/n; s.pudelko(x-.05, x+.05, .08, h-.04*(i % 2), 0, .02, K[int(g.integers(len(K)))], 'gd')
     elif typ == 'zolty': [s.walec((-L/2, y, 0), (L/2, y, 0), .024, k, 6, denka=(False, False)) for y in (h*.5, h)]
     else:
         for y in (.05, h): s.walec((-L/2, y, 0), (L/2, y, 0), .045 if rama and y > 1 else .008 if typ == 'siatka' else .012, k, 6 if rama else 4, denka=(False, False))
@@ -77,18 +46,21 @@ def ogrodzenie(L=2.5, h=1.5, typ='siatka', koniec=False, rama=False):
 
 @element('krzak')
 def krzak(h=1.0, r=.5, kol='zielen', ziarno=0):
-    s = Siatka(); g = np.random.default_rng(ziarno+83)
+    """krzew ozdobny albo mały iglak: gałązki wychodzące ze środka ku powierzchni, w dwóch warstwach"""
+    s = Siatka(); g = np.random.default_rng(ziarno+83); b0 = (r/.5)**.5
     if kol in ('iglak', 'swierk'):
-        S = np.array([0, h*.25, 0]); m = 4
-        for i in range(m):
-            u = i/m; y = h*(.03+.90*u); R = r*(1-u)**.8; H = h*.42; n = 6; a = np.arange(n)*2*math.pi/n+i; P = np.array([(0, min(h, y+H), 0)]+[(R*.78*math.cos(q), y, R*.78*math.sin(q)) for q in a]); N = P-S; N /= np.linalg.norm(N, axis=1)[:, None]; s._d('paleta', P, N, np.tile(PALETA.uv(CIEN['swierk']+'|0.95'), (n+1, 1)), [(0, 1+(q+1) % n, 1+q) for q in range(n)])
-            for q in range(6-i): b = i*.5+q*2*math.pi/(6-i); w = np.array([math.cos(b), 0, math.sin(b)]); dl = max(.10*h, R*.62); n0 = w*H+np.array([0, R, 0]); karta(s, w*(R-dl*.8)+[0, y+H*.32, 0], n0/np.linalg.norm(n0), dl, 'swierk', g, S, -w*R+np.array([0, H, 0]), .12)
+        y = h*.03; f = 0; rura(s, [(0, -.05, 0), (0, h*.9, 0)], [.022*h, .006], 'kora_swierk', 5, (.6, .6))
+        while y < h*.95:
+            u = y/h; R = r*(1-u)**.8+.05
+            for i in range(7 if h < 1.5 else 9): f += .94+g.uniform(-.2, .2); w = np.array([math.cos(f), 0, math.sin(f)]); karta(s, np.array([0, y, 0]), w+[0, .15+.7*u, 0], np.array([0, 1., 0])+np.cross(w, [0, 1., 0])*g.uniform(-.8, .8), R*g.uniform(.95, 1.15), R*.8, 'swierk', g, np.array([0, y-h*.2, 0]), .72+.28*u, .6)
+            y += h*.085/(1 if h < 1.5 else 1.45)
         return s
-    S = np.array([0, h*.3, 0]); K = [(np.array([0, h*.5, 0]), r*.86, h*.44)]+[(np.array([r*.5*math.cos(a), h*.34, r*.5*math.sin(a)]), r*.55, h*.30) for a in g.uniform(0, 6.3, 2)]
-    for c, R, ry in K: bryla(s, c, R*.88, ry*.9, kol, g, S)
-    for i, (c, R, ry) in enumerate(K):
-        for d in kula_kierunkow(20 if i == 0 else 9, i):
-            if d[1] > -.75: karta(s, c+d*[R*.95, ry*.95, R*.95], d, r*.36*g.uniform(.85, 1.15), kol, g, S-[0, h*.2, 0], None, .35)
+    S = np.array([0, h*.12, 0]); C = np.array([0, h*.52, 0]); D = kula_kierunkow(9, ziarno*1.7)+g.normal(0, .25, (9, 3)); W = g.uniform(-.24, .20, 9)       # wypukłości i wcięcia korony
+    for i in range(5): a = i*2.5+g.uniform(-.4, .4); rura(s, [(0, -.05, 0), (r*.25*math.cos(a), h*.3, r*.25*math.sin(a)), (r*.55*math.cos(a), h*.68, r*.55*math.sin(a))], [.022, .015, .007], 'kora', 4, (.5, .75))
+    for war, n, q, b, j in ((0, 40, .52, .38*b0, .55), (1, 190, .82, .28*b0, 1.)):      # liście tej samej wielkości na każdym krzewie: większy ma ich więcej
+        for d in kula_kierunkow(int(n*r*h/.5/b0**2), war+ziarno):
+            if d[1] < -.72: continue
+            p = C+d*[r*q, h*.47*q, r*q]*g.uniform(.84, 1.04)*(1+(W*np.exp(6*(D @ d/np.linalg.norm(D, axis=1)-1))).sum()); v = d*.75+np.array([0, .55, 0])+g.normal(0, .28, 3); karta(s, p-v/np.linalg.norm(v)*b*.45, v, d+g.normal(0, .35, 3)+[0, .25, 0], b*g.uniform(.85, 1.15), b, kol, g, S, j*(.72+.28*np.clip(d[1]*.6+.55, 0, 1)), .62)
     return s
 
 @element('kontener')
@@ -98,7 +70,7 @@ def kontener(kol='#2c63ad'):
     return s
 
 @element('okno_sasiad')
-def okno_sasiad(w=1.2, h=1.4): s = Siatka(); s.pudelko(-w/2-.06, w/2+.06, -.06, h+.06, 0, .03, '#e9e8e2|0.6', 't'); s.pudelko(-w/2, -.03, 0, h, .03, .034, SZYBA, 'tlpgd'); s.pudelko(.03, w/2, 0, h, .03, .034, SZYBA, 'tlpgd'); return s
+def okno_sasiad(w=1.2, h=1.4): s = Siatka(); s.pudelko(-w/2-.06, w/2+.06, -.06, h+.06, 0, .03, '#e9e8e2|0.6', 't'); s.czworokat([(-w/2, 0, .032), (w/2, 0, .032), (w/2, h, .032), (-w/2, h, .032)], None, 'szklo_slepe', [(0, 0), (1, 0), (1, 1), (0, 1)]); s.pudelko(-.03, .03, 0, h, .03, .042, '#e9e8e2|0.6', 'tgd'); return s
 
 # ------------------------------------------------------------------ dachy
 @element('kominek')

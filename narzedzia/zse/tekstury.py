@@ -92,7 +92,7 @@ def tekstura(nazwa, m, px=512):
         for a, b, c in m['pasy']: img[(z >= a) & (z < b)] = hexrgb(c)
         for a, b, c in m['pasy'][1:]:                       # delikatna linia odcięcia farby
             img[np.abs(z - a) < 3.2/H*0.8] *= 0.93
-        n = szum(rng, H, W, 1.2, 6)*0.010 + szum(rng, H, W, 2.4)*0.012
+        n = szum(rng, H, W, 0.4, 40)*0.006 + szum(rng, H, W, 2.4)*0.003
         return (np.clip(img*(1 + n[..., None]), 0, 1)*255).round().astype(np.uint8)
     if t == 'boazeria':
         W, H = 480, 512; z = (H - .5 - np.arange(H))/H*3.2; x = (np.arange(W) + .5)/W*2.4; d = m['deska']; i = (x/d).astype(int); u = x/d - i
@@ -107,7 +107,7 @@ def tekstura(nazwa, m, px=512):
     if t == 'pcv':
         k2 = k+(hexrgb(m['kolor2'])-k)*.55; a = szum(rng, H, W, 0.7, 20); b = szum(rng, H, W, 0.5, 40); img = np.ones((H, W, 3))*k
         img = np.where((a > 0.9)[..., None], k2, img); img = np.where((b > 1.6)[..., None], np.minimum(k*1.035, 1), img)
-        img *= 1 + szum(rng, H, W, 2.2)[..., None]*0.010; return (np.clip(img, 0, 1)*255).round().astype(np.uint8)
+        img *= 1 + szum(rng, H, W, 2.2)[..., None]*0.004; return (np.clip(img, 0, 1)*255).round().astype(np.uint8)
     if t == 'wykladzina':
         n = szum(rng, H, W, 0.2, 60)*0.10 + szum(rng, H, W, 1.5)*0.03; return (np.clip(k*(1 + n[..., None]), 0, 1)*255).round().astype(np.uint8)
     if t == 'lastryko':
@@ -134,7 +134,7 @@ def tekstura(nazwa, m, px=512):
         g = 0.02; f = (u < g) | (u > 1-g) | (v < g) | (v > 1-g); img[f] = np.minimum(k*1.03, 1); f2 = ((np.abs(u-g) < .008) | (np.abs(u-1+g) < .008) | (np.abs(v-g) < .008) | (np.abs(v-1+g) < .008)); img[f2] = k*0.78
         return (np.clip(img, 0, 1)*255).round().astype(np.uint8)
     if t in ('tynk', 'tynk_gruby', 'beton', 'papa', 'asfalt', 'trawa'):
-        a = {'tynk': (0.010, 0.010), 'tynk_gruby': (0.035, 0.022), 'beton': (0.03, 0.05), 'papa': (0.06, 0.035), 'asfalt': (0.085, 0.03), 'trawa': (0.17, 0.09)}[t]
+        a = {'tynk': (0.007, 0.003), 'tynk_gruby': (0.035, 0.022), 'beton': (0.03, 0.05), 'papa': (0.06, 0.035), 'asfalt': (0.085, 0.03), 'trawa': (0.17, 0.09)}[t]
         n = szum(rng, H, W, 0.5, 24)*a[0] + szum(rng, H, W, 2.2)*a[1]; img = k*(1 + n[..., None])
         if t == 'trawa': img = img*(1 + szum(rng, H, W, 1.6, 4)[..., None]*np.array([.06, .02, .05]))
         return (np.clip(img, 0, 1)*255).round().astype(np.uint8)
@@ -157,6 +157,34 @@ def siatka_drutowa(px=256, n=16):
     """kafel siatki ogrodzeniowej: skośne druty z kanałem alfa"""
     from PIL import Image
     y, x = np.mgrid[0:px, 0:px]*n/px; d = np.minimum(*(np.abs((v+.5) % 1-.5) for v in (x+y, x-y)))/math.sqrt(2)*px/n; a = np.clip(1.25-d, 0, 1); im = np.zeros((px, px, 4)); im[..., :3] = hexrgb('#5b675e'); im[..., 3] = a*.95; return Image.fromarray((im*255).round().astype(np.uint8), 'RGBA')
+
+def haft(px=512, k=3):
+    """haftowany tiul z kanałem alfa, 0,48 × 0,96 m: od dołu koronkowy brzeg (do 0,30), kwiaty (do 0,78) i gładka siatka"""
+    from PIL import Image, ImageDraw
+    f = px*k/.48; H = int(.96*f); im = Image.new('L', (px*k, H), 92); d = ImageDraw.Draw(im); g = np.random.default_rng(11)
+    def wsz(x, fn): [fn(x+o) for o in (-.48, 0, .48)]                 # wzór przechodzi przez bok kafla
+    def P(x, y): return x*f, H-y*f
+    def kolo(x, y, r, w): d.ellipse([*P(x-r, y+r), *P(x+r, y-r)], fill=w)
+    def kwiat(x, y, r, n=14, w=214, a0=0.):
+        def ry(X):
+            for i in range(n):
+                a = a0+2*math.pi*i/n; c, s = math.cos(a), math.sin(a); b = r*.62*math.pi/n*1.12; q = [(.26, 0), (.45, .7), (.72, 1.), (.92, .72), (1., 0), (.92, -.72), (.72, -1.), (.45, -.7)]; d.polygon([P(X+c*r*u-s*b*v, y+s*r*u+c*b*v) for u, v in q], fill=w)
+            kolo(X, y, r*.21, w); kolo(X, y, r*.10, 110)
+        wsz(x, ry)
+    def listek(x, y, a, l=.030, w=190):
+        def ry(X): c, s = math.cos(a), math.sin(a); d.polygon([P(X+c*l*u-s*l*v, y+s*l*u+c*l*v) for u, v in ((0, 0), (.35, .17), (.7, .15), (1, 0), (.7, -.15), (.35, -.17))], fill=w)
+        wsz(x, ry)
+    def lodyga(p, w=176): wsz(0, lambda X: d.line([P(X+x, y) for x, y in p], fill=w, width=int(.0022*f), joint='curve'))
+    for i, (y, xs) in enumerate(((.38, (.07, .235, .40)), (.54, (.15, .32, .475)), (.70, (.065, .225, .39)))):
+        for x in xs:
+            r = g.uniform(.036, .047); a = g.uniform(0, 6.28); yk = y+g.uniform(-.012, .012); kwiat(x, yk, r, 14, 214, a); b = g.uniform(-.5, .5); q = [(x+.055*math.sin(b+t*.9)*t*1.3, yk-r*.9-.045*t) for t in np.linspace(0, 1, 7)]; lodyga(q); listek(*q[3], 3.6+b, .026); listek(*q[4], -.5+b, .026)
+            for _ in range(3): xk, k2 = x+g.uniform(-.075, .075), y+g.uniform(-.07, .07); wsz(xk, lambda X: kolo(X, k2, .0032, 200))
+    lodyga([(x, .155+.022*math.sin(x/.48*4*math.pi)) for x in np.linspace(0, .48, 60)], 200)                      # girlanda nad brzegiem
+    for i in range(4): x = .06+i*.12; kwiat(x, .155+(.030 if i % 2 else -.028), .040, 16, 222, i*.4); [listek(x+.06, .155, a, .034, 204) for a in (.7, 2.4, 3.9, 5.5)]; kwiat(x+.06, .245, .019, 9, 200, i*.7)
+    for y, w in ((.066, 222), (.073, 206), (.292, 190)): wsz(0, lambda X: d.line([P(X-.01, y), P(X+.49, y)], fill=w, width=int(.0028*f)))
+    for i in range(16): x = (i+.5)*.03; kolo(x, .054, .0095, 224); kolo(x, .054, .0050, 14)
+    a = np.asarray(im, np.float32); y, x = np.mgrid[0:H, 0:px*k]; x = x/f; y = (H-1-y)/f; luk = .030-.022*np.abs(np.sin(x/.06*math.pi))**.7; a = np.where(y < luk, 0, np.where(y < luk+.012, 226, np.where((y < .046) & (a < 120), 150, a)))
+    a = a*(1+.05*np.sin(x*2*math.pi/.48*96)*np.sin(y*2*math.pi/.96*192)); im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).resize((px, 2*px), Image.LANCZOS); o = Image.new('RGBA', im.size, (247, 246, 241, 0)); o.putalpha(im); return o
 
 def boisko_szkolne(m, rng):
     """boiska na zewnątrz: linie według ortofotomapy; układ x wzdłuż boiska, y w dół, w ramce z pola „ramka”"""

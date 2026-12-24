@@ -8,7 +8,7 @@ from .elementy import REJESTR
 from .siatka import PALETA
 from .szyldy import SZYLDY
 from .liscie import atlas
-from . import tekstury, meble, przyroda, sport, zewn, internat, szkola, podworko, gimnastyczna, sale      # noqa: F401  (rejestrują swoje elementy)
+from . import tekstury, meble, przyroda, sport, zewn, internat, szkola, podworko, pojazdy, gimnastyczna, sale      # noqa: F401  (rejestrują swoje elementy)
 
 _PAM = {}; LISCIE = atlas()
 def siatka_elementu(e):

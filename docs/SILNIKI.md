@@ -13,7 +13,8 @@ Jednostka to metr, oś Y w górę, północ to −Z. Początek układu: E 434780
 * **Kolizje** są w osobnym pliku `kolizje.glb`. Ustaw go jako niewidoczną siatkę kolizji (`MeshCollider`, *Use Complex Collision As Simple*, `StaticBody3D` z kształtem *trimesh*).
 * **Światło**: ściany, podłogi i sufity mają drugi zestaw UV i mapę `swiatlo.png` (sRGB; biel = 1,8). Możesz jej użyć albo policzyć światło w silniku na tych samych UV.
 * **Teren** ma cienie w kanale *occlusion* (drugi zestaw UV).
-* **Liście** (`liscie`) używają przezroczystości progowej, dwustronnie.
+* **Firany** (`firana`) mają półprzezroczystą teksturę i materiał dwustronny.
+* **Liście** (`liscie`) używają przezroczystości progowej. Obie strony są już w siatce, więc materiał jest jednostronny.
 
 ## Import
 

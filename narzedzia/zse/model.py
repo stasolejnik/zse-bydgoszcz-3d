@@ -43,8 +43,15 @@ def przy_oknach(cz):
         if .65 < hp < 1.6 and not r.dane.get('bez_grzejnikow') and st.get('grzejnik', 'zeliwny'):
             zb.element('grzejnik', u, s+k.d*st.get('grzejnik_dx', 0), r.z0, kat, W, G, r.id, w=st.get('grzejnik_w', 1.5) if o['w'] > 2 else .9, h=.55 if hp > .8 else .4, typ=st.get('grzejnik', 'zeliwny'), kol=st.get('kolor_grzejnika', 'zeliwo'))
         st['zaslony'] = r.dane.get('zaslony', st.get('zaslony'))
-        if st.get('zaslony') and hp > .3 and o['z1']-r.z0 > 1.8: zb.element('zaslona', u, s, r.z0, kat, W, G, r.id, w=round(o['w'], 2), h=round(min(o['z1']-r.z0+.08, r.z1-r.z0-.05), 2), typ=st['zaslony'], dol=round(max(.05, hp+.02 if st['zaslony'] in ('zaluzje', 'wertikale', 'wertikale_zamkniete', 'rolety') else .12), 2))
+        if st.get('zaslony') and hp > .3 and o['z1']-r.z0 > 1.8: zb.element('zaslona', u, s, r.z0, kat, W, G, r.id, w=round(o['w'], 2), h=round(min(o['z1']-r.z0+.08, r.z1-r.z0-.05), 2), typ=st['zaslony'], dol=round(max(.05, hp+.02 if st['zaslony'].startswith(('zaluzje', 'wertikale', 'rolety')) else .12), 2))
 
+def prostokaty(poly, bok=1.2):
+    """obrys o prostych kątach pocięty na prostokąty, od największego"""
+    w = []; xs, ys = (sorted({round(float(v), 3) for v in q}) for q in zip(*poly.exterior.coords))
+    while True:
+        L = [q for i, a in enumerate(xs) for b in xs[i+1:] if b-a >= bok for j, c in enumerate(ys) for d in ys[j+1:] if d-c >= bok if (q := box(a, c, b, d)).difference(poly).area < .01]
+        if not L: return w
+        q = max(L, key=lambda q: q.area); w.append(q); poly = poly.difference(q.buffer(.001))
 def lampy(cz):
     zb, u = cz.zb, cz.u
     MOC = {'raster': 1.0, 'raster_poprzeczne': 1.0, 'led60': 1.0, 'kaseton_raster': .9, 'swietlowka': .8, 'liniowe': .9, 'kule': .9, 'kule_biale': 1.1, 'oczka': .22, 'plafon': .5, 'arena': 6.0, 'naswietlacz': 1.7}
@@ -53,7 +60,7 @@ def lampy(cz):
         if not typ and not lista: continue
         x0, y0, x1, y1 = r.poly.bounds; G = r.kond['grupa']; dl = (x1-x0) >= (y1-y0)
         if lista is None:                                              # siatka co ok. 2,4–3 m w każdym prostokącie obrysu
-            lista = []; pr = [r.poly] if r.poly.area > .82*(x1-x0)*(y1-y0) else [box(*r.dane['obrys'][0], *r.dane['obrys'][1])] + [box(min(w[0], w[2]), min(w[1], w[3]), max(w[0], w[2]), max(w[1], w[3])) for w in r.dane.get('wneki', []) if abs(w[2]-w[0]) > 1.2 and abs(w[3]-w[1]) > 1.2]
+            lista = []; pr = [r.poly] if r.poly.area > .82*(x1-x0)*(y1-y0) else prostokaty(r.poly) if len(r.dane['obrys']) > 2 else [box(*r.dane['obrys'][0], *r.dane['obrys'][1])] + [box(min(w[0], w[2]), min(w[1], w[3]), max(w[0], w[2]), max(w[1], w[3])) for w in r.dane.get('wneki', []) if abs(w[2]-w[0]) > 1.2 and abs(w[3]-w[1]) > 1.2]
             zaj = []
             for q in pr:
                 a0, b0, a1, b1 = q.bounds; kx, ky = {'raster': (2.6, 2.6), 'raster_poprzeczne': (2.6, 3.0), 'led60': (2.4, 3.0), 'kaseton_raster': (2.4, 2.4), 'liniowe': (2.4, 2.4), 'oczka': (1.6, 1.6), 'swietlowka': (2.6, 2.8), 'kule': (2.6, 2.6), 'kule_biale': (2.7, 3.2), 'plafon': (3, 3)}.get(typ, (2.6, 2.6))

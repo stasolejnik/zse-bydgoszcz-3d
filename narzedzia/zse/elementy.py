@@ -62,6 +62,9 @@ def oscieznica(w, h, gl, typ='sosnowe', z=0.0, tyl=None):
 def skrzydlo(w, h, typ='sosnowe', szyld=None, lewe=True, tyl=None):
     """skrzydło z osią w x=0; rozciąga się w stronę +x (lewe) lub -x; tyl = wygląd od strony sali"""
     s = Siatka(); q = 1 if lewe else -1; gr = .042; X = lambda a, b: (min(q*a, q*b), max(q*a, q*b)); P = lambda a, b, y0, y1, z0, z1, k, bez='': s.pudelko(*X(a, b), y0, y1, z0, z1, k, bez)
+    if typ != 'automatyczne':                                     # przylga: listwa na obwodzie zakrywa szczelinę między skrzydłem a ościeżnicą
+        kol = 'bialy' if typ.startswith('pcv') else '#26282b' if typ == 'przeszklone_czarne' else DRZWI[typ][0]
+        for a, b, y0, y1 in ((-.014, .02, .002, h+.014), (w-.02, w+.014, .002, h+.014), (.02, w-.02, h-.02, h+.014), (.02, w-.02, .002, .03)): P(a, b, y0, y1, -.013, .018, kol)
     if typ in ('pcv_przeszklone', 'pcv_szklone', 'przeszklone_czarne', 'automatyczne'):
         kol = 'bialy' if typ != 'przeszklone_czarne' else '#26282b'; f = .10; g2 = gr/2
         P(0, f, 0, h, -g2, g2, kol); P(w-f, w, 0, h, -g2, g2, kol); P(f, w-f, h-f, h, -g2, g2, kol, 'lp'); P(f, w-f, 0, .12, -g2, g2, kol, 'lp'); a, b = X(f, w-f)
@@ -140,10 +143,32 @@ def lampa(typ='raster', w=1.2, gl=.3, zwis=0.0):
     elif typ == 'arena': s.pudelko(-.45, .45, -.16, -.04, -.2, .2, '#d7d8d8', 'd'); s.czworokat([(-.43, -.16, -.18), (.43, -.16, -.18), (.43, -.16, .18), (-.43, -.16, .18)], 'lampa'); [s.walec((x, -.04, 0), (x, .25, 0), .008, 'stal', 5) for x in (-.4, .4)]
     return s
 
-ZASLONY = {'bordo': ('#6a2433|0.9', None), 'granat': ('#28385e|0.9', None), 'zielone': ('#27463a|0.9', None), 'ciemne': ('#3a3440|0.9', None), 'brazowe': ('#6b4a39|0.9', None), 'firana': (None, '#f3f1ea|0.95'), 'firana_pelna': ('#efece2|0.95', '#f3f1ea|0.95'), 'lambrekin': (None, '#f2f0e8|0.95'), 'zolte': ('#d9b45c|0.9', None), 'pomaranczowe': ('#d5863a|0.9', None)}
+# 0,1 na trzecim miejscu to znak dla przeglądarki, że tkanina przepuszcza światło
+ZASLONY = {'bordo': ('#6a2433|0.9|0.1', None), 'granat': ('#28385e|0.9|0.1', None), 'zielone': ('#27463a|0.9|0.1', None), 'ciemne': ('#3a3440|0.9|0.1', None), 'brazowe': ('#6b4a39|0.9|0.1', None), 'firana': (None, '#f3f1ea|0.95|0.1'), 'firana_pelna': ('#efece2|0.95|0.1', '#f3f1ea|0.95|0.1'), 'lambrekin': (None, '#f2f0e8|0.95|0.1'), 'zolte': ('#d9b45c|0.9|0.1', None), 'pomaranczowe': ('#d5863a|0.9|0.1', None)}
 def _fald(s, x0, x1, y0, y1, z, kol, a=.035, fale=None):
-    n = fale or max(3, int((x1-x0)/.055)); xs = np.linspace(x0, x1, n*2+1); zs = z+a*np.where(np.arange(n*2+1) % 2, 1, -1)*(.75+.25*np.sin(np.arange(n*2+1)*1.7))
-    for i in range(n*2): s.czworokat([(xs[i], y0, zs[i]), (xs[i+1], y0, zs[i+1]), (xs[i+1], y1, zs[i+1]*.4+z*.6), (xs[i], y1, zs[i]*.4+z*.6)], kol, dwustronny=True)
+    """tkanina w miękkich fałdach, u góry ściągnięta taśmą"""
+    n = fale or max(3, int((x1-x0)/.055)); m = 6 if n < 16 else 4; t = np.arange(n*m+1)/m; x = np.linspace(x0, x1, n*m+1); w = a*(.75+.25*np.sin(np.round(t*2)*1.7)); q = w*np.cos(2*np.pi*t); d = -w*np.sin(2*np.pi*t)*2*np.pi*n/(x1-x0)
+    N = np.stack([-d*.42, np.zeros_like(d), np.ones_like(d)], 1); N /= np.linalg.norm(N, axis=1)[:, None]; D = np.stack([x, np.full_like(x, y0), z+q], 1); G = np.stack([x, np.full_like(x, y1), z+q*.4], 1); k = len(x); P = np.vstack([D, G]); M = np.vstack([N, N]); uv = s._uv(P, kol); i = np.arange(k-1); T = np.vstack([np.stack([i, i+1, i+1+k], 1), np.stack([i, i+1+k, i+k], 1)])
+    s._d('paleta', P, M, uv, T); s._d('paleta', P, -M, uv, T[:, ::-1])
+def _tiul(s, x0, x1, y0, y1, z, wzor='kwiaty', a=.026, fala=.085, ziarno=3):
+    """przejrzysta firana w nierównych fałdach, u góry ściągnięta taśmą; wzór „kwiaty” (całość), „koronka” (tylko dołem) albo „gladka”"""
+    L = x1-x0; n = max(4, int(L/fala)); g = np.random.default_rng(ziarno); x = np.linspace(x0, x1, n*7+1); t = (x-x0)/fala; w = lambda k, p: np.sin(t*k+p); f = g.uniform(0, 6.28, 6)
+    fi = 2*np.pi*(t+.30*w(.9, f[0])+.13*w(2.3, f[1])); r = np.gradient(fi, t)/(2*np.pi); q = a*(.66+.30*w(.47, f[2]))*np.maximum(r, .45)**-.7*np.cos(fi)+a*.34*np.cos(2*np.pi*.43*t+.8*w(.31, f[5])+f[3]); q *= np.minimum(1, .034/np.abs(q).max()); d = np.gradient(q, x); u = np.concatenate([[0], np.cumsum(np.hypot(np.diff(x), np.diff(q)))])/.48; b = a*.35*w(.23, f[4]); H = y1-y0
+    R = [(0, .291), (.02, .293)] if wzor == 'gladka' else [(0, 0), (.30, .30)]; y = R[-1][0]; ile = dict(gladka=0, koronka=1).get(wzor, 9)       # (wysokość, miejsce na teksturze)
+    while ile and H-.06-y > .10: k = min(.48, H-.06-y); R += [(y, .30), (y+k, .30+k)]; y += k; ile -= 1
+    R += [(y, .82), (H-.06, .90), (H, .93)]; k = len(x); P, N, U, T = [], [], [], []
+    for h, v in R: m = np.interp(h, [0, H*.5, H-.06, H], [1.12, 1, .82, .42]); o = np.ones_like(x); M = np.stack([-d*m, 0*o, o], 1); P.append(np.stack([x, y0+h*o, z+q*m+b*(1-h/H)**2], 1)); N.append(M/np.linalg.norm(M, axis=1)[:, None]); U.append(np.stack([u, (1-v/.96)*o], 1))
+    i = np.arange(k-1)
+    for j in range(len(R)-1):
+        if R[j+1][0]-R[j][0] > 1e-6: A, B = j*k, (j+1)*k; T.append(np.vstack([np.stack([i+A, i+1+A, i+1+B], 1), np.stack([i+A, i+1+B, i+B], 1)]))
+    s._d('firana', np.vstack(P), np.vstack(N), np.vstack(U), np.vstack(T))
+PASY_OKIEN = {'wertikale': (.112, 28, 1, '#e4dabf|0.9|0.1'), 'wertikale_bez': (.112, 42, 1, '#f0dfb8|0.9|0.1'), 'wertikale_pom': (.088, 34, .55, '#d0592b|0.9|0.1'), 'wertikale_zamkniete': (.115, 9, 1, '#f0efe8|0.9|0.1')}      # odstęp pasów, skręcenie, zakryta część okna, kolor
+def _pasy(s, x0, x1, y0, y1, krok, kat, kol, ziarno):
+    """żaluzja pionowa: lekko wygięte pasy tkaniny szerokości 12,7 cm, każdy skręcony trochę inaczej"""
+    g = np.random.default_rng(ziarno); n = max(3, round((x1-x0)/krok)); b = (x1-x0)/n; t = np.array([-1, -.5, 0, .5, 1.])
+    for i in range(n):
+        a = math.radians(-kat+g.normal(0, 2+kat*.12)); c, q = math.cos(a), math.sin(a); u = .0635*t; v = .007*(1-t*t); m = np.stack([.22*t, np.zeros(5), np.ones(5)], 1); m /= np.linalg.norm(m, axis=1)[:, None]; X = x0+(i+.5)*b+u*c+v*q; Z = .075-u*q+v*c; N = np.stack([m[:, 0]*c+m[:, 2]*q, m[:, 1], -m[:, 0]*q+m[:, 2]*c], 1)
+        P = np.vstack([np.stack([X, np.full(5, y), Z], 1) for y in (y0, y1)]); k = np.arange(4); T = np.vstack([np.stack([k, k+1, k+6], 1), np.stack([k, k+6, k+5], 1)]); uv = s._uv(P, kol); s._d('paleta', P, np.vstack([N, N]), uv, T); s._d('paleta', P, -np.vstack([N, N]), uv, T[:, ::-1])
 @element('zaslona')
 def zaslona(w, h, typ='bordo', dol=.05):
     """zasłony na jedno okno: w szerokość okna, h wysokość nad podłogą górnej krawędzi (y=0 to podłoga)"""
@@ -152,23 +177,12 @@ def zaslona(w, h, typ='bordo', dol=.05):
         s.pudelko(-w/2, w/2, h-.04, h, .02, .06, '#d9cdb4')
         for k in range(int((h-dol)/.05)): y = h-.05-k*.05; s.czworokat([(-w/2, y-.028, .055), (w/2, y-.028, .055), (w/2, y, .028), (-w/2, y, .028)], '#dccfb2|0.6', dwustronny=True)
         return s
-    if typ in ('wertikale', 'wertikale_bez'):
-        s.pudelko(-w/2, w/2, h-.04, h, .02, .07, 'bialy'); n = int(w/.11)
-        for k in range(n): x = -w/2+(k+.5)*w/n; s.czworokat([(x-.045, dol, .025), (x+.03, dol, .07), (x+.03, h-.04, .07), (x-.045, h-.04, .025)], '#e4ddc9|0.8' if typ == 'wertikale' else '#f8e8c0|0.8', dwustronny=True)
-        return s
-    if typ == 'wertikale_pom':                                          # pomarańczowe pasy zsunięte na lewą połowę okna
-        s.pudelko(-w/2, w/2, h-.04, h, .02, .07, 'bialy'); n = max(4, int(w*.55/.085)); b = w*.55/n
-        for k in range(n): x = -w/2+(k+.5)*b; s.czworokat([(x-b*.62, dol, .03), (x+b*.58, dol, .06), (x+b*.58, h-.04, .06), (x-b*.62, h-.04, .03)], ['#cf5b2c|0.85', '#c9552a|0.85'][k % 2], dwustronny=True)
-        return s
-    if typ == 'wertikale_zamkniete':
-        s.pudelko(-w/2-.1, w/2+.1, h-.04, h, .02, .07, 'bialy'); n = int((w+.2)/.115); b = (w+.2)/n
-        for k in range(n): x = -w/2-.1+(k+.5)*b; s.czworokat([(x-b*.52, dol, .035), (x+b*.52, dol, .055), (x+b*.52, h-.04, .055), (x-b*.52, h-.04, .035)], '#efeee6|0.8', dwustronny=True)
-        return s
+    if typ in PASY_OKIEN: krok, kat, zakres, kol = PASY_OKIEN[typ]; o = .1 if typ == 'wertikale_zamkniete' else 0; s.pudelko(-w/2-o, w/2+o, h-.04, h, .035, .115, 'bialy'); _pasy(s, -w/2-o, -w/2-o+(w+2*o)*zakres, dol, h-.04, krok, kat, kol, int(w*100)); return s
     if typ == 'rolety':
         s.pudelko(-w/2, w/2, h-.07, h, .01, .08, 'bialy'); s.czworokat([(-w/2+.02, h-.75, .05), (w/2-.02, h-.75, .05), (w/2-.02, h-.06, .05), (-w/2+.02, h-.06, .05)], '#7fae62|0.85', dwustronny=True); return s
     z, f = ZASLONY[typ]; s.walec((-W, h+.03, .09), (W, h+.03, .09), .012, 'bialy', 6)
-    if typ == 'lambrekin': _fald(s, -W, W, h-.42, h+.02, .09, f, .02); return s
-    if f: _fald(s, -W, W, max(dol, h-1.75), h+.02, .055, f, .014, int(w/.07))
+    if typ == 'lambrekin': _tiul(s, -W, W, h-.42, h+.02, .07, 'koronka', .02); return s
+    if f: _tiul(s, -W, W, max(dol, h-1.75), h+.02, .055, 'gladka' if typ == 'firana_pelna' else 'koronka', .02)
     if z: b = w*.15; _fald(s, -W, -W+b, dol, h+.02, .11, z); _fald(s, W-b, W, dol, h+.02, .11, z)
     return s
 

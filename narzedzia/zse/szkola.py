@@ -2,7 +2,7 @@
 import math
 import numpy as np
 from .siatka import Siatka
-from .elementy import element, balustrada, _szyba
+from .elementy import element, balustrada, _szyba, _tiul
 from .meble import _monitor, _klaw, stol
 from .szyldy import SZYLDY, napis
 
@@ -99,12 +99,9 @@ def skrzydlo_przesuwne(w=1.0, h=2.1, szyna=2.1, kol='d:mahon', otwor=-1):
     """odsunięte skrzydło na ścianie obok przejścia i szyna z listwą; x=0 to krawędź przejścia, skrzydło po stronie +x"""
     s = Siatka(); q = -otwor; a, b = sorted((0, q*w)); s.pudelko(a, b, .015, h, .03, .07, kol); a, b = sorted((q*w, q*(w-szyna))); s.pudelko(a, b, h, h+.13, 0, .09, kol); x = q*.09; s.pudelko(x-.015, x+.015, .95, 1.2, .07, .085, 'alu'); return s
 @element('tiul')
-def tiul(L=15.0, h=2.2, fala=.16):
-    """długa przejrzysta firana z pasami u dołu; y=0 to dolna krawędź"""
-    s = Siatka(); n = int(L/fala); xs = np.linspace(-L/2, L/2, 2*n+1); g = np.random.default_rng(3); zs = .05+.03*np.where(np.arange(2*n+1) % 2, 1, -1)*g.uniform(.5, 1.2, 2*n+1); s.pudelko(-L/2, L/2, h, h+.03, .0, .08, 'bialy')
-    for y0, y1, k in ((0, .05, 'paleta'), (.05, .14, 'firana'), (.14, .18, 'paleta'), (.18, .26, 'firana'), (.26, .285, 'paleta'), (.285, h, 'firana')):
-        for i in range(2*n): s.czworokat([(xs[i], y0, zs[i]), (xs[i+1], y0, zs[i+1]), (xs[i+1], y1, zs[i+1]), (xs[i], y1, zs[i])], '#dcdad2|0.95', k, dwustronny=k == 'paleta')
-    return s
+def tiul(L=15.0, h=2.2, wzor='kwiaty'):
+    """długa przejrzysta firana na szynie; y=0 to dolna krawędź"""
+    s = Siatka(); s.pudelko(-L/2, L/2, h, h+.03, .0, .08, 'bialy'); _tiul(s, -L/2, L/2, 0, h, .055, wzor, ziarno=int(L*10)); return s
 
 # ------------------------------------------------------------------ pracownie
 def _slupek(s, x, z, y0, y1, b=.045, kol='#d3d6d5|0.5'):
@@ -128,18 +125,16 @@ def stojak_rack(h=2.05, w=.56, d=.62, ziarno=0, karta=None):
     if karta: s.obraz(-.14, .14, h-.30, h-.03, D+.04, SZYLDY.tabliczka(karta, '#f7f7f4', '#26282b', 112, 80)); s.pudelko(-.14, .14, h-.30, h-.03, D+.03, D+.039, 'bialy', 'f')
     return s
 
-def _reeco():
-    def r(d, W, H, im):
-        from PIL import Image, ImageDraw
-        t = Image.new('RGB', (H, W), '#eef0ef'); napis(ImageDraw.Draw(t), 'Reeco', (H*.12, W*.1, H*.88, W*.9), 'sansb', '#c22a2a'); im.paste(t.rotate(90, expand=True), (0, 0))
-    return SZYLDY.daj('reeco', 40, 128, r)
-@element('stelaz_reeco')
-def stelaz_reeco(w=1.8, d=.8, h=.75, nr=0, H=2.2):
+def _pasek():
+    def r(d, W, H, im): d.rectangle((0, 0, W, H), fill='#eef0ef'); d.rectangle((W*.42, H*.16, W*.58, H*.84), fill='#c22a2a')
+    return SZYLDY.daj('pasek_stanowiska', 40, 128, r)
+@element('stelaz_pomiarowy')
+def stelaz_pomiarowy(w=1.8, d=.8, h=.75, nr=0, H=2.2):
     """stanowisko: biały blat i boki, wysokie perforowane słupki z belką, półką, listwą LED i dwoma monitorami na ramionach"""
     s = Siatka(); s.wstaw(stol(w, d, h, '#f0f1ef|0.35', 'plastik_czarny', 'T', .03)); X = w/2-.06; Z = -d/2+.05
     for x in (-X, X): _slupek(s, x, Z, 0, H, .05)
     s.pudelko(-X, X, H-.05, H, Z-.02, Z+.02, '#d3d6d5|0.5'); s.pudelko(-X, X, 1.32, 1.345, Z-.03, Z+.3, '#d3d6d5|0.5'); s.pudelko(-X+.05, X-.05, 1.78, 1.83, Z+.12, Z+.2, '#26282c|0.5'); s.czworokat([(-X+.08, 1.779, Z+.13), (X-.08, 1.779, Z+.13), (X-.08, 1.779, Z+.19), (-X+.08, 1.779, Z+.19)], 'lampa'); [s.pudelko(x-.012, x+.012, 1.80, 1.83, Z, Z+.13, '#26282c|0.5') for x in (-X, X)]
-    for x, z in ((-w/2, 1), (w/2, -1)): s.pudelko(x, x+z*.022, .1, h-.03, Z+.0, Z+.36, '#eef0ef|0.4'); y0 = .24; q = _reeco(); p = [(x-z*.001, y0, Z+(.10 if z > 0 else .24)), (x-z*.001, y0, Z+(.24 if z > 0 else .10)), (x-z*.001, y0+.42, Z+(.24 if z > 0 else .10)), (x-z*.001, y0+.42, Z+(.10 if z > 0 else .24))]; s.czworokat(p, None, 'szyldy', uv=np.array([(q[0], q[3]), (q[2], q[3]), (q[2], q[1]), (q[0], q[1])]))
+    for x, z in ((-w/2, 1), (w/2, -1)): s.pudelko(x, x+z*.022, .1, h-.03, Z+.0, Z+.36, '#eef0ef|0.4'); y0 = .24; q = _pasek(); p = [(x-z*.001, y0, Z+(.10 if z > 0 else .24)), (x-z*.001, y0, Z+(.24 if z > 0 else .10)), (x-z*.001, y0+.42, Z+(.24 if z > 0 else .10)), (x-z*.001, y0+.42, Z+(.10 if z > 0 else .24))]; s.czworokat(p, None, 'szyldy', uv=np.array([(q[0], q[3]), (q[2], q[3]), (q[2], q[1]), (q[0], q[1])]))
     k = '#1c1e21|0.4'; x = w*.2
     for y, wl in ((h+.10, True), (h+.47 if False else h+.46, False)): s.pudelko(x-.27, x+.27, y, y+.33, Z+.24, Z+.27, k); s.czworokat([(x-.255, y+.02, Z+.271), (x+.255, y+.02, Z+.271), (x+.255, y+.315, Z+.271), (x-.255, y+.315, Z+.271)], 'ekran') if not wl else s.obraz(x-.255, x+.255, y+.02, y+.315, Z+.271, SZYLDY.pulpit(nr)); s.pudelko(x-.03, x+.03, y+.12, y+.2, Z+.02, Z+.24, k)
     _monitor(s, -w*.22, h, -.02, 0, nr+1); _klaw(s, -w*.24, h, d*.25); _klaw(s, x-.02, h, d*.25)

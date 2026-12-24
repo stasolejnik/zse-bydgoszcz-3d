@@ -16,6 +16,7 @@ Każda sala ma swoją podstawę i źródła w [wykazie sal](SALE.md), a linki do
 * Kolory: zdjęcia mają różny balans bieli, więc odcienie mogą się różnić od prawdziwych.
 * Tablice korkowe, plakaty i ekrany: zgadzają się miejsce i wielkość, treść jest neutralna.
 * Meble i sprzęt: zgadzają się rodzaj, liczba i układ, bez marek i drobnych szczegółów. W stołówce i sali orkiestry liczba krzeseł jest przybliżona.
+* Firany, zasłony i żaluzje: rodzaj i kolor ze zdjęć. Wzór tkaniny oraz to, jak bardzo są zasunięte, jest przybliżone.
 * Pokój nauczycielski i warsztat w piwnicy B: wygląd ze zdjęć, miejsce potwierdzone przez osobę znającą szkołę. Ich wymiary i wejścia są założeniem.
 * Gdy zdjęcia z różnych lat pokazują co innego, model trzyma się nowszych. Na przykład pracownia PC3 ma kremowe ściany, a w 2021 r. były żółtozielone.
 * Dawna sala gimnastyczna: wymiary z EGiB i LiDAR, kratownice, galeria i drabinki ze zdjęć (błąd do ok. 0,2 m).
@@ -40,7 +41,7 @@ Tego nie widać na zdjęciach albo nie wiadomo dokładnie, gdzie się znajduje. 
 * Piwnica budynku B poza warsztatem i przedsionkiem: nie ma jej w modelu.
 * Okna sąsiednich budynków.
 * Teren i drzewa dalej niż 120 m na wschód i zachód oraz 60 m na północ i południe od środka działki.
-* Słońce: jedna pora dnia, z południowego zachodu, 51° nad horyzontem.
+* Słońce w plikach dla silników gier: jedna pora dnia, z południowego zachodu, 51° nad horyzontem.
 
 ## Czego nie ma
 

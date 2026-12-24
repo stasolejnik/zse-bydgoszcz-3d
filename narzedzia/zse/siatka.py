@@ -46,8 +46,8 @@ PALETA = Paleta()
 class Siatka:
     """zbiór trójkątów podzielony na materiały (paleta, szklo, szyldy, …)"""
     def __init__(self): self.cz = {}
-    def _d(self, mat, P, N, UV, T):
-        c = self.cz.setdefault(mat, dict(p=[], n=[], uv=[], t=[], k=0)); P = np.asarray(P, float); c['p'].append(P); c['n'].append(np.asarray(N, float)); c['uv'].append(np.asarray(UV, float))
+    def _d(self, mat, P, N, UV, T, C=None):
+        c = self.cz.setdefault(mat, dict(p=[], n=[], uv=[], c=[], t=[], k=0)); P = np.asarray(P, float); c['p'].append(P); c['n'].append(np.asarray(N, float)); c['uv'].append(np.asarray(UV, float)); c['c'].append(C if C is None else np.asarray(C, float))
         c['t'].append(np.asarray(T, int) + c['k']); c['k'] += len(P)
     def czworokat(self, p, kol, mat='paleta', uv=None, dwustronny=False):
         """p: 4 punkty przeciwnie do wskazówek patrząc od przodu; kol: kolor z palety albo None przy podanym uv [(u0,v0)..]"""
@@ -123,12 +123,14 @@ class Siatka:
     def wstaw(self, s, dx=0, dy=0, dz=0, kat=0.0, skala=1.0):
         """dołącza inną siatkę przesuniętą i obróconą (kat w stopniach wokół y)"""
         c, k = math.cos(math.radians(kat)), math.sin(math.radians(kat)); R = np.array([[c, 0, k], [0, 1, 0], [-k, 0, c]])
-        for m, z in s.cz.items():
-            for P, N, U, T0 in zip(z['p'], z['n'], z['uv'], z['t']): pass
-            P, N, U, T = s.tablice(m); self._d(m, P*skala @ R.T + np.array([dx, dy, dz]), N @ R.T, U, T)
+        for m in s.cz:
+            P, N, U, T = s.tablice(m); self._d(m, P*skala @ R.T + np.array([dx, dy, dz]), N @ R.T, U, T, s.barwy(m))
         return self
     def tablice(self, m):
         z = self.cz[m]; return np.vstack(z['p']), np.vstack(z['n']), np.vstack(z['uv']), np.vstack(z['t'])
+    def barwy(self, m):
+        """barwy wierzchołków (RGBA 0–1), przez które mnoży się tekstura; None, gdy materiał ich nie ma"""
+        z = self.cz[m]; return None if all(c is None for c in z['c']) else np.vstack([np.ones((len(p), 4)) if c is None else c for p, c in zip(z['p'], z['c'])])
     def trojkaty(self):
         """(n,3,3) wszystkie nieprzezroczyste trójkąty i ich kolor liniowy"""
         w = [self.tablice(m) for m in self.cz if m != 'szklo']; return np.vstack([P[T] for P, _, _, T in w]) if w else np.zeros((0, 3, 3))
