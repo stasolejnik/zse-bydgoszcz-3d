@@ -5,7 +5,7 @@
   "podloga": 44.7,
   "sufit": 3.15,
   "pomieszczenia": [
-    {"id": "A2_hol", "nazwa": "Hol II piętra", "obrys": [[0.45, 63.65], [5.75, 69.05]], "styl": "korytarz_losos", "warstwa": "zdjecia", "zrodla": ["pano:22"], "wneki": [[5.7, 3.6, 6.1, 6.3], [5.7, 6.7, 6.1, 9.3], [5.7, 15.7, 6.1, 18.3], [5.7, 24.7, 6.1, 27.3], [5.7, 33.8, 6.1, 36.4], [5.7, 42.7, 6.1, 45.3], [5.7, 51.7, 6.1, 54.3], [5.7, 60.7, 6.1, 63.4], [5.7, 69.8, 6.1, 72.3], [5.7, 78.6, 6.1, 81.2], [4.2, 15.3, 5.75, 84.75], [4.15, 0.35, 5.75, 15.4], [0.45, 19.65, 4.3, 24.4]], "wyposazenie": [{"typ": "korkowa", "p": [2.0, 63.65], "obrot": 180, "na": 1.35, "w": 1.5, "h": 1.05, "nr": 1}, {"typ": "korkowa", "p": [3.45, 63.65], "obrot": 180, "na": 1.35, "w": 1.2, "h": 1.05, "nr": 2}, {"typ": "kosz", "p": [1.2, 63.9], "kol": "jasnoszary", "r": 0.16, "h": 0.5}, {"typ": "kosz", "p": [1.58, 63.9], "kol": "jasnoszary", "r": 0.16, "h": 0.5}, {"typ": "kosz", "p": [1.96, 63.9], "kol": "jasnoszary", "r": 0.16, "h": 0.5}, {"typ": "skrzynka", "p": [1.05, 69.05], "na": 0.75, "w": 0.55, "h": 0.75, "d": 0.06, "kol": "bialy"}, {"typ": "rura_scienna", "p": [1.5, 69.05], "na": 0.1, "L": 2.9, "pion": true, "kol": "#eec4a4|0.6"}, {"typ": "glosnik", "p": [5.75, 66.6], "obrot": -90, "na": 2.15}, {"typ": "skrzynka", "p": [5.75, 68.7], "obrot": -90, "na": 1.45, "w": 0.2, "h": 0.3, "d": 0.03, "kol": "bialy"}, {"typ": "portal", "p": [0.45, 66.55], "obrot": 90, "w": 4.5, "h": 2.95, "b": 0.18}, {"typ": "gasnica", "p": [5.75, 69.3], "obrot": -90, "na": 1.25}]},
+    {"id": "A2_hol", "nazwa": "Hol II piętra", "obrys": [[0.45, 63.65], [5.75, 69.05]], "styl": "korytarz_losos", "warstwa": "zdjecia", "zrodla": ["pano:22"], "wneki": [[5.7, 3.6, 6.1, 6.3], [5.7, 6.7, 6.1, 9.3], [5.7, 15.7, 6.1, 18.3], [5.7, 24.7, 6.1, 27.3], [5.7, 33.8, 6.1, 36.4], [5.7, 42.7, 6.1, 45.3], [5.7, 51.7, 6.1, 54.3], [5.7, 60.7, 6.1, 63.4], [5.7, 69.8, 6.1, 72.3], [5.7, 78.6, 6.1, 81.2], [4.2, 15.3, 5.75, 84.75], [3.85, 0.35, 5.75, 15.4], [0.45, 19.65, 4.3, 24.4]], "wyposazenie": [{"typ": "korkowa", "p": [2.0, 63.65], "obrot": 180, "na": 1.35, "w": 1.5, "h": 1.05, "nr": 1}, {"typ": "korkowa", "p": [3.45, 63.65], "obrot": 180, "na": 1.35, "w": 1.2, "h": 1.05, "nr": 2}, {"typ": "kosz", "p": [1.2, 63.9], "kol": "jasnoszary", "r": 0.16, "h": 0.5}, {"typ": "kosz", "p": [1.58, 63.9], "kol": "jasnoszary", "r": 0.16, "h": 0.5}, {"typ": "kosz", "p": [1.96, 63.9], "kol": "jasnoszary", "r": 0.16, "h": 0.5}, {"typ": "skrzynka", "p": [1.05, 69.05], "na": 0.75, "w": 0.55, "h": 0.75, "d": 0.06, "kol": "bialy"}, {"typ": "rura_scienna", "p": [1.5, 69.05], "na": 0.1, "L": 2.9, "pion": true, "kol": "#eec4a4|0.6"}, {"typ": "glosnik", "p": [5.75, 66.6], "obrot": -90, "na": 2.15}, {"typ": "skrzynka", "p": [5.75, 68.7], "obrot": -90, "na": 1.45, "w": 0.2, "h": 0.3, "d": 0.03, "kol": "bialy"}, {"typ": "portal", "p": [0.45, 66.55], "obrot": 90, "w": 4.5, "h": 2.95, "b": 0.18}, {"typ": "gasnica", "p": [5.75, 69.3], "obrot": -90, "na": 1.25}]},
     {"id": "A2_203", "nazwa": "203 / 204 – angielski", "obrys": [[6.6, 0.35], [12.02, 6.4]], "styl": "sala_mieta", "warstwa": "umowne", "zrodla": ["plan lekcji"]},
     {"id": "A2_211", "nazwa": "211 – fizyka", "obrys": [[6.6, 6.6], [12.02, 15.4]], "styl": "sala_kremowa", "warstwa": "umowne", "zrodla": ["plan lekcji"]},
     {"id": "A2_213", "nazwa": "213 – biologia, EDB", "obrys": [[6.6, 15.6], [12.02, 24.4]], "styl": "sala_limonka", "warstwa": "umowne", "zrodla": ["plan lekcji"]},
@@ -22,7 +22,7 @@
     {"id": "A2_z2", "nazwa": "Pomieszczenia zachodnie", "obrys": [[0.45, 33.6], [4.05, 42.4]], "styl": "biuro", "warstwa": "umowne", "zrodla": []},
     {"id": "A2_z3", "nazwa": "Pomieszczenia zachodnie", "obrys": [[0.45, 42.6], [4.05, 51.4]], "styl": "biuro", "warstwa": "umowne", "zrodla": []},
     {"id": "A2_z4", "nazwa": "Pomieszczenia zachodnie", "obrys": [[0.45, 51.6], [4.05, 63.5]], "styl": "biuro", "warstwa": "umowne", "zrodla": []},
-    {"id": "A2_z0", "nazwa": "Pomieszczenia południowe", "obrys": [[0.45, 0.35], [4.05, 15.4]], "styl": "biuro", "warstwa": "umowne", "zrodla": []}
+    {"id": "A2_z0", "nazwa": "Pomieszczenia południowe", "obrys": [[0.45, 0.35], [3.7, 15.4]], "styl": "biuro", "warstwa": "umowne", "zrodla": []}
   ],
   "przejscia": [
     {"p": [0.2, 66.55], "szer": 4.5, "wys": 2.95, "warstwa": "zdjecia", "na_zewnatrz": true},
@@ -51,6 +51,6 @@
     {"p": [4.12, 38.0], "typ": "sosnowe", "szer": 0.9, "wys": 2.05, "warstwa": "umowne"},
     {"p": [4.12, 47.0], "typ": "sosnowe", "szer": 0.9, "wys": 2.05, "warstwa": "umowne"},
     {"p": [4.12, 57.5], "typ": "sosnowe", "szer": 0.9, "wys": 2.05, "warstwa": "umowne"},
-    {"p": [4.12, 8.0], "typ": "sosnowe", "szer": 0.9, "wys": 2.05, "warstwa": "umowne"}
+    {"p": [3.775, 8.0], "typ": "sosnowe", "szer": 0.9, "wys": 2.05, "warstwa": "umowne"}
   ]
 }

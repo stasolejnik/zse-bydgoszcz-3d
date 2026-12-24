@@ -1,7 +1,11 @@
 {
   "budynek": "C",
   "nazwa": "Elewacje C",
-  "zrodla": ["LiDAR 2024", "pano:09", "pano:11"],
+  "zrodla": ["LiDAR 2024", "pano:09", "pano:11", "www:71826"],
+  "pasy": [
+    {"strona": "S", "z": [36.4, 37.95], "gl": 0.02, "mat": "el_tele_cokol"},
+    {"strona": "S", "z": [41.5, 41.78], "gl": 0.06, "mat": "blacha_attyka"}
+  ],
   "okna": [
     {"strona": "S", "poz": [2.1, 5.1, 8.1, 11.1], "szer": 2.3, "z": [38.78, 40.6], "typ": "tele", "kond": "0"},
     {"strona": "N", "poz": [1.5, 3.9, 6.3], "szer": 2.28, "z": [38.5, 41.0], "typ": "lacznik", "kond": "0", "cof": 0.03},

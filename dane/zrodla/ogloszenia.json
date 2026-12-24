@@ -1,0 +1,10 @@
+{
+  "opis": "Ogłoszenia ze strony szkoły, z których zdjęć odczytano wygląd budynku. Zdjęć nie ma w repozytorium.",
+  "ogloszenia": [
+    {"id": 62936, "data": "2023-01-09", "tytul": "XXII Konkurs Matematyczny \"Euklides\"", "url": "https://zse.bydgoszcz.pl/xxiikonkursmatematycznyeuklides-w1,10,62936.html", "co": "dawna sala gimnastyczna: kratownice, galeria, luksfery, drabinki, znak na podłodze"},
+    {"id": 65924, "data": "2023-03-21", "tytul": "Wagary są słabe", "url": "https://zse.bydgoszcz.pl/wagary-sa-slabe-w1,10,65924.html", "co": "boisko z drona: linie, znak szkoły, piłkochwyty; elewacja internatu"},
+    {"id": 71826, "data": null, "tytul": "Ogródek SPACJA", "url": "https://zse.bydgoszcz.pl/ogrodek-spacja-w1,10,71826.html", "co": "szczyt budynku A z napisem, daszek, ogródek z murkiem i schodkami"},
+    {"id": 72201, "data": "2023-09-27", "tytul": "Pożegnanie Dyrektora", "url": "https://zse.bydgoszcz.pl/pozegnanie-dyrektora-w1,10,72201.html", "co": "elewacja internatu od strony boiska, piłkochwyty"},
+    {"id": 81677, "data": "2024-04-16", "tytul": "Drzwi otwarte. Dziękujemy za odwiedziny", "url": "https://zse.bydgoszcz.pl/drzwi-otwarte-dziekujemy-za-odwiedziny--w1,10,81677.html", "co": "dawna sala gimnastyczna, sala orkiestry, stołówka i pracownia po remoncie"}
+  ]
+}

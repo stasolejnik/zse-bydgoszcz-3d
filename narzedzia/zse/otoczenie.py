@@ -99,7 +99,7 @@ def otoczenie(zb, zrodla):
             k = suche[np.clip(((60-P[:, 1])*10).astype(int), 0, 1199), np.clip(((P[:, 0]+120)*10).astype(int), 0, 2399)]; s = np.clip((k[:, 0]/k[:, 1]-.93)/.2, 0, 1)[:, None]; c = np.hstack([(1-s)*[.84, .95, .80]+s*[1., .95, .82], np.ones((len(P), 1))]); c = np.round(np.clip(c, 0, 1)*255)
         cz.append(dict(mat=m, p=np.stack([P[:, 0], h(P[:, 0], P[:, 1])-H0-.02, -P[:, 1]], 1), uv=uv, uv2=_mapa(P), c=c, t=T))
     # --- krawężniki na granicy trawy z nawierzchnią i jezdni z chodnikiem
-    tw = unary_union([r for m, r in reg.items() if m not in ('trawa', 'teren_sucha')]); mk = unary_union([reg['trawa'], reg.get('teren_sucha', Polygon())]).buffer(.03); gr = [tw.boundary.intersection(mk)]
+    tw = unary_union([r for m, r in reg.items() if m not in ('trawa', 'teren_sucha', 'beton')]); mk = unary_union([reg['trawa'], reg.get('teren_sucha', Polygon())]).buffer(.03); gr = [tw.boundary.intersection(mk)]
     if 'teren_asfalt' in reg and 'teren_plyty' in reg: gr.append(reg['teren_asfalt'].boundary.intersection(reg['teren_plyty'].buffer(.03)))
     P = []; T = []; U = []
     for g in gr:
@@ -142,16 +142,22 @@ def otoczenie(zb, zrodla):
         l = LineString(q['linia']); dl = 5.0 if q['typ'] == 'pilkochwyt' else 2.5
         for a, b in zip(l.coords[:-1], l.coords[1:]):
             a, b = np.array(a), np.array(b); L = np.hypot(*(b-a)); n = max(1, round(L/dl))
+            if 'przesla' in q:                                          # zmierzone przęsła: skrajne w ramie, środkowe na lince
+                w = np.array(q['przesla'], float); w *= L/w.sum(); s0 = np.cumsum(w)-w/2; prz = (b-a)/L; kat = math.degrees(math.atan2(prz[1], prz[0]))
+                for i, (c, l) in enumerate(zip(s0, w)): p = a+prz*c; zb.element('ogrodzenie', u0, p, float(h(*p)), kat, 'pomiar', G, L=round(float(l), 2), h=q['h'], typ=q['typ'], koniec=i == len(w)-1, rama=i in (0, len(w)-1))
+                continue
             for i in range(n):
                 p = a+(b-a)*(i+.5)/n; prz = (b-a)/L; kat = math.degrees(math.atan2(prz[1], prz[0]))
                 if OBSZAR.contains(shapely.Point(*p)) and not szk.contains(shapely.Point(*p)): zb.element('ogrodzenie', u0, p, float(h(*p)), kat, 'zdjecia', G, skala=(L/n/dl, 1, 1), L=dl, h=q['h'], typ=q['typ'], koniec=i == n-1)
+    for q in O.get('murki', []):
+        for a, b in zip(q['linia'][:-1], q['linia'][1:]): a, b = np.array(a, float), np.array(b, float); L = float(np.hypot(*(b-a))); zb.element('murek', u0, (a+b)/2, q['z'][0], math.degrees(math.atan2(*(b-a)[::-1])), 'pomiar', G, skala=(L+q['w'], q['z'][1]-q['z'][0], q['w']))
     for q in O['zywoploty']:
         a, b = np.array(q['linia'], float); L = float(np.hypot(*(b-a))); n = max(1, round(L/6)); kat = math.degrees(math.atan2(*(b-a)[::-1]))
         for i in range(n): p = a+(b-a)*(i+.5)/n; zb.element('zywoplot', u0, p, float(h(*p))-.05, kat, 'pomiar', G, skala=(L/n/6, q['h'], q['w']), L=6., h=1., w=1., ziarno=i % 2)
     for q in O['elementy']:
-        k = {a: b for a, b in q.items() if a not in ('typ', 'p', 'az', 'rodzaj')}; k.update({'typ': q['rodzaj']} if 'rodzaj' in q else {}); sk = (k['r']/.5, k['h'], k['r']/.5) if q['typ'] == 'krzak' else None
+        k = {a: b for a, b in q.items() if a not in ('typ', 'p', 'az', 'rodzaj', 'z')}; k.update({'typ': q['rodzaj']} if 'rodzaj' in q else {}); sk = (k['r']/.5, k['h'], k['r']/.5) if q['typ'] == 'krzak' else None
         if sk: del k['r'], k['h']
-        zb.element(q['typ'], u0, q['p'], float(h(*q['p'])), 180-q['az'], 'zdjecia', 'otoczenie_zielen' if q['typ'] == 'krzak' else G, skala=sk, **k)
+        zb.element(q['typ'], u0, q['p'], q['z'] if 'z' in q else float(h(*q['p'])), 180-q['az'], 'zdjecia', 'otoczenie_zielen' if q['typ'] == 'krzak' else G, skala=sk, **k)
     for q in O['dachy']:
         k = {a: b for a, b in q.items() if a not in ('typ', 'p', 'z', 'kat')}; e, n = q['p']
         if 'linia' in k: s = [(round(a-e, 2), round(b-n, 2)) for a, b in k['linia']]; k['linia'] = tuple(s); L = np.array(LineString(q['linia']).segmentize(1.).coords)

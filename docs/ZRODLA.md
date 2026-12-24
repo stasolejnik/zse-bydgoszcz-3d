@@ -24,11 +24,25 @@ Dane GUGiK są udostępniane bezpłatnie do dowolnego użytku. Obrysy sąsiednic
 
 [Film promocyjny szkoły z przelotem drona](https://www.youtube.com/watch?v=LXi1Mnr3xqQ), 2023. Jest nowszy od panoram, więc tam, gdzie się różnią, obowiązuje film.
 
+## Ogłoszenia na stronie szkoły
+
+Przejrzano zdjęcia ze wszystkich ogłoszeń od 2023 roku: 383 ogłoszenia i 63 strony działów, razem ok. 870 zdjęć. Poniżej są tylko te, z których coś przeniesiono do modelu. Są nowsze od panoram i filmu, więc tam, gdzie się różnią, obowiązują ogłoszenia.
+
+Zdjęć nie ma w repozytorium. Osób, nazwisk i dzieł widocznych na zdjęciach nie przeniesiono.
+
+<!-- ogłoszenia -->
+
+| data | ogłoszenie | co z niego odczytano |
+|---|---|---|
+| 2024-04-16 | [Drzwi otwarte. Dziękujemy za odwiedziny](https://zse.bydgoszcz.pl/drzwi-otwarte-dziekujemy-za-odwiedziny--w1,10,81677.html) | dawna sala gimnastyczna, sala orkiestry, stołówka i pracownia po remoncie |
+| 2023-09-27 | [Pożegnanie Dyrektora](https://zse.bydgoszcz.pl/pozegnanie-dyrektora-w1,10,72201.html) | elewacja internatu od strony boiska, piłkochwyty |
+| 2023-03-21 | [Wagary są słabe](https://zse.bydgoszcz.pl/wagary-sa-slabe-w1,10,65924.html) | boisko z drona: linie, znak szkoły, piłkochwyty; elewacja internatu |
+| 2023-01-09 | [XXII Konkurs Matematyczny "Euklides"](https://zse.bydgoszcz.pl/xxiikonkursmatematycznyeuklides-w1,10,62936.html) | dawna sala gimnastyczna: kratownice, galeria, luksfery, drabinki, znak na podłodze |
+| bez daty | [Ogródek SPACJA](https://zse.bydgoszcz.pl/ogrodek-spacja-w1,10,71826.html) | szczyt budynku A z napisem, daszek, ogródek z murkiem i schodkami |
+
 ## Panoramy
 
 Wirtualny spacer ZSE, 2021. Logo u dołu panoram to nakładka spaceru, nie element budynku. Osób widocznych na zdjęciach nie przeniesiono.
-
-<!-- panoramy -->
 
 | nr | miejsce |
 |---|---|

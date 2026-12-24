@@ -42,12 +42,51 @@ def boisko(m, rng):
     pr(cx-14, cy-7.5, cx+14, cy+7.5, None, cz, .045); luk(cx, cy, 1.8, 0, 360, cz, .045); pr(cx-9, cy-4.5, cx+9, cy+4.5, None, bi); li(cx, cy-10, cx, cy+10, bi)
     im = np.asarray(im.resize((2048, 1130), Image.LANCZOS)).astype(float)/255; im *= 1 + szum(rng, 1130, 2048, 1.6)[..., None]*.012
     return (np.roll(np.clip(im, 0, 1), (-round(m['y0']/H*1130), round(m['x0']/L*2048)), (0, 1))*255).round().astype(np.uint8)
+def znak_szkoly(R, f, kol='#e8ddd6', romb=None, obwod=True):
+    """uproszczony rysunek znaku z boiska i podłogi starej sali (RGBA, góra znaku u góry obrazu); R w metrach, f px/m"""
+    from PIL import Image, ImageDraw
+    from .szyldy import czcionka
+    q = 3; r = R*f*q; S = int(r*2.12); im = Image.new('RGBA', (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); c = S/2; X = lambda x: c+x*r; gr = max(2, int(.026*r))
+    if romb: d.polygon([(X(0), X(-.98)), (X(.62), X(0)), (X(0), X(.72)), (X(-.62), X(0))], fill=romb)
+    for k in ((1, .73) if obwod else (.73,)): d.ellipse((X(-k), X(-k), X(k), X(k)), outline=kol, width=gr)
+    def luk(tekst, kat, wys, rad, dol=False):                          # litery wzdłuż okręgu; dol = podstawa liter na zewnątrz
+        fo = czcionka('sans', wys*r*1.35); w = [fo.getlength(z)*1.06/(rad*r) for z in tekst]; a = math.radians(kat)-(1 if not dol else -1)*sum(w)/2
+        for z, b in zip(tekst, w):
+            s = a+(b/2 if not dol else -b/2); a += b if not dol else -b; n = int(wys*r*2.4); L = Image.new('L', (n, n), 0); ImageDraw.Draw(L).text((n/2, n/2), z, font=fo, fill=255, anchor='mm'); L = L.rotate(-math.degrees(s)-90 if not dol else -math.degrees(s)+90, Image.BICUBIC)
+            im.paste(Image.new('RGBA', (n, n), kol), (int(c+math.cos(s)*rad*r-n/2), int(c+math.sin(s)*rad*r-n/2)), L)
+    luk('Zespół', -139, .15, .865); luk('Szkół', -43, .15, .865); luk('Elektronicznych', 90, .15, .865, True)
+    p = [(X(0), X(-1.16)), (X(.17), X(-.92)), (X(0), X(-.68)), (X(-.17), X(-.92))]; [d.line((p[i], p[(i+1) % 4]), fill=kol, width=gr) for i in range(4)]
+    d.polygon([(X(x), X(y)) for x, y in ((.03, -1.08), (-.07, -.9), (0, -.9), (-.03, -.76), (.08, -.96), (.0, -.96))], fill=kol)
+    for a in (25, 85, 145):
+        cs, sn = math.cos(math.radians(a)), math.sin(math.radians(a)); d.line([(X(.45*math.cos(t)*cs-.15*math.sin(t)*sn), X(-.2+.45*math.cos(t)*sn+.15*math.sin(t)*cs)) for t in np.linspace(0, 2*np.pi, 60)], fill=kol, width=int(gr*1.5)); d.ellipse((X(.42*cs-.05), X(-.2+.42*sn-.05), X(.42*cs+.05), X(-.2+.42*sn+.05)), fill=kol)
+    d.ellipse((X(-.09), X(-.29), X(.09), X(-.11)), fill=kol); d.rectangle((X(-.92), X(.22), X(.92), X(.46)), fill=(0, 0, 0, 0) if not romb else None, outline=kol, width=gr)
+    fo = czcionka('sansb', .2*r); d.text((X(0), X(.34)), 'BYDGOSZCZ', font=fo, fill=kol, anchor='mm'); return im.resize((S//q, S//q), Image.LANCZOS)
+
+def podloga_gim(m, rng):
+    """podłoga starej sali: linie i znak według zdjęć z 2023 i 2024 r.; x od ściany W, y od okien (y0 = ich odległość od początku układu)"""
+    from PIL import Image, ImageDraw
+    L, H = m['skala']; f = 100; im = Image.new('RGB', (int(L*f), int(H*f)), m['kolor']); d = ImageDraw.Draw(im); X = lambda x: x*f; Y = lambda y: (H-y)*f; cx, cy = L/2, m['os']; bi, zo = '#dfe2e0', '#d8b93f'
+    li = lambda a, b, c, e, kol, gr=.05: d.line((X(a), Y(b), X(c), Y(e)), fill=kol, width=int(gr*f))
+    def luk(x, y, r, a0, a1, kol, gr=.05): d.line([(X(x+r*math.cos(math.radians(a))), Y(y+r*math.sin(math.radians(a)))) for a in np.linspace(a0, a1, 60)], fill=kol, width=int(gr*f))
+    for y in (-4.5, 4.5): li(cx-9, cy+y, cx+9, cy+y, zo)                     # siatkówka 18 x 9 m
+    for x in (-9, -3, 0, 3, 9): li(cx+x, cy-4.5, cx+x, cy+4.5, zo)
+    for z in (-1, 1):                                                  # koszykówka: łuk 6,25 m i pole rzutów
+        k = cx+z*(L/2-1.5); e = cx+z*(L/2-.35); luk(k, cy, 6.25, 90 if z > 0 else -90, 270 if z > 0 else 90, bi); [li(k, cy+q*6.25, e, cy+q*6.25, bi) for q in (-1, 1) if .1 < cy+q*6.25 < H-.1]
+        [li(e, cy+q*3, e-z*5.8, cy+q*1.8, bi) for q in (-1, 1)]; li(e-z*5.8, cy-1.8, e-z*5.8, cy+1.8, bi); luk(e-z*5.8, cy, 1.8, 0, 360, bi); li(e, .3, e, H-.3, bi)
+    z = znak_szkoly(2.2, f, '#e9e6df', '#a8403a', False).rotate(180); im.paste(z, (int(X(cx)-z.width/2), int(Y(cy)-z.height/2)), z)
+    W2, H2 = 2048, 1024; im = np.asarray(im.resize((W2, H2), Image.LANCZOS)).astype(float)/255; im *= 1+szum(rng, H2, W2, .3, 80)[..., None]*.035+szum(rng, H2, W2, 1.8)[..., None]*.02
+    return (np.roll(np.clip(im, 0, 1), -round(m['y0']/H*H2), 0)*255).round().astype(np.uint8)
+
 def tekstura(nazwa, m, px=512):
     """zwraca obraz RGB uint8 (sRGB) dla opisu materiału; rozmiar odpowiada polu 'skala' (domyślnie 2x2 m)"""
     rng = ziarno(nazwa); t = m['typ']; k = hexrgb(m.get('kolor', '#cccccc')); H = W = px
     if t == 'gladki': return (np.ones((8, 8, 3))*k*255).round().astype(np.uint8)
     if t == 'boisko': return boisko(m, rng)
     if t == 'boisko_szkolne': return boisko_szkolne(m, rng)
+    if t == 'podloga_gim': return podloga_gim(m, rng)
+    if t == 'luksfery':                                       # pustaki szklane, 4 x 4 na kafel
+        y, x = np.mgrid[0:H, 0:W]/px*4; i, j = x.astype(int), y.astype(int); u, v = x-i, y-j; g = m.get('spoina', .05); b = np.minimum(np.minimum(u, 1-u), np.minimum(v, 1-v)); ton = 1+(ziarno(nazwa+'p').random(16)[(i*4+j) % 16]-.5)*.22
+        img = k*ton[..., None]*(.80+.42*np.clip((b-g)/.22, 0, 1)*(1-.35*v))[..., None]*(1+szum(rng, H, W, 1.4, 6)[..., None]*.05); img = np.where((b < g)[..., None], hexrgb(m['fuga']), img); return (np.clip(img, 0, 1)*255).round().astype(np.uint8)
     if t == 'sciana':
         W, H = 384, 512; img = np.zeros((H, W, 3)); z = (H - .5 - np.arange(H))/H*3.2
         for a, b, c in m['pasy']: img[(z >= a) & (z < b)] = hexrgb(c)
@@ -140,8 +179,8 @@ def boisko_szkolne(m, rng):
         for z, b in ((1, 1.9), (-1, 29.9)): pr(b, cy-2.45, b+z*5.8, cy+2.45); luk(b+z*5.8, cy, 1.8, -90 if z > 0 else 90, 90 if z > 0 else 270); luk(b+z*1.575, cy, 6.25, -90 if z > 0 else 90, 90 if z > 0 else 270); [li((b, cy+q*6.25), (b+z*1.575, cy+q*6.25)) for q in (-1, 1)]; luk(b+z*1.575, cy, 1.25, -90 if z > 0 else 90, 90 if z > 0 else 270)
         pr(33, -1.15, 42, 16.85); li((33, 7.85), (42, 7.85)); li((33, 4.85), (42, 4.85)); li((33, 10.85), (42, 10.85))
     else:
-        cy = 10.3; pr(1.6, 1.3, 39.6, 19.3); li((20.6, 1.3), (20.6, 19.3)); znak(20.6, cy, 1.5, None, bi)
-        for z, b in ((1, 1.6), (-1, 39.6)):
+        cy = 10.3; pr(1.55, .35, 40.35, 20.25); li((20.95, .35), (20.95, 20.25)); z = znak_szkoly(1.7, f, bi).rotate(180); d.ellipse((X(20.95-1.7), Y(cy-1.7), X(20.95+1.7), Y(cy+1.7)), fill=m['kolor']); im.paste(z, (int(X(20.95)-z.width/2), int(Y(cy)-z.height/2)), z)
+        for z, b in ((1, 1.55), (-1, 40.35)):
             for r, kr in ((6, False), (9, True)):
                 if kr: [li((b+z*r, cy-1.5+k*.3), (b+z*r, cy-1.35+k*.3)) for k in range(10)]
                 else: li((b+z*r, cy-1.5), (b+z*r, cy+1.5))

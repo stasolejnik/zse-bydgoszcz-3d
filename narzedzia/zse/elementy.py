@@ -13,7 +13,7 @@ def element(nazwa):
 # ------------------------------------------------------------------ OKNA
 OKNA = {  # kolumny i rzędy (od dołu) jako udziały, kolor ram
  'szkolne': dict(k=[.40, .40, .20], r=[.20, .56, .24]), '3x2': dict(k=[1, 1, 1], r=[.52, .48]), '2x2': dict(k=[1, 1], r=[.62, .38]), '1x2': dict(k=[1], r=[.68, .32]),
- 'tele': dict(k=[1, 1], r=[.62, .38]), 'piwniczne': dict(k=[1, 1], r=[1]), 'sala_gim': dict(k=[1, 1, 1], r=[.25, .25, .25, .25], kol='#8d8f90'),
+ 'tele': dict(k=[1, 1], r=[.71, .29]), 'szczyt': dict(k=[1, 1], r=[.22, .78]), 'piwniczne': dict(k=[1, 1], r=[1]), 'sala_gim': dict(k=[1, 1], r=[.25, .25, .25, .25], kol='#aeaba2'),
  'fasada3': dict(k=[1, 1, 1], r=[.40, .38, .22], kol='#4b3529', g=.06), 'fasada6': dict(k=[1]*6, r=[.40, .38, .22], kol='#4b3529', g=.06),
  'szklana_klatka': dict(k=[1, 1, 1, 1], zh=[42.15, 44.15, 45.65, 47.7, 49.1], kol='#2d2f31', g=.06), 'szklana_dol': dict(k=[1, 1, 1, 1], r=[.36, .64], kol='#2d2f31', g=.06),
  'szklana_glowna': dict(k=[1]*4, zh=[39.35, 40.35, 41.35, 42.4, 43.45, 44.5, 45.55, 46.6, 47.65, 48.7], kol='#33363a', g=.06), 'szczeble': dict(k=[1, 1], r=[1, 1, 1], kol='#33363a', g=.06),
@@ -111,6 +111,10 @@ def grzejnik(w=1.2, h=.6, typ='zeliwny', kol='zeliwo'):
 def lampa(typ='raster', w=1.2, gl=.3, zwis=0.0):
     """oprawa sufitowa; y=0 to płaszczyzna sufitu, oprawa schodzi w dół; zwis = długość linek"""
     s = Siatka()
+    if typ == 'naswietlacz':                                           # reflektor w drucianym koszu na kratownicy
+        y = -zwis; s.pudelko(-.17, .17, y+.05, y+.2, -.12, .12, '#6d7168|0.5|0.3'); s.walec((0, y-.04, 0), (0, y+.06, 0), .15, '#8b8e84|0.5', 14, r2=.1); s.walec((0, y-.055, 0), (0, y-.045, 0), .14, 'lampa', 14); s.walec((0, y+.2, 0), (0, y+.42, 0), .02, '#6d7168|0.5', 5)
+        for k in range(4): a = k*math.pi/4; c, z = .17*math.cos(a), .17*math.sin(a); s.rura([(-c, y+.02, -z), (-c*.8, y-.13, -z*.8), (0, y-.19, 0), (c*.8, y-.13, z*.8), (c, y+.02, z)], .005, '#4c4f49|0.5', 3)
+        return s
     if zwis:
         s.wstaw(lampa(typ, w, gl), 0, -zwis, 0); s.czworokat([(-w/2, -zwis, gl/2), (w/2, -zwis, gl/2), (w/2, -zwis, -gl/2), (-w/2, -zwis, -gl/2)], 'bialy'); [s.walec((x, -zwis, 0), (x, 0, 0), .004, 'alu', 4, denka=(False, False)) for x in (-w*.38, w*.38)]; return s
     if typ in ('raster', 'raster_poprzeczne'):

@@ -57,7 +57,7 @@ function wczytaj(gltf, lm) {
     else if (m.name === 'liscie') { n = new THREE.MeshLambertMaterial({ map: m.map, alphaTest: .4, alphaToCoverage: true, side: THREE.DoubleSide }); m.map.anisotropy = 2; n.onBeforeCompile = q => { q.fragmentShader = q.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.; vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;'); }; }
     else if (m.name === 'siatka') n = new THREE.MeshBasicMaterial({ map: m.map, transparent: true, side: THREE.DoubleSide, depthWrite: false });
     else if (m.name.startsWith('teren')) n = new THREE.MeshBasicMaterial({ map: m.map, lightMap: m.aoMap, lightMapIntensity: 1.15 * Math.PI, vertexColors: m.vertexColors });
-    else if (m.name === 'firana') n = new THREE.MeshLambertMaterial({ color: m.color, transparent: true, opacity: m.opacity, side: THREE.DoubleSide, depthWrite: false });
+    else if (m.name === 'firana' || m.name === 'siatka_okno') n = new THREE.MeshLambertMaterial({ color: m.color, transparent: true, opacity: m.opacity, side: THREE.DoubleSide, depthWrite: false });
     else if (arch) { n = new THREE.MeshBasicMaterial({ map: m.map, lightMap: lm, lightMapIntensity: 1.8 * Math.PI }); if (m.roughness < .5 && (!dotyk || JAKOSC === 'max')) n.onBeforeCompile = polysk; }
     else n = new THREE.MeshLambertMaterial({ map: m.map, emissive: m.emissive, emissiveMap: m.emissiveMap, side: m.side });
     mat.set(k, n); return n;

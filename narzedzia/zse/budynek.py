@@ -254,7 +254,7 @@ class Czesc:
             dod = {'z0': z0} if 'zh' in OKNA.get(o['d'].get('typ'), {}) else {}
             zb.element('okno', u, (ai + bi) / 2, z0, kat, W, G, w=round(float(o['w']), 3), h=round(z1 - z0, 3), uklad=o['d'].get('typ', '3x2'), slepe=o['k'] is None, **dod)
     def buduj_strefy(self, opis):
-        """elewacja i dachy z kilku stref: mury {strona, od, do, z, mat, gdzie}, sciany {a, b, z|gora, mat}, dachy {obrys, z|[z0, z1] wzdłuż os, mat}"""
+        """elewacja i dachy z kilku stref: mury {strona, od, do, z, mat, gdzie, gora}, sciany {a, b, z|gora, mat}, dachy {obrys, z|[z0, z1] wzdłuż os, mat}"""
         zb, u = self.zb, self.u; G = self.kod + '_bryla'
         for q in opis.get('mury', []):
             n = np.array(STRONY[q['strona']], float); i = 1 if n[0] else 0
@@ -263,6 +263,9 @@ class Czesc:
                 lo, hi = sorted((e.a[i], e.b[i])); lo, hi = max(lo, q.get('od', lo)), min(hi, q.get('do', hi))
                 if hi-lo < .01: continue
                 t0, t1 = sorted((c - e.a[i])/e.d[i] for c in (lo, hi)); otw = [(t1-o[1], t1-o[0], o[2], o[3]) for o in e.otwory]
+                if 'gora' in q:                          # górna krawędź łamana wzdłuż ściany: [[współrzędna, z], ...]
+                    X, Zz = np.array(q['gora'], float).T; pk = sorted({round(c, 4) for c in (lo, hi, *[c for c in X if lo+.02 < c < hi-.02])}); gr = sorted((t1-(c-e.a[i])/e.d[i], float(np.interp(c, X, Zz))) for c in pk)
+                    zb.sciana_profil(u, e.p(t1), e.p(t0), q['z'][0], gr, q['mat'], G, q.get('warstwa', 'pomiar'), otw, s0=e.L-t1, zbaz=0.0); continue
                 zb.sciana(u, e.p(t1), e.p(t0), *q['z'], q['mat'], G, q.get('warstwa', 'pomiar'), otw, s0=e.L-t1, zbaz=0.0)
         for q in opis.get('sciany', []):
             if 'gora' in q: zb.sciana_profil(u, q['a'], q['b'], q['z0'], q['gora'], q['mat'], G, q.get('warstwa', 'pomiar'), zbaz=0.0)

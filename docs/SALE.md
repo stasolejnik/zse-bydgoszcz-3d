@@ -125,10 +125,13 @@ Plik tworzy `python -m zse.dokumentacja`. „Ze zdjęć” znaczy: wygląd odtwo
 
 | sala | kondygnacja | podstawa | źródła |
 |---|---|---|---|
-| Orkiestra | D0 | ze zdjęć | [panorama 12](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/12-parter---orkiestra.min.jpg) |
-| Korytarz | D0 | **umowne** | [panorama 11](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/11-parter---acznik-do-orkiestry.min.jpg), [panorama 12](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/12-parter---orkiestra.min.jpg) |
+| Orkiestra | D0 | ze zdjęć | [panorama 12](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/12-parter---orkiestra.min.jpg), [ogłoszenie z 2024-04-16](https://zse.bydgoszcz.pl/drzwi-otwarte-dziekujemy-za-odwiedziny--w1,10,81677.html) |
+| Galeria nad starą salą gimnastyczną | D0 | ze zdjęć | [panorama 11](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/11-parter---acznik-do-orkiestry.min.jpg), [ogłoszenie z 2023-01-09](https://zse.bydgoszcz.pl/xxiikonkursmatematycznyeuklides-w1,10,62936.html), [ogłoszenie z 2024-04-16](https://zse.bydgoszcz.pl/drzwi-otwarte-dziekujemy-za-odwiedziny--w1,10,81677.html), LiDAR 2024 |
+| Pomieszczenie przy łączniku | D0 | **umowne** | brak |
 | Pomieszczenia północne | D0 | **umowne** | brak |
-| Stara sala gimnastyczna | D0 | **umowne** | LiDAR 2024 |
+| Zejście do starej sali | D0 | **umowne** | brak |
+| Korytarz przy starej sali | D0 | **umowne** | LiDAR 2024 |
+| Stara sala gimnastyczna | D0 | ze zdjęć | [ogłoszenie z 2023-01-09](https://zse.bydgoszcz.pl/xxiikonkursmatematycznyeuklides-w1,10,62936.html), [ogłoszenie z 2024-04-16](https://zse.bydgoszcz.pl/drzwi-otwarte-dziekujemy-za-odwiedziny--w1,10,81677.html), LiDAR 2024 |
 
 ## Budynek E (internat)
 
@@ -138,7 +141,7 @@ Plik tworzy `python -m zse.dokumentacja`. „Ze zdjęć” znaczy: wygląd odtwo
 | Dolny hol internatu | E0 | **umowne** | film 96–97 s |
 | Hol internatu | E1 | ze zdjęć | [panorama 50](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/50-internat---hol.min.jpg) |
 | Korytarz internatu | E1 | **umowne** | [panorama 50](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/50-internat---hol.min.jpg) |
-| Pracownia PC4 | E1 | ze zdjęć | [panorama 53](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/53-internat---pc4.min.jpg) |
+| Pracownia PC4 | E1 | ze zdjęć | [panorama 53](https://zwiedzanie.zse.bydgoszcz.pl/app/epi/53-internat---pc4.min.jpg), [ogłoszenie z 2023-09-27](https://zse.bydgoszcz.pl/pozegnanie-dyrektora-w1,10,72201.html) |
 
 ## Budynek F (łącznik i stołówka internatu)
 

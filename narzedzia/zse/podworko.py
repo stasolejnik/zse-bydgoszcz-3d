@@ -57,17 +57,20 @@ def latarnia(h=4.0, typ='kula'):
     return s
 
 @element('ogrodzenie')
-def ogrodzenie(L=2.5, h=1.5, typ='siatka', koniec=False):
+def ogrodzenie(L=2.5, h=1.5, typ='siatka', koniec=False, rama=False):
     """przęsło wzdłuż x od słupka do słupka; siatka z półprzezroczystego materiału „siatka”"""
-    s = Siatka(); k = {'prety': '#1e2022|0.5|0.3', 'siatka': '#4d5a50|0.6', 'pilkochwyt': '#2f4a3a|0.6', 'zolty': '#d9ad2c|0.5'}[typ]; r = {'pilkochwyt': .045, 'siatka': .024}.get(typ, .03)
+    s = Siatka(); k = {'prety': '#1e2022|0.5|0.3', 'siatka': '#4d5a50|0.6', 'pilkochwyt': '#1f4a3b|0.5', 'sztachety': '#4a3a30|0.85', 'zolty': '#d9ad2c|0.5'}[typ]; r = {'pilkochwyt': .045, 'siatka': .024}.get(typ, .03)
     for x in (-L/2, L/2)[:2 if koniec else 1]: s.walec((x, -.3, 0), (x, h+.04, 0), r, k, 7)
     if typ == 'prety':
         for y in (.12, h-.12): s.pudelko(-L/2, L/2, y, y+.035, -.018, .018, k)
         n = max(1, round(L/.13))
         for i in range(1, n): x = -L/2+i*L/n; s.pudelko(x-.009, x+.009, .06, h, -.009, .009, k, 'gd')
+    elif typ == 'sztachety':
+        for y in (.35, h-.35): s.pudelko(-L/2, L/2, y, y+.05, -.03, 0, k)
+        n = max(1, round(L/.14)); [s.pudelko(-L/2+(i+.5)*L/n-.05, -L/2+(i+.5)*L/n+.05, .08, h-.04*(i % 2), 0, .02, k, 'gd') for i in range(n)]
     elif typ == 'zolty': [s.walec((-L/2, y, 0), (L/2, y, 0), .024, k, 6, denka=(False, False)) for y in (h*.5, h)]
     else:
-        for y in (.05, h): s.walec((-L/2, y, 0), (L/2, y, 0), .008 if typ == 'siatka' else .012, k, 4, denka=(False, False))
+        for y in (.05, h): s.walec((-L/2, y, 0), (L/2, y, 0), .045 if rama and y > 1 else .008 if typ == 'siatka' else .012, k, 6 if rama else 4, denka=(False, False))
         q = 1. if typ == 'siatka' else .5; s.czworokat([(-L/2, .04, 0), (L/2, .04, 0), (L/2, h, 0), (-L/2, h, 0)], None, 'siatka', [(0, 0), (L*q, 0), (L*q, h*q), (0, h*q)])
     return s
 
@@ -145,3 +148,35 @@ def kosz_boisko():
     t = np.arange(15)/14*2*np.pi; s.rura([(.225*math.cos(a), 3.05, 1.03+.225*math.sin(a)) for a in t], .011, '#c4551f|0.5', 5)
     for i in range(12): a, b = i*math.pi/6, (i+1)*math.pi/6; s.rura([(.22*math.cos(a), 3.04, 1.03+.22*math.sin(a)), (.13*math.cos(b), 2.65, 1.03+.13*math.sin(b))], .004, '#f0efe9|0.8', 3)
     return s
+
+# ------------------------------------------------------------------ szczyt budynku A, ogródek
+_LIT = {'T': [(0, 1, 1, 1), (.5, 1, .5, 0)], 'E': [(0, 0, 0, 1), (0, 1, 1, 1), (0, .5, .85, .5), (0, 0, 1, 0)], 'C': [(1, 1, 0, 1), (0, 1, 0, 0), (0, 0, 1, 0)], 'H': [(0, 0, 0, 1), (1, 0, 1, 1), (0, .5, 1, .5)],
+        'N': [(0, 0, 0, 1), (0, 1, 1, 0), (1, 0, 1, 1)], 'I': [(.5, 0, .5, 1)], 'K': [(0, 0, 0, 1), (0, .45, 1, 1), (.25, .58, 1, 0)], 'U': [(0, 1, 0, 0), (0, 0, 1, 0), (1, 0, 1, 1)], 'M': [(0, 0, 0, 1), (0, 1, .5, .35), (.5, .35, 1, 1), (1, 1, 1, 0)],
+        'L': [(0, 1, 0, 0), (0, 0, 1, 0)], 'R': [(0, 0, 0, 1), (0, 1, 1, 1), (1, 1, 1, .5), (1, .5, 0, .5), (.45, .5, 1, 0)], 'O': [(0, 0, 0, 1), (0, 1, 1, 1), (1, 1, 1, 0), (1, 0, 0, 0)], 'Z': [(0, 1, 1, 1), (1, 1, 0, 0), (0, 0, 1, 0)]}
+
+@element('litery')
+def litery(tekst='TECHNIKUM', w=3.85, h=.7, gl=.14, kol='#d5cab6|0.8'):
+    """wypukły napis z prostych liter na ścianie; y=0 to dolna krawędź, x=0 środek napisu"""
+    s = Siatka(); szer = [.35 if z == 'I' else 1.15 if z == 'M' else 1. for z in tekst]; k = w/(sum(szer)+.42*(len(tekst)-1)); g = h*.17; x = -w/2
+    for z, q in zip(tekst, szer):
+        b = q*k
+        for x0, y0, x1, y1 in _LIT[z]:
+            a, e = np.array([x+g/2+x0*(b-g) if z != 'I' else x+b/2, g/2+y0*(h-g)]), np.array([x+g/2+x1*(b-g) if z != 'I' else x+b/2, g/2+y1*(h-g)]); d = (e-a)/np.hypot(*(e-a)); n = np.array([-d[1], d[0]])*g/2; a, e = a-d*g/2, e+d*g/2; c = [a-n, e-n, e+n, a+n]
+            s.czworokat([(*v, gl) for v in c], kol)
+            for i in range(4): p, r = c[i], c[(i+1) % 4]; s.czworokat([(*p, 0), (*r, 0), (*r, gl), (*p, gl)], kol)
+        x += b+.42*k
+    return s
+
+@element('murek')
+def murek(L=1., h=1., w=1., kol='#a99c82|0.9'):
+    """prosty murek wzdłuż x (rozmiar nadaje skala)"""
+    s = Siatka(); s.pudelko(-L/2, L/2, 0, h, -w/2, w/2, kol, 'd'); return s
+
+@element('schodki')
+def schodki(w=5.6, n=4, gl=.42, wys=.13, kol='#c9c8c1|0.85'):
+    """szerokie betonowe stopnie; y=0 to najniższy poziom, z=0 krawędź górna, schody opadają w stronę +z"""
+    s = Siatka(); [s.pudelko(-w/2, w/2, -.3, (n-i)*wys, i*gl, (i+1)*gl, kol, 'dt') for i in range(n)]; return s
+
+@element('maszt_antenowy')
+def maszt_antenowy(h=3.2):
+    s = Siatka(); s.walec((0, 0, 0), (0, h, 0), .025, '#6f7377|0.5|0.4', 6); [s.walec((-.45+.1*i, h-.3-.35*i, 0), (.45-.1*i, h-.3-.35*i, 0), .012, '#8d9195|0.4|0.4', 4) for i in range(3)]; s.walec((0, h*.45, .05), (0, h*.45, .14), .3, '#c9cbca|0.5', 14); return s

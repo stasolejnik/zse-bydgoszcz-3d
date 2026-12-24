@@ -16,6 +16,10 @@ Każda sala ma swoją podstawę i źródła w [wykazie sal](SALE.md), a linki do
 * Kolory: zdjęcia mają różny balans bieli, więc odcienie mogą się różnić od prawdziwych.
 * Tablice korkowe, plakaty i ekrany: zgadzają się miejsce i wielkość, treść jest neutralna.
 * Meble i sprzęt: zgadzają się rodzaj, liczba i układ, bez marek i drobnych szczegółów.
+* Dawna sala gimnastyczna: wymiary z EGiB i LiDAR, kratownice, galeria i drabinki ze zdjęć (błąd do ok. 0,2 m).
+* Napis i okna na szczycie budynku A oraz okna internatu od strony boiska: położenie obliczone ze zdjęć (błąd do ok. 0,2 m).
+* Piłkochwyty, murek i schodki w ogródku: położenie i wysokość z LiDAR, wygląd ze zdjęć.
+* Pasy z czerwonej kostki na dziedzińcu: z ortofotomapy; część linii między samochodami uzupełniono w równych odstępach.
 * Oczko wodne: kształt i miejsce ze zdjęć; liczba, kolory i ruch ryb są umowne.
 * Boiska, parkingi, ścieżki, ławki i lampy: położenie z ortofotomapy (błąd do ok. 0,3 m).
 * Samochody: miejsca i kolory z ortofotomapy, bez marek i numerów rejestracyjnych.

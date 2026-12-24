@@ -47,7 +47,7 @@ def przy_oknach(cz):
 
 def lampy(cz):
     zb, u = cz.zb, cz.u
-    MOC = {'raster': 1.0, 'raster_poprzeczne': 1.0, 'led60': 1.0, 'kaseton_raster': .9, 'swietlowka': .8, 'liniowe': .9, 'kule': .9, 'oczka': .22, 'plafon': .5, 'arena': 6.0}
+    MOC = {'raster': 1.0, 'raster_poprzeczne': 1.0, 'led60': 1.0, 'kaseton_raster': .9, 'swietlowka': .8, 'liniowe': .9, 'kule': .9, 'oczka': .22, 'plafon': .5, 'arena': 6.0, 'naswietlacz': 1.7}
     for r in cz.pokoje:
         st = cz.styl(r.styl); typ = r.dane.get('lampy_typ', st.get('lampy')); lista = r.dane.get('lampy')
         if not typ and not lista: continue

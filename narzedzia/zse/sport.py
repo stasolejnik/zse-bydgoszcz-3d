@@ -99,11 +99,12 @@ def kosz_maly(d=.6):
     return s
 
 @element('drabinki')
-def drabinki(n=4, w=.92, h=2.55, szczeble=15):
+def drabinki(n=4, w=.92, h=2.55, szczeble=15, kol='d:brzoza', gl=.11, gr=.02, wys=None):
     """n par słupków drabinek gimnastycznych obok siebie"""
     s = Siatka(); L = n*w
-    for i in range(n+1): x = -L/2+i*w; s.pudelko(x-.02, x+.02, 0, h, 0, .11, 'd:brzoza', 't')
-    for j in range(szczeble): y = .14+j*(h-.2)/(szczeble-1); z = .085 if j < szczeble-1 else .125; s.pudelko(-L/2, L/2, y-.017, y+.017, z-.013, z+.013, 'd:brzoza', 'lp')
+    for i in range(n+1): x = -L/2+i*w; s.pudelko(x-gr, x+gr, 0, h, 0, gl, kol, 't')
+    wys = wys or [.14+j*(h-.2)/(szczeble-1) for j in range(szczeble)]
+    for j, y in enumerate(wys): z = gl-.025 if j < len(wys)-1 else gl+.015; s.pudelko(-L/2, L/2, y-.017, y+.017, z-.013, z+.013, kol, 'lp')
     return s
 
 @element('siatka_ochronna')

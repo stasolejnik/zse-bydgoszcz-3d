@@ -1,7 +1,7 @@
 {
   "budynek": "A",
   "nazwa": "Elewacje A",
-  "zrodla": ["LiDAR 2024", "pano:00", "pano:38", "film:0-5s", "film:65-69s"],
+  "zrodla": ["LiDAR 2024", "pano:00", "pano:38", "film:0-5s", "film:65-69s", "www:71826"],
   "okna": [
     {"strona": "W", "poz": [26.0, 29.0, 32.0, 35.0, 38.0, 41.0, 44.0, 47.0, 50.0, 53.0, 56.0], "szer": 2.5, "z": [39.0, 40.85], "typ": "3x2", "kond": "0"},
     {"strona": "W", "poz": [5.0], "szer": 2.5, "z": [39.05, 40.75], "typ": "3x2", "kond": "0"},
@@ -26,9 +26,10 @@
     {"strona": "N", "poz": 4.97, "szer": 1.4, "z": [45.4, 47.6], "typ": "2x2", "kond": "2"},
     {"strona": "N", "poz": 4.97, "szer": 1.4, "z": [48.95, 51.15], "typ": "2x2", "kond": "3"},
     {"strona": "N", "poz": 5.8, "szer": 1.2, "z": [39.0, 40.85], "typ": "2x2", "kond": "0"},
-    {"strona": "S", "poz": 4.95, "szer": 1.5, "z": [41.9, 44.1], "typ": "2x2", "kond": "1"},
-    {"strona": "S", "poz": 4.95, "szer": 1.5, "z": [45.4, 47.6], "typ": "2x2", "kond": "2"},
-    {"strona": "S", "poz": 4.95, "szer": 1.5, "z": [48.95, 51.15], "typ": "2x2", "kond": "3"}
+    {"strona": "S", "poz": 4.8, "szer": 1.84, "z": [41.9, 44.1], "typ": "szczyt", "kond": "1"},
+    {"strona": "S", "poz": 4.8, "szer": 1.84, "z": [45.4, 47.6], "typ": "szczyt", "kond": "2"},
+    {"strona": "S", "poz": 4.8, "szer": 1.84, "z": [48.95, 51.15], "typ": "szczyt", "kond": "3"},
+    {"strona": "S", "poz": 4.8, "szer": 1.84, "z": [39.0, 40.55], "typ": "szczyt", "kond": "0"}
   ],
   "pilastry": [
     {"strona": "W", "os": [0.5, 3.5, 6.5, 9.5, 12.5, 21.5, 24.5, 27.5, 30.5, 33.5, 36.5, 39.5, 42.5, 45.5, 48.5, 51.5, 54.5, 57.5, 60.5, 78.5, 81.5, 84.5], "szer": 0.36, "gl": 0.07, "z": [37.9, 51.4]},
@@ -56,16 +57,34 @@
     {"strona": "S", "z": [51.42, 52.18], "gl": 0.09, "mat": "el_pilaster"},
     {"strona": "E", "z": [36.4, 37.8], "gl": 0.04, "mat": "el_cokol"},
     {"strona": "N", "z": [36.4, 37.8], "gl": 0.04, "mat": "el_cokol"},
-    {"strona": "S", "z": [36.4, 37.8], "gl": 0.04, "mat": "el_cokol"},
+    {"strona": "S", "od": 3.76, "do": 5.84, "z": [38.12, 39.0], "gl": 0.012, "mat": "el_szczyt_pas"},
+    {"strona": "S", "od": 3.76, "do": 5.84, "z": [40.55, 41.9], "gl": 0.012, "mat": "el_szczyt_pas"},
+    {"strona": "S", "od": 3.76, "do": 5.84, "z": [44.1, 45.4], "gl": 0.012, "mat": "el_szczyt_pas"},
+    {"strona": "S", "od": 3.76, "do": 5.84, "z": [47.6, 48.95], "gl": 0.012, "mat": "el_szczyt_pas"},
+    {"strona": "S", "od": 3.76, "do": 5.84, "z": [51.15, 51.42], "gl": 0.012, "mat": "el_szczyt_pas"},
+    {"strona": "S", "od": 5.84, "z": [36.0, 40.45], "gl": 0.01, "mat": "el_niebieski"},
+    {"strona": "S", "od": 3.4, "do": 5.84, "z": [36.0, 37.95], "gl": 0.01, "mat": "el_niebieski"},
     {"strona": "W", "z": [36.4, 37.8], "gl": 0.04, "mat": "el_cokol", "od": 19.7, "do": 63.3},
     {"strona": "W", "z": [36.4, 37.8], "gl": 0.04, "mat": "el_cokol", "od": 76.2}
   ],
   "bryly": [
-    {"obrys": [12.47, 58.0, 21.9, 63.6], "z": [36.9, 37.85], "mat": "beton", "dach": "plytki_wejscie", "warstwa": "zdjecia", "bez": "Wd"}
+    {"obrys": [12.47, 58.0, 21.9, 63.6], "z": [36.9, 37.85], "mat": "beton", "dach": "plytki_wejscie", "warstwa": "zdjecia", "bez": "Wd"},
+    {"obrys": [3.4, -2.2, 12.1, 0.0], "z": [37.95, 38.11], "mat": "beton", "opis": "daszek nad zejściem przy szczycie (LiDAR)", "bez": "N"},
+    {"obrys": [3.5500000000000003, -2.1, 3.65, -2.0], "z": [36.0, 37.95], "mat": "el_stal", "opis": "słupek daszku", "warstwa": "zdjecia", "bez": "gd"},
+    {"obrys": [7.75, -2.1, 7.85, -2.0], "z": [36.0, 37.95], "mat": "el_stal", "opis": "słupek daszku", "warstwa": "zdjecia", "bez": "gd"},
+    {"obrys": [11.95, -2.1, 12.05, -2.0], "z": [36.0, 37.95], "mat": "el_stal", "opis": "słupek daszku", "warstwa": "zdjecia", "bez": "gd"},
+    {"obrys": [4.25, -0.6, 4.95, -0.53], "z": [36.1, 37.65], "mat": "el_drzwi_piwn", "opis": "drzwi do piwnicy", "warstwa": "zdjecia", "bez": "N"}
   ],
   "teren_wytnij": [[12.2, 58.05, 21.85, 63.55]],
   "wyposazenie": [
     {"typ": "daszek_wejscia", "p": [12.5, 60.8], "h_": 37.85, "obrot": 90, "warstwa": "zdjecia"},
-    {"typ": "stojak_rowerowy", "p": [-1.25, 27.6], "h_": 37.92, "obrot": 90, "n": 5, "odstep": 1.2}
+    {"typ": "stojak_rowerowy", "p": [-1.25, 27.6], "h_": 37.92, "obrot": 90, "n": 5, "odstep": 1.2},
+    {"typ": "litery", "p": [9.0, -0.54], "h_": 49.87, "obrot": 0, "tekst": "TECHNIKUM", "w": 3.85, "h": 0.7, "warstwa": "zdjecia"},
+    {"typ": "litery", "p": [8.97, -0.54], "h_": 49.0, "obrot": 0, "tekst": "ELEKTRONICZNE", "w": 5.0, "h": 0.7, "warstwa": "zdjecia"},
+    {"typ": "krata_okienna", "p": [4.8, -0.54], "h_": 39.02, "obrot": 0, "w": 1.8, "h": 1.5, "warstwa": "zdjecia"},
+    {"typ": "skrzynka", "p": [10.05, -0.54], "h_": 40.6, "obrot": 0, "w": 0.13, "h": 1.0, "d": 0.08, "kol": "bialy", "warstwa": "zdjecia"},
+    {"typ": "skrzynka", "p": [11.35, -0.54], "h_": 40.6, "obrot": 0, "w": 0.13, "h": 1.0, "d": 0.08, "kol": "bialy", "warstwa": "zdjecia"},
+    {"typ": "rura_spustowa", "p": [0.2, -0.54], "h_": 37.2, "obrot": 0, "L": 14.8, "kol": "#ecebe6|0.5", "warstwa": "zdjecia"},
+    {"typ": "rura_spustowa", "p": [12.3, -0.54], "h_": 37.2, "obrot": 0, "L": 14.8, "kol": "#ecebe6|0.5", "warstwa": "zdjecia"}
   ]
 }

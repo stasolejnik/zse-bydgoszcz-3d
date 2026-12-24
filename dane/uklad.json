@@ -7,7 +7,7 @@
           "grunt": 36.3, "dach": 52.3, "attyka": 52.55},
     "B": {"nazwa": "Szkoła – skrzydło B (półpiętra)", "p0": [47.818, 30.898], "os_x": [0.965758, -0.259446], "obrys_egib": "B",
           "grunt": 36.6, "dach": 50.7, "attyka": 50.95},
-    "C": {"nazwa": "Szkoła – TELE i łącznik", "p0": [54.436, -37.005], "os_x": [0.962984, -0.269558], "obrys_egib": "C",
+    "C": {"nazwa": "Szkoła – TELE i łącznik", "mat_elewacji": "el_tele", "p0": [54.436, -37.005], "os_x": [0.962984, -0.269558], "obrys_egib": "C",
           "grunt": 36.6, "dach": 41.6, "attyka": 41.75},
     "D": {"nazwa": "Szkoła – dawna sala gimnastyczna i orkiestra", "p0": [30.615, -32.862], "os_x": [0.963707, -0.266964], "obrys_egib": "D",
           "grunt": 35.9, "dach": 42.2, "attyka": 42.4},

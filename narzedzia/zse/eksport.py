@@ -38,7 +38,7 @@ def swiatlo(zb, prob=int(os.environ.get('ZSE_PROB', 48))):         # ZSE_PROB=2:
             q = shapely.contains_xy(p.poly, s, t)
             if q.any(): s, t, px, py = s[q], t[q], px[q], py[q]
         O.append(p.o+s[:, None]*p.S+t[:, None]*p.T); N.append(np.tile(p.n, (len(s), 1))); X.append(px); Y.append(py); uv2[i] = np.stack([(a+p.st[:, 0]/m[0]*w)/SZER, (b+p.st[:, 1]/m[1]*h)/H], 1)
-    O, N, X, Y = np.vstack(O), np.vstack(N), np.concatenate(X), np.concatenate(Y); sc = Scena(zb, pomin=('ryba', 'skrzydlo', 'tiul', 'ogrodzenie')); rng = np.random.default_rng(7); I = np.zeros(len(O)); niebo = np.zeros(len(O))
+    O, N, X, Y = np.vstack(O), np.vstack(N), np.concatenate(X), np.concatenate(Y); sc = Scena(zb, pomin=('ryba', 'skrzydlo', 'tiul', 'ogrodzenie', 'siatka_okienna')); rng = np.random.default_rng(7); I = np.zeros(len(O)); niebo = np.zeros(len(O))
     a = np.where(np.abs(N[:, 1:2]) < .9, [[0, 1., 0]], [[1., 0, 0]]); e1 = np.cross(a, N); e1 /= np.linalg.norm(e1, axis=1)[:, None]; e2 = np.cross(N, e1)
     global _PROBKA
     def _PROBKA(k):                                                      # jedna warstwa promieni nieba (k < prob) albo słońca
@@ -56,7 +56,7 @@ def swiatlo(zb, prob=int(os.environ.get('ZSE_PROB', 48))):         # ZSE_PROB=2:
     L = np.clip(A/ZAKRES, 0, 1); S = np.where(L <= .0031308, L*12.92, 1.055*L**(1/2.4)-.055); print('  światło', len(O), 'tekseli', SZER, H); return Image.fromarray((S*255).round().astype(np.uint8)), uv2
 
 # ---------------------------------------------------------------- zapis
-BEZ_KOLIZJI = {'skrzydlo', 'oscieznica', 'lampa', 'parapet', 'krzeslo', 'kosz', 'portal', 'zaslona', 'ryba', 'grzejnik', 'mata', 'wycieraczka', 'szyld', 'okablowanie', 'tiul', 'porecz_scienna', 'skrzydlo_przesuwne', 'kinkiet', 'daszek_wejscia', 'krzak', 'okno_sasiad', 'kanal_dach'}
+BEZ_KOLIZJI = {'skrzydlo', 'oscieznica', 'lampa', 'parapet', 'krzeslo', 'kosz', 'portal', 'zaslona', 'ryba', 'grzejnik', 'mata', 'wycieraczka', 'szyld', 'okablowanie', 'tiul', 'porecz_scienna', 'skrzydlo_przesuwne', 'kinkiet', 'daszek_wejscia', 'krzak', 'okno_sasiad', 'kanal_dach', 'wiazar', 'stezenie', 'zebra_stropu', 'nagrzewnica', 'tablica_kosz', 'kolka_gim', 'tasma_ostrzegawcza', 'siatka_okienna', 'naswietlacz_para', 'schodki', 'litery', 'krata_okienna', 'rura_spustowa', 'maszt_antenowy'}
 def pudla(zb):
     """uproszczone kolizje mebli: obrócone prostopadłościany"""
     V = []; T = []; rzut = []; F = np.array([(0, 1, 3), (0, 3, 2), (4, 6, 7), (4, 7, 5), (0, 4, 5), (0, 5, 1), (2, 3, 7), (2, 7, 6), (0, 2, 6), (0, 6, 4), (1, 5, 7), (1, 7, 3)])
@@ -88,6 +88,7 @@ def eksport(zrodla, wyj):
     M = dict(paleta=g.material('paleta', pbrMetallicRoughness=dict(baseColorTexture=dict(index=g.tekstura('paleta', png(kol), 'image/png', False)), metallicRoughnessTexture=dict(index=g.tekstura('paleta_mr', png(mr), 'image/png', False))), emissiveTexture=dict(index=g.tekstura('paleta_em', png(em), 'image/png', False)), emissiveFactor=[1, 1, 1]),
              szyldy=g.material('szyldy', **pbr(g.tekstura('szyldy', jpg(SZYLDY.im, 90), 'image/jpeg', False), .6)), szklo=g.material('szklo', **szk), szklo_slepe=g.material('szklo_slepe', pbrMetallicRoughness=dict(baseColorFactor=[.12, .16, .19, 1], metallicFactor=0, roughnessFactor=.15)),
              firana=g.material('firana', pbrMetallicRoughness=dict(baseColorFactor=[.93, .93, .91, .58], metallicFactor=0, roughnessFactor=.95), alphaMode='BLEND', doubleSided=True),
+             siatka_okno=g.material('siatka_okno', pbrMetallicRoughness=dict(baseColorFactor=[.95, .95, .92, .22], metallicFactor=0, roughnessFactor=.95), alphaMode='BLEND', doubleSided=True),
              siatka=g.material('siatka', pbrMetallicRoughness=dict(baseColorTexture=dict(index=g.tekstura('siatka', png(tekstury.siatka_drutowa()), 'image/png')), metallicFactor=0, roughnessFactor=.6), alphaMode='BLEND', doubleSided=True),
              liscie=g.material('liscie', pbrMetallicRoughness=dict(baseColorTexture=dict(index=g.tekstura('liscie', png(LISCIE), 'image/png', False)), metallicFactor=0, roughnessFactor=.9), alphaMode='MASK', alphaCutoff=.45, doubleSided=True),
              woda=g.material('woda', pbrMetallicRoughness=dict(baseColorFactor=[.1, .27, .25, .5], metallicFactor=0, roughnessFactor=.05), alphaMode='BLEND'))
