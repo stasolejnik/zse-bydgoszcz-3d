@@ -4,26 +4,21 @@ import numpy as np
 from shapely.geometry import box, Polygon, Point
 from shapely.geometry.polygon import orient
 from .rdzen import Zbior, wczytaj, sciezka
-from .budynek import Czesc, Pokoj
+from .budynek import Czesc, Pokoj, lico, jest_kor
 from .schody import buduj_schody
 
-KORYTARZE = ('korytarz', 'hol', 'klatka', 'hala_kor', 'internat_hol', 'internat_kor', 'wiatrolap')
 def kat_frontu(n): return math.degrees(math.atan2(n[0], -n[1]))
-def jest_kor(k): return isinstance(k.wl, Pokoj) and k.wl.styl.startswith(KORYTARZE)
 
 def drzwi(cz):
     zb, u = cz.zb, cz.u
     for i, d in enumerate(cz.drzwi):
         a, b, k1, k2, z0, z1 = d['_rama']; w = float(np.hypot(*(b-a))); h = z1-z0; typ = d.get('typ', 'sosnowe'); W = d.get('warstwa', 'umowne'); s = (a+b)/2
         if k2 is None: f, n, gl, zl = s, k1.n, 0.0, .025
-        elif not isinstance(k2.wl, Pokoj): e = k2; f = e.p(e.s(s)); n = -e.n; gl = abs(k1.v(f)); zl = -.12            # na zewnątrz
-        else:
-            kf, kt = (k1, k2) if (jest_kor(k1) or not jest_kor(k2)) else (k2, k1); f = kf.p(kf.s(s)); n = kf.n; gl = abs(kt.v(f)); zl = -.03
-            if d.get('front') == 'odwrotnie': f = kt.p(kt.s(s)); n = kt.n
+        else: k, p, zl = lico(d); f = k.p(k.s(s)); n = k.n if isinstance(k.wl, Pokoj) else -k.n; gl = abs(p.v(f))
         kond = (k1.wl if isinstance(k1.wl, Pokoj) else k2.wl).kond; G = kond['grupa']; pok = k1.wl.id if isinstance(k1.wl, Pokoj) else k2.wl.id; kat = kat_frontu(n); d['_z'] = z0
         if typ == 'przelot': continue
         ident = d.get('id') or f"{G}_{round(float(f[0]*10))}_{round(float(f[1]*10))}"
-        zb.element('oscieznica', u, f, z0, kat, W, G, pok, w=round(w, 3), h=round(h, 3), gl=round(max(gl, .03), 3), typ=typ, z=zl, **({'tyl': d['tyl']} if d.get('tyl') else {}))
+        d.get('_w_oknie') or zb.element('oscieznica', u, f, z0, kat, W, G, pok, w=round(w, 3), h=round(h, 3), gl=round(max(gl, .03), 3), typ=typ, z=zl, **({'tyl': d['tyl']} if d.get('tyl') else {}))
         th = np.radians(kat); ex = np.array([math.cos(th), math.sin(th)]); ns = d.get('skrzydla', 1); sw = round((w-.06)/ns, 3); hh = round(h-.035, 3); et = d.get('etykieta')
         for j in range(ns):
             lewe = (j == 0) if ns > 1 else d.get('zawias', 'l') == 'l'; x = -w/2+.03 if lewe else w/2-.03; p = f + ex*x + n*zl
@@ -41,7 +36,7 @@ def przy_oknach(cz):
         if d.get('typ', '').startswith(('szklana', 'fasada')) or 'klatka' in r.styl or r.styl.startswith('hala_plyta'): continue
         if hp > .3: zb.element('parapet', u, s, o['z0'], kat, W, G, r.id, w=round(o['w']+.12, 2))
         if .65 < hp < 1.6 and not r.dane.get('bez_grzejnikow') and st.get('grzejnik', 'zeliwny'):
-            zb.element('grzejnik', u, s+k.d*st.get('grzejnik_dx', 0), r.z0, kat, W, G, r.id, w=st.get('grzejnik_w', 1.5) if o['w'] > 2 else .9, h=.55 if hp > .8 else .4, typ=st.get('grzejnik', 'zeliwny'), kol=st.get('kolor_grzejnika', 'zeliwo'))
+            zb.element('grzejnik', u, s+k.d*st.get('grzejnik_dx', 0), r.z0+st.get('grzejnik_na', 0), kat, W, G, r.id, w=st.get('grzejnik_w', 1.5) if o['w'] > 2 else .9, h=st.get('grzejnik_h', .55) if hp > .8 else .4, typ=st.get('grzejnik', 'zeliwny'), kol=st.get('kolor_grzejnika', 'zeliwo'))
         st['zaslony'] = r.dane.get('zaslony', st.get('zaslony'))
         if st.get('zaslony') and hp > .3 and o['z1']-r.z0 > 1.8: zb.element('zaslona', u, s, r.z0, kat, W, G, r.id, w=round(o['w'], 2), h=round(min(o['z1']-r.z0+.08, r.z1-r.z0-.05), 2), typ=st['zaslony'], dol=round(max(.05, hp+.02 if st['zaslony'].startswith(('zaluzje', 'wertikale', 'rolety')) else .12), 2))
 
@@ -70,10 +65,11 @@ def lampy(cz):
                     for j in range(ny):
                         p = (a0+(i+.5)*(a1-a0)/nx, b0+(j+.5)*(b1-b0)/ny)
                         if r.poly.contains(Point(p).buffer(.25)) and all(math.dist(p, z) > 1.2 for z in zaj) and not any(q2[0]-.2 < p[0] < q2[2]+.2 and q2[1]-.2 < p[1] < q2[3]+.2 for q2 in r.dane.get('sufit_dziury', [])): lista.append(p); zaj.append(p)
-        for p in lista:
-            q = pr[0].bounds if r.dane.get('lampy') is None and len(pr) > 1 and pr[0].contains(Point(p)) else next((z.bounds for z in (pr if r.dane.get('lampy') is None else [r.poly]) if z.contains(Point(p))), r.poly.bounds); dlx = (q[2]-q[0]) >= (q[3]-q[1])
-            obr = (90 if dlx else 0) if typ == 'raster_poprzeczne' else (0 if dlx else 90); obr = r.dane.get('lampy_obrot', obr)
-            h = r.z1; w = {'raster': 1.24, 'raster_poprzeczne': 1.24, 'swietlowka': 1.25, 'liniowe': 1.25}.get(typ, .6); gl = {'raster': .3, 'raster_poprzeczne': .3, 'swietlowka': .12, 'liniowe': .1}.get(typ, .6)
+        typ_sali = typ
+        for p in lista:                                                # wpis może mieć własny obrót i rodzaj oprawy: [x, y, obrót, rodzaj]
+            wl = list(p[2:]); p = p[:2]; typ = wl[1] if len(wl) > 1 else typ_sali; q = pr[0].bounds if r.dane.get('lampy') is None and len(pr) > 1 and pr[0].contains(Point(p)) else next((z.bounds for z in (pr if r.dane.get('lampy') is None else [r.poly]) if z.contains(Point(p))), r.poly.bounds); dlx = (q[2]-q[0]) >= (q[3]-q[1])
+            obr = (90 if dlx else 0) if typ == 'raster_poprzeczne' else (0 if dlx else 90); obr = wl[0] if wl and wl[0] is not None else r.dane.get('lampy_obrot', obr)
+            h = r.z1+next((q['h'] for q in r.dane.get('sufit_wneki', []) if q['obrys'][0] < p[0] < q['obrys'][2] and q['obrys'][1] < p[1] < q['obrys'][3]), 0); w = {'raster': 1.24, 'raster_poprzeczne': 1.24, 'swietlowka': 1.25, 'liniowe': 1.25}.get(typ, .6); gl = {'raster': .3, 'raster_poprzeczne': .3, 'swietlowka': .12, 'liniowe': .1}.get(typ, .6)
             zb.element('lampa', u, p, h, obr, r.warstwa, G, r.id, typ=typ, **({'w': 1.24} if typ in ('raster', 'raster_poprzeczne', 'swietlowka', 'liniowe') else {}), **({'zwis': r.dane['lampy_zwis']} if r.dane.get('lampy_zwis') else {}))
             zb.lampy.append(dict(poz=u.gl(np.array(p, float), h-r.dane.get('lampy_zwis', 0)-(.7 if typ == 'kule' else .5 if typ == 'kule_biale' else .2 if typ == 'arena' else .1)), kat=math.radians(obr+u.kat), w=w, gl=gl, moc=MOC.get(typ, 1)*r.dane.get('lampy_moc', 1), grupa=G))
 
@@ -135,7 +131,7 @@ def zbuduj(czesci=GOTOWE, gadaj=True):
             for d in k.get('drzwi', []): cz.przejscie(d, k, drzwi=True)
         for o in el.get('okna', []): cz.okno(o)
         for d in el.get('otwory', []): pass
-        cz.buduj_wnetrza(); cz.buduj_okna(); (cz.buduj_strefy(el) if 'mury' in el else cz.buduj_elewacje(dach=el.get('dach', True))); detale(cz, el); cz.wytnij = el.get('teren_wytnij', [])
+        cz.buduj_wnetrza(); cz.buduj_okna(); (cz.buduj_strefy(el) if 'mury' in el else cz.buduj_elewacje(dach=el.get('dach', True), dziury=el.get('dach_dziury', ()))); detale(cz, el); cz.wytnij = el.get('teren_wytnij', [])
         for k in cz.kond: buduj_schody(cz, k)
         drzwi(cz); przy_oknach(cz); lampy(cz); wyposaz(cz)
     if gadaj:

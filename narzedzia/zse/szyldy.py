@@ -88,6 +88,23 @@ class Szyldy:
                     y += bh + H*.04
                 x += bw + W*.025
         return self.daj(('korek', nr, w, h), w, h, r)
+    def korek_hol(self, pole):
+        """tablica z holu II piętra: rozmieszczenie i barwy kartek z panoramy 22 i kadru 30,0 s, treść umowna; x, y w ułamkach pola"""
+        A = [(.03, .10, .10, .32, '#eef0f8', 1), (.11, .24, .17, .34, '#f4f1e8', 0), (.19, .24, .25, .37, '#7c8a4c', 0), (.27, .25, .33, .45, '#f7f7f4', 0), (.33, .25, .40, .44, '#3a4660', 0), (.41, .27, .78, .46, '#f8f7f3', 6), (.03, .42, .13, .65, '#dfe5f6', 1), (.19, .40, .24, .66, '#efeee6', 0), (.24, .48, .38, .67, '#6f7a5e', 1),
+             (.43, .50, .64, .72, '#f5f3ee', 4), (.64, .53, .72, .74, '#2f4b41', 0), (.73, .54, .90, .74, '#f5f3ee', 3), (.92, .57, .98, .75, '#e26a6a', 0), (.02, .73, .21, .93, '#d9d3ea', 1), (.22, .77, .42, .94, '#f7f5ee', 2), (.49, .80, .87, .96, '#f2f0f3', 7), (.90, .80, .96, .87, '#f4f1e8', 0)]
+        B = [(.02, .04, .30, .32, '#f3f1f6', 1), (.04, .33, .24, .58, '#f58a2c', 0), (.02, .54, .27, .80, '#f7913a', 0), (.42, .12, .60, .50, '#ee5560', 0), (.38, .50, .64, .78, '#f8f8f5', 0), (.77, .32, .95, .50, '#cfe6b4', 0), (.74, .51, .97, .77, '#83c832', 0), (.02, .80, .26, .99, '#f1efea', 3), (.28, .79, .45, .99, '#f7f6f2', 1), (.46, .79, .62, .99, '#f7f6f2', 1), (.64, .78, .80, .99, '#f7f6f2', 1)]
+        def r(d, W, H, im):
+            g = np.random.default_rng(31); n = np.clip(g.normal(0, 8, (H, W, 1))+np.array([188, 132, 74]), 0, 255).astype(np.uint8); im.paste(Image.fromarray(n)); d = ImageDraw.Draw(im)
+            for x0, y0, x1, y1, k, t in (A if pole == 'A2a' else B):
+                x0, x1, y0, y1 = x0*W, x1*W, y0*H, y1*H; d.rectangle((x0, y0, x1, y1), fill=k, outline='#b9b4a6')
+                for q in range(max(1, t)):
+                    a = x0+(x1-x0)*(q+.12)/max(1, t); b = x0+(x1-x0)*(q+.88)/max(1, t)
+                    if t > 1: d.line((x0+(x1-x0)*q/t, y0, x0+(x1-x0)*q/t, y1), fill='#c9c5ba')
+                    if t: d.rectangle((a, y0+(y1-y0)*.12, a+(b-a)*g.uniform(.4, .95), y0+(y1-y0)*.42), fill=['#8a93a8', '#a6a08c', '#6f7f74', '#9a7f78'][g.integers(4)])
+                    for yy in np.arange(y0+(y1-y0)*.55, y1-4, 6): d.line((a, yy, a+(b-a)*g.uniform(.55, .95), yy), fill='#a5a49e' if t else k)
+            import math as m
+            x, y, k = (.955, .10, '#4bb4d0') if pole == 'A2a' else (.93, .13, '#f2cf2e'); x *= W; y *= H; R = H*.085; d.polygon([(x+m.sin(i*m.pi/5)*R*(1 if i % 2 == 0 else .5), y-m.cos(i*m.pi/5)*R*(1 if i % 2 == 0 else .5)) for i in range(10)], fill=k); d.ellipse((x-R*.25, y-R*.25, x+R*.25, y+R*.25), fill='#f4e58a')
+        return self.daj(('korek_hol', pole), 440, 230, r)
     def plakat(self, nr, w=112, h=152):
         def r(d, W, H, im):
             g = np.random.default_rng(500+nr); P = [('#f4f1e6', '#2f5f9a', '#c2452f'), ('#eaf2f7', '#1f3f7a', '#e3a531'), ('#f7efe4', '#6d3320', '#3f7a55'), ('#eef4ea', '#2f5648', '#b3302a'), ('#20304d', '#e8e6df', '#e3b431')][nr % 5]
@@ -131,6 +148,13 @@ class Szyldy:
         def r(d, W, H, im):
             d.rectangle((0, 0, W, H), fill='#118a47'); d.rectangle((W*.62, H*.15, W*.8, H*.85), fill='white'); d.ellipse((W*.30, H*.16, W*.38, H*.34), fill='white'); d.line([(W*.34, H*.36), (W*.30, H*.58), (W*.38, H*.68), (W*.34, H*.86)], fill='white', width=12); d.line([(W*.30, H*.58), (W*.22, H*.74), (W*.14, H*.74)], fill='white', width=12); d.line([(W*.22, H*.52), (W*.34, H*.42), (W*.44, H*.52)], fill='white', width=9); d.polygon([(W*.46, H*.5), (W*.54, H*.38), (W*.54, H*.62)], fill='white')
         return self.daj('wyjscie', 96, 48, r)
+    def wyjscie_dol(self):
+        def r(d, W, H, im):
+            d.rectangle((0, 0, W, H), fill='#0d6a3b'); x = W*.25; d.line([(x, H*.14), (x, H*.8)], fill='white', width=int(H*.13)); d.line([(x-H*.24, H*.52), (x, H*.82), (x+H*.24, H*.52)], fill='white', width=int(H*.13), joint='curve')
+            d.rectangle((W*.5, H*.1, W*.95, H*.9), fill='white'); g = '#0d6a3b'; d.ellipse((W*.76, H*.16, W*.83, H*.31), fill=g); w = int(H*.09)      # biegnący w dół po stopniach
+            d.line([(W*.77, H*.34), (W*.7, H*.56)], fill=g, width=int(H*.14)); d.line([(W*.77, H*.36), (W*.86, H*.48), (W*.91, H*.42)], fill=g, width=w); d.line([(W*.75, H*.37), (W*.65, H*.4), (W*.62, H*.52)], fill=g, width=w)
+            d.line([(W*.7, H*.56), (W*.79, H*.62), (W*.77, H*.78)], fill=g, width=w); d.line([(W*.7, H*.56), (W*.64, H*.68), (W*.56, H*.66)], fill=g, width=w); d.line([(W*.53, H*.76), (W*.67, H*.76), (W*.67, H*.85), (W*.92, H*.85)], fill=g, width=max(2, w//2))
+        return self.daj('wyjscie_dol', 96, 48, r)
     def hydrant(self):
         def r(d, W, H, im): d.rectangle((0, 0, W, H), fill='#b9251f'); d.rectangle((6, 6, W-7, H-7), outline='white', width=5); d.ellipse((W*.25, H*.18, W*.75, H*.62), outline='white', width=12); d.ellipse((W*.4, H*.31, W*.6, H*.49), fill='white'); napis(d, 'HYDRANT', (W*.1, H*.68, W*.9, H*.92))
         return self.daj('hydrant', 80, 96, r)

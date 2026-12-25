@@ -116,12 +116,12 @@ uniform sampler2D uC0, uC1;
 float cien1(vec3 P) { vec3 s = (uCM0 * vec4(P, 1)).xyz; if (all(lessThan(abs(s.xy - .5), vec2(.495)))) return step(s.z - .0009, textureLod(uC0, s.xy, 0.).r); s = (uCM1 * vec4(P, 1)).xyz; if (any(greaterThan(abs(s.xy - .5), vec2(.499)))) return 1.; return step(s.z - .0012, textureLod(uC1, s.xy, 0.).r); }
 // s: miejsce w mapie cieni, g: nachylenie powierzchni widziane od słońca (xy) i zapas głębi na metr odsunięcia (z)
 float miekki(sampler2D M, vec3 s, vec4 R, float j, float maks, vec3 g) {
-  const int NB = JAK >= 3 ? 16 : 12, NP = JAK >= 3 ? 30 : 18; float tx = R.x / R.w, a = j * 2. * PI, h = fract(j * 5.618 + .31), d = 0., n = 0., q = 0., bm = .012 + tx * .9; vec2 k = 1. / R.xy;
+  const int NB = JAK >= 3 ? 16 : 12, NP = JAK >= 3 ? 30 : 18; float tx = R.x / R.w, a = j * 2. * PI, h = fract(j * 5.618 + .31), d = 0., n = 0., q = 0., zn = 1e3, bm = .012 + tx * .9; vec2 k = 1. / R.xy;
   for (int i = 0; i < NB; i++) {                                            // średnia odległość zasłony; liczy się ta, która leży w stożku tarczy słońca
     float f = (float(i) + h) / float(NB), b = a + float(i) * 2.39996, r = maks * f * f + .35 * tx; vec2 o = vec2(cos(b), sin(b)) * r; float z = (s.z - textureLod(M, s.xy + o * k, 0.).r) * R.z + dot(g.xy, o) - g.z * r - bm;
-    if (z > 0.) { q++; if (z * .0105 + 1.6 * tx > r) { d += z; n++; } }
+    if (z > 0.) { q++; if (z > .03) zn = min(zn, z); if (z * .0105 + 1.6 * tx > r) { d += z; n++; } }
   }
-  if (n < .5) return 1.; if (q > float(NB) - .5) return 0.; float p = clamp(d / n * .0105, 1.1 * tx, maks), w = 0.;
+  if (n < .5) return 1.; if (q > float(NB) - .5) return 0.; float p = clamp(min(d / n * .0105, zn * .04), 1.1 * tx, maks), w = 0.;      // zn: tuż za cienką przeszkodą (drzwi) szeroki krąg próbek sięgałby na jej oświetloną stronę
   for (int i = 0; i < NP; i++) { float r = sqrt((float(i) + h) / float(NP)) * p, b = a + float(i) * 2.39996; vec2 o = vec2(cos(b), sin(b)) * r; w += step((s.z - textureLod(M, s.xy + o * k, 0.).r) * R.z + dot(g.xy, o) - g.z * r, bm); }
   return w / float(NP);
 }
@@ -163,7 +163,7 @@ export const TON = /* glsl */`
 vec3 agx(vec3 c) {
   const mat3 A = mat3(.842479062, .0423282422, .0423756549, .0784335999, .878468636, .0784336, .0792237451, .0791661274, .879142973), B = mat3(1.19687900512, -.0528968517574, -.0529716355144, -.0980208811401, 1.15190312990, -.0980434501171, -.0990297440797, -.0989611768448, 1.15107367264);
   c = clamp((log2(max(A * c, vec3(1e-10))) + 12.47393) / 16.5, 0., 1.); vec3 x = c * c, y = x * x; c = 15.5 * y * x - 40.14 * y * c + 31.96 * y - 6.868 * x * c + .4298 * x + .1191 * c - .00232;
-  float l = dot(c, vec3(.2126, .7152, .0722)); c = pow(max(c, 0.), vec3(1.30)); l = pow(max(l, 0.), 1.30); c = l + (c - l) * 1.26; return pow(max(B * c, 0.), vec3(2.2));
+  float l = dot(c, vec3(.2126, .7152, .0722)); c = pow(max(c, 0.), vec3(1.30)); l = pow(max(l, 0.), 1.30); c = l + (c - l) * 1.16; return pow(max(B * c, 0.), vec3(2.2));
 }
 vec3 srgb(vec3 c) { return mix(c * 12.92, 1.055 * pow(max(c, 1e-6), vec3(1. / 2.4)) - .055, step(.0031308, c)); }
 `;
@@ -700,7 +700,7 @@ void main() {
     vec2 s = uFl.xy - .5, asp = vec2(r.x / r.y, 1); vec3 o = vec3(0); vec2 sp = clamp(uFl.xy, .02, .98); float jk = jasn(min(textureLod(uBl2, sp, 0.).rgb, vec3(300.))), ob = 0.; for (int i = 0; i < 4; i++) ob += .25 * jasn(min(textureLod(uBl2, clamp(sp + (vec2(i & 1, i >> 1) * 2. - 1.) * .07 / asp, .01, .99), 0.).rgb, vec3(300.))); jk = max(jk - ob * 1.15, 0.);      // tylko gdy tarcza wyraźnie odcina się od nieba
     for (int i = 0; i < 6; i++) { float t = -.35 - float(i) * .33, ro = .025 + .035 * float((i * 5) % 4); vec2 q = (d - s * t) * asp; float l = length(q); float m = smoothstep(ro, ro * .82, l) * (.35 + .65 * smoothstep(ro * .3, ro, l)); o += m * (.5 + .5 * cos(vec3(0, 2.1, 4.2) + float(i) * 1.7)) * .007; }
     vec2 q = (d - s) * asp; float l = length(q); o += vec3(1., .72, .45) * .035 * exp(-abs(q.y) * 90.) * exp(-abs(q.x) * 2.6) + vec3(1., .8, .55) * .016 / (l * 22. + .4); float h = abs(l - .34); o += (.5 + .5 * cos(vec3(0, 2.1, 4.2) + l * 60.)) * .006 * exp(-h * h * 2600.); k += o * uFl.z * jk; }
-  k *= eksp * wb; k *= 1. - uEf.w * .42 * smoothstep(.16, .95, r2 * 1.75); k = srgb(agx(k)); { float l = jasn(k); k = mix(k, k * k * (3. - 2. * k), uTon.x); k += (vec3(-.012, .002, .020) * (1. - smoothstep(0., .55, l)) * smoothstep(0., .12, l) + vec3(.014, .004, -.016) * smoothstep(.45, .95, l)) * uTon.y; k = max(k, 0.); } float zi = los(gl_FragCoord.xy + fract(uCzas) * 517.) + los(gl_FragCoord.xy * 1.37 + fract(uCzas * 1.3) * 391.) - 1.; k += zi * uEf.z * (1. - .6 * jasn(k)); wyj = vec4(k, 1);
+  k *= eksp * wb; k *= 1. - uEf.w * .42 * smoothstep(.16, .95, r2 * 1.75); k = srgb(agx(k)); { float l = jasn(k); k *= mix(1., l * (3. - 2. * l), uTon.x); k += (vec3(-.012, .002, .020) * (1. - smoothstep(0., .55, l)) * smoothstep(0., .12, l) + vec3(.014, .004, -.016) * smoothstep(.45, .95, l)) * uTon.y; k = max(k, 0.); } float zi = los(gl_FragCoord.xy + fract(uCzas) * 517.) + los(gl_FragCoord.xy * 1.37 + fract(uCzas * 1.3) * 391.) - 1.; k += zi * uEf.z * (1. - .6 * jasn(k)); wyj = vec4(k, 1);
 }
 `;
 

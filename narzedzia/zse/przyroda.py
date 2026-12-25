@@ -44,34 +44,36 @@ def otoczak(s, p, r, kol, g, sy=.6, n=14, m=8):
 def kierunek(g): v = g.normal(size=3); return v/np.linalg.norm(v)
 
 @element('oczko_wodne')
-def oczko_wodne(w=1.9, d=3.87, a=.5, b=.88, cx=-.08, cz=-.35):
-    """zagłębienie w posadzce (y=0 to posadzka) z ziemią, kamieniami, roślinami i taflą wody pośrodku"""
+def oczko_wodne(w=3.12, d=4.35, a=.39, b=.63, cx=.72, cz=-.225, bieg=.06):
+    """wnętrze donicy przy schodach (y=0 to poziom, od którego liczone są głębokości): ziemia, płaskie kamienie, pnącza i tafla wody; na lewo od x=bieg rośliny mieszczą się pod schodami"""
     from shapely.geometry import Polygon, box
     from .rdzen import triangulacja
-    from .siatka import PALETA
-    s = Siatka(); g = np.random.default_rng(12); X, Z = w/2, d/2; tafla = _elipsa(cx, cz, a, b, 26, g); zi, wo, dno = -.07, -.115, -.5
-    for (x0, z0), (x1, z1) in (((-X, -Z), (X, -Z)), ((X, -Z), (X, Z)), ((X, Z), (-X, Z)), ((-X, Z), (-X, -Z))): s.czworokat([(x0, zi, z0), (x1, zi, z1), (x1, 0, z1), (x0, 0, z0)], '#77736b|0.8')      # ścianki przy posadzce
-    s.pudelko(-X-.05, X+.05, -.004, -.003, -Z-.05, -Z, '#77736b|0.8'); s.pudelko(-X-.05, X+.05, -.004, -.003, Z, Z+.05, '#77736b|0.8'); s.pudelko(-X-.05, -X, -.004, -.003, -Z, Z, '#77736b|0.8'); s.pudelko(X, X+.05, -.004, -.003, -Z, Z, '#77736b|0.8')      # kołnierz pod posadzką
+    s = Siatka(); g = np.random.default_rng(12); X, Z = w/2, d/2; tafla = _elipsa(cx, cz, a, b, 30, g); zi, wo, dno = -.07, -.115, -.5
     P, T = triangulacja(box(-X, -Z, X, Z).difference(Polygon(tafla))); s._d('paleta', np.stack([P[:, 0], np.full(len(P), zi), P[:, 1]], 1), np.tile((0, 1, 0), (len(P), 1)), np.tile(PALETA.uv('ziemia'), (len(P), 1)), T[:, ::-1])
-    for (x0, z0), (x1, z1) in zip(tafla, tafla[1:]+tafla[:1]): s.czworokat([(x1, dno, z1), (x0, dno, z0), (x0, zi, z0), (x1, zi, z1)], '#2c3a34|0.7') if False else s.czworokat([(x0*.86+cx*.14, dno, z0*.86+cz*.14), (x1*.86+cx*.14, dno, z1*.86+cz*.14), (x1, zi, z1), (x0, zi, z0)], '#33423a|0.8')
-    for m, y, k, sk in (('paleta', dno, '#26332c|0.85', .86), ('woda', wo, 'niebieski', .985)):
+    for (x0, z0), (x1, z1) in zip(tafla, tafla[1:]+tafla[:1]): s.czworokat([(x0*.86+cx*.14, dno, z0*.86+cz*.14), (x1*.86+cx*.14, dno, z1*.86+cz*.14), (x1, zi, z1), (x0, zi, z0)], '#2e322c|0.8')
+    for m, y, k, sk in (('paleta', dno, '#2a2a24|0.85', .86), ('woda', wo, 'niebieski', .985)):
         P, T = triangulacja(Polygon([(cx+(x-cx)*sk, cz+(z-cz)*sk) for x, z in tafla])); s._d(m, np.stack([P[:, 0], np.full(len(P), y), P[:, 1]], 1), np.tile((0, 1, 0), (len(P), 1)), np.stack([P[:, 0], P[:, 1]], 1) if m == 'woda' else np.tile(PALETA.uv(k), (len(P), 1)), T[:, ::-1])
-    K = ['#8c8880|0.75', '#6f6d69|0.7', '#a59d90|0.8', '#7d746a|0.75', '#96897a|0.75', '#5f6163|0.7']
-    for i in range(27):                                                # otoczaki na brzegu, drobniejsze między nimi i na dnie
-        t = (i+g.uniform(-.28, .28))*2*math.pi/27; r = g.uniform(.05, .108); otoczak(s, (cx+(a+.05)*math.cos(t), zi+r*.14, cz+(b+.05)*math.sin(t)), r, K[g.integers(6)], g, g.uniform(.5, .72))
-    for i in range(34): t = g.uniform(0, 6.28); q = g.uniform(.10, .19); r = g.uniform(.018, .036); otoczak(s, (cx+(a+q)*math.cos(t), zi+r*.2, cz+(b+q)*math.sin(t)), r, K[g.integers(6)], g, .6, 9, 5)
-    for i in range(70): t = g.uniform(0, 6.28); q = .84*math.sqrt(g.uniform()); r = g.uniform(.02, .05); otoczak(s, (cx+a*q*math.cos(t), dno+r*.15, cz+b*q*math.sin(t)), r, ['#55594f|0.8', '#3f463f|0.8', '#6b6a5e|0.8', '#4a4438|0.8'][g.integers(4)], g, .55, 9, 5)
-    wolne = lambda x, z, m: ((x-cx)/(a+m))**2+((z-cz)/(b+m))**2 > 1 and abs(x) < X-.07 and abs(z) < Z-.08
-    for x, z, h in ((.62, -1.66, .5), (.28, -1.7, .42), (.74, -1.25, .46), (-.1, -1.72, .34)): s.wstaw(krzew(h, .4, 15, .36, .066, ('#3a6231|0.7', '#4b7639|0.7'), int(x*100) % 50, 7), x, zi, z)       # szerokolistne przy obrzeżu od strony holu
-    n = 0
-    while n < 46:                                                       # zwarta, ciemniejsza zieleń dookoła wody
-        x, z = g.uniform(-X, X), g.uniform(-Z, Z)
-        if not wolne(x, z, .16): continue
-        h = g.uniform(.2, .34)+(.22 if z > 1.0 else 0); s.wstaw(krzew(h, .3, 9, g.uniform(.15, .24), .038, ['#2f5229|0.75', '#3b6334|0.75', '#274824|0.75'][n % 3], n, 6), x, zi, z); n += 1
-    for i in range(330):                                               # drobne liście płożące
-        x, z = g.uniform(-X, X), g.uniform(-Z, Z)
-        if not wolne(x, z, .03): continue
-        t = g.uniform(0, 6.28); lisc(s, (x, zi+g.uniform(.0, .03), z), t, g.uniform(.07, .12), g.uniform(.018, .028), g.uniform(35, 70), g.uniform(50, 90), ['#3b6431|0.6', '#2f562c|0.6', '#50783d|0.6'][i % 3], 4)
+    def plaski(x, z, dl, sz, h, kat, kol, y=zi):                        # płaski, łupany kamień o nieregularnym obrysie
+        n = 9; t = np.sort(np.arange(n)*2*math.pi/n+g.uniform(-.22, .22, n)); f = g.uniform(.82, 1.08, n); c, q = math.cos(kat), math.sin(kat); O = [(x+c*dl/2*u*math.cos(v)-q*sz/2*u*math.sin(v), z+q*dl/2*u*math.cos(v)+c*sz/2*u*math.sin(v)) for u, v in zip(f, t)]; s.wielokat(O, y, y+h, kol, spod=False)
+    J = ['#b7a88c|0.8', '#a89a80|0.8', '#c2b498|0.8', '#9c8d76|0.8']; B = ['#7d6450|0.8', '#8b7058|0.8', '#6d5a4a|0.8']
+    for i in range(9): t = math.radians(28+124*(i+g.uniform(-.2, .2))/8); plaski(cx+(a+.07)*math.cos(t), cz+(b+.08)*math.sin(t), g.uniform(.17, .24), g.uniform(.10, .15), g.uniform(.04, .06), t+math.pi/2+g.uniform(-.2, .2), J[i % 4])      # jasny łuk od strony ściany
+    for i, (x, z, dl, sz, kat) in enumerate(((-.14, -.30, .34, .24, .3), (-.20, .02, .36, .26, 1.1), (-.10, .28, .30, .22, .2), (-.36, -.12, .30, .22, .7), (-.02, -.62, .28, .20, 2.2), (.12, -.92, .26, .18, 2.7))): [plaski(cx-a-.06+x+g.uniform(-.03, .03), cz+z+g.uniform(-.03, .03), dl*(1-.12*j), sz*(1-.1*j), .055, kat+j*.5, (J if (i+j) % 3 else B)[(i+j) % 3], zi+j*.055) for j in range(1+i % 3)]      # warstwy płaskich kamieni od strony schodów
+    for x, z, r, k in ((-.62, .42, .23, 0), (-.50, .78, .17, 1), (-.78, -.42, .16, 2), (.30, 1.02, .13, 1)): otoczak(s, (cx+x, zi+r*.25, cz+z), r, B[k], g, .62)
+    for i in range(26): t = g.uniform(0, 6.28); q = g.uniform(.05, .13); r = g.uniform(.018, .04); otoczak(s, (cx+(a+q)*math.cos(t), zi+r*.2, cz+(b+q)*math.sin(t)), r, (J+B)[g.integers(7)], g, .6, 9, 5)
+    for i in range(60): t = g.uniform(0, 6.28); q = .84*math.sqrt(g.uniform()); r = g.uniform(.02, .05); otoczak(s, (cx+a*q*math.cos(t), dno+r*.15, cz+b*q*math.sin(t)), r, ['#55594f|0.8', '#3f463f|0.8', '#6b6a5e|0.8', '#4a4438|0.8'][g.integers(4)], g, .55, 9, 5)
+    s.rura([(cx+.02, wo-.2, cz+.36), (cx+.05, wo+.03, cz+.47), (cx+.13, zi+.10, cz+.62), (cx+.16, zi+.11, cz+.80), (cx+.10, zi+.05, cz+1.0)], .009, '#9a9c98|0.5', 6)      # wężyk pompki
+    wys = lambda x, z: 9. if x > bieg+.04 else ((z+Z+.30)*.558-.36 if not -.98 < x < -.52 else (z+Z+.30)*.558-.56)      # miejsce pod biegiem schodów
+    wolne = lambda x, z, m: ((x-cx)/(a+m))**2+((z-cz)/(b+m))**2 > 1 and abs(x) < X-.05 and abs(z) < Z-.05
+    kam = lambda x, z: cx-a-.55 < x < cx-a+.02 and abs(z-cz) < .55
+    PN = ['#3c6b34|0.55', '#335f2e|0.55', '#467a3b|0.55', '#2d5429|0.6', '#5a8c45|0.55']; n = 0
+    while n < 900:                                                      # pnącza: szerokie liście zachodzące na siebie, najgęściej przy obrzeżu
+        x, z = g.uniform(-X, X), g.uniform(-Z, Z); u = min(X-x, z+Z, Z-z); h = wys(x, z)
+        if not wolne(x, z, .05) or kam(x, z) and g.uniform() < .8 or h < .12 or x < bieg and g.uniform() < .55 or u > .75 and g.uniform() < .35: continue
+        y = zi+g.uniform(.02, min(.17+.10*(z > 1.35), h*.7)); lisc(s, (x, y, z), g.uniform(0, 6.28), g.uniform(.09, .15), g.uniform(.034, .052), g.uniform(15, 55), g.uniform(55, 95), PN[int(g.integers(5)) if u < .5 else int(g.integers(4))], 3); n += 1
+    for x, z, h, k in ((-.2, 1.95, .46, 0), (.45, 1.9, .34, 1), (-.75, 1.75, .40, 2), (1.15, 1.8, .30, 1), (-1.2, 1.2, .34, 0)): s.wstaw(krzew(h, .26, 12, .17, .045, [PN[k], PN[(k+1) % 4]], int(abs(x)*100), 5), x, zi, z)      # wyższe przy ścianie
+    HO = ['#7fb35e|0.5', '#74a856|0.5', '#8bbd68|0.5']                  # jasna roślina w narożniku od strony holu, liście wystają nad obrzeże
+    for i in range(17): t = i*2.399; q = (i+.5)/17; lisc(s, (X-.20+.05*math.cos(t), .02+.16*(1-q), -Z+.24+.05*math.sin(t)), t, g.uniform(.30, .40), g.uniform(.050, .062), 82-46*q, 58+42*q, HO[i % 3], 6)
+    for i in range(9): x, z = ((X-.55-.13*i, -Z+.10+g.uniform(0, .1)) if i < 5 else (X-.10-g.uniform(0, .08), -Z+.75+.2*(i-5))); lisc(s, (x, .02, z), g.uniform(0, 6.28), .15, .05, 40, 80, '#a9c96b|0.5', 4)      # pojedyncze żółtawe liście
     return s
 
 @element('ryba')

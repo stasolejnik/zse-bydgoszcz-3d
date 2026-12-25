@@ -88,10 +88,10 @@ def tekstura(nazwa, m, px=512):
         y, x = np.mgrid[0:H, 0:W]/px*4; i, j = x.astype(int), y.astype(int); u, v = x-i, y-j; g = m.get('spoina', .05); b = np.minimum(np.minimum(u, 1-u), np.minimum(v, 1-v)); ton = 1+(ziarno(nazwa+'p').random(16)[(i*4+j) % 16]-.5)*.22
         img = k*ton[..., None]*(.80+.42*np.clip((b-g)/.22, 0, 1)*(1-.35*v))[..., None]*(1+szum(rng, H, W, 1.4, 6)[..., None]*.05); img = np.where((b < g)[..., None], hexrgb(m['fuga']), img); return (np.clip(img, 0, 1)*255).round().astype(np.uint8)
     if t == 'sciana':
-        W, H = 384, 512; img = np.zeros((H, W, 3)); z = (H - .5 - np.arange(H))/H*3.2
+        W, H = 384, 512; wy = m.get('wys', 3.2); img = np.zeros((H, W, 3)); z = (H - .5 - np.arange(H))/H*wy
         for a, b, c in m['pasy']: img[(z >= a) & (z < b)] = hexrgb(c)
         for a, b, c in m['pasy'][1:]:                       # delikatna linia odcięcia farby
-            img[np.abs(z - a) < 3.2/H*0.8] *= 0.93
+            img[np.abs(z - a) < wy/H*0.8] *= 0.93
         n = szum(rng, H, W, 0.4, 40)*0.006 + szum(rng, H, W, 2.4)*0.003
         return (np.clip(img*(1 + n[..., None]), 0, 1)*255).round().astype(np.uint8)
     if t == 'boazeria':
@@ -102,7 +102,11 @@ def tekstura(nazwa, m, px=512):
         if m['gora'] < 3.2: img[z > m['gora']] = hexrgb(m['wyzej']); img[np.abs(z - m['gora']) < .03] = k*0.75
         return (np.clip(img, 0, 1)*255).round().astype(np.uint8)
     if t == 'drewno':
-        n = np.repeat(szum(rng, 16, 512, 1.0), 16, 0)*0.02 + np.repeat(szum(rng, 256, 32, 0.6), 16, 1)*0.055
+        y, x = np.mgrid[0:256, 0:512].astype(float); y += szum(rng, 256, 512, 3.4)*1.6          # słoje wzdłuż x, lekko pofalowane, okresowe w obu osiach
+        def slady(h, w, beta):                                          # szum rzadki wzdłuż włókien, gęsty w poprzek
+            g = szum(rng, h, w, beta); a = y*h/256; b = x*w/512; i, j = np.floor(a).astype(int), np.floor(b).astype(int); p, q = a-i, b-j; q = q*q*(3-2*q); f = lambda m, n: g[m % h, n % w]
+            return (f(i, j)*(1-q) + f(i, j+1)*q)*(1-p) + (f(i+1, j)*(1-q) + f(i+1, j+1)*q)*p
+        n = slady(256, 8, .8)*.03 + slady(64, 4, 1.2)*.045 + slady(12, 3, 1.)*.025; n -= np.clip(slady(256, 24, .2)-1.5, 0, 2)*.05
         return (np.clip(k*(1 + n[..., None]), 0, 1)*255).round().astype(np.uint8)
     if t == 'pcv':
         k2 = k+(hexrgb(m['kolor2'])-k)*.55; a = szum(rng, H, W, 0.7, 20); b = szum(rng, H, W, 0.5, 40); img = np.ones((H, W, 3))*k

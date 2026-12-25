@@ -127,16 +127,19 @@ class Zbior:
         return self.plat(O, S, T, st2, np.array(tri), uv, mat, grupa, warstwa, poly=pl, **k)
     def sciana_profil(self, u, a, b, z0, gora, mat, grupa, warstwa, otwory=(), skala=(1, 1), s0=0.0, zbaz=None, **k):
         """ściana od a do b z łamaną górną krawędzią: gora = [(s, z), ...] wzdłuż a->b (szczyty, skosy); widoczna z lewej"""
-        a = np.asarray(a, float); b = np.asarray(b, float); d = b - a; L = float(np.hypot(*d)); d /= L
+        L = float(np.hypot(*(np.asarray(b, float) - np.asarray(a, float)))); zb = z0 if zbaz is None else zbaz
         po = Polygon([(0, z0), (L, z0)] + [(min(max(s, 0), L), z) for s, z in reversed(gora)]).buffer(0)
         for q in otwory: po = po.difference(box(q[0], q[2], q[1], q[3]))
-        S = u.kier(-d); T = np.array([0, 1.0, 0]); zb = z0 if zbaz is None else zbaz
-        for g in getattr(po, 'geoms', [po]):
+        self.sciana_pole(u, a, b, po, mat, grupa, warstwa, lambda s, z: ((s0 + s) / skala[0], (z - zb) / skala[1]), **k)
+    def sciana_pole(self, u, a, b, pole, mat, grupa, warstwa, uvf, **k):
+        """część ściany od a do b wycięta wielokątem (s, z); uvf(s, z) = współrzędne tekstury; widoczna z lewej"""
+        a = np.asarray(a, float); b = np.asarray(b, float); d = b - a; L = float(np.hypot(*d)); d /= L
+        S = u.kier(-d); T = np.array([0, 1.0, 0])
+        for g in getattr(pole, 'geoms', [pole]):
             if g.geom_type != 'Polygon' or g.area < 1e-3: continue
-            pkt, tri = triangulacja(Polygon([(L-s, z-z0) for s, z in g.exterior.coords], [[(L-s, z-z0) for s, z in r.coords] for r in g.interiors])); o = pkt.min(0)
-            uv = np.stack([(s0 + L - pkt[:, 0]) / skala[0], (pkt[:, 1] + z0 - zb) / skala[1]], 1)
-            pl = Polygon([(L-s-o[0], z-z0-o[1]) for s, z in g.exterior.coords], [[(L-s-o[0], z-z0-o[1]) for s, z in r.coords] for r in g.interiors])
-            self.plat(u.gl(b, z0) + S*o[0] + T*o[1], S, T, pkt - o, tri, uv, mat, grupa, warstwa, poly=pl, **k)
+            pkt, tri = triangulacja(Polygon([(L-s, z) for s, z in g.exterior.coords], [[(L-s, z) for s, z in r.coords] for r in g.interiors])); o = pkt.min(0)
+            pl = Polygon([(L-s-o[0], z-o[1]) for s, z in g.exterior.coords], [[(L-s-o[0], z-o[1]) for s, z in r.coords] for r in g.interiors])
+            self.plat(u.gl(b, o[1]) + S*o[0], S, T, pkt - o, tri, np.stack(uvf(L - pkt[:, 0], pkt[:, 1]), 1), mat, grupa, warstwa, poly=pl, **k)
     def czworokat(self, p, mat, grupa, warstwa, skala=(1, 1), **k):
         """dowolny płaski czworokąt: p = 4 punkty glTF, przeciwnie do ruchu wskazówek patrząc z przodu"""
         p = np.asarray(p, float); S = p[1] - p[0]; Ls = np.linalg.norm(S)
@@ -147,6 +150,10 @@ class Zbior:
         st = np.stack([(p - p[0]) @ S, (p - p[0]) @ T], 1); o = st.min(0)
         pl = Polygon(st - o)
         return self.plat(p[0] + o[0]*S + o[1]*T, S, T, st - o, [(0, 1, 2), (0, 2, 3)], st / np.array(skala), mat, grupa, warstwa, poly=pl if pl.is_valid else None, **k)
+    def trojkat(self, u, p, mat, grupa, warstwa, zew, **k):
+        """trójkąt o punktach glTF w płaszczyźnie pionowej, zwrócony w stronę zew"""
+        p = [np.asarray(q, float) for q in p]; p = p if np.cross(p[1]-p[0], p[2]-p[0]) @ zew > 0 else p[::-1]; n = np.cross(p[1]-p[0], p[2]-p[0]); n /= np.linalg.norm(n); S = np.cross([0, 1., 0], n); S /= np.linalg.norm(S); T = np.array([0, 1., 0])
+        q = np.array([((a-p[0]) @ S, (a-p[0]) @ T) for a in p]); o = q.min(0); q = q-o; self.plat(p[0]+S*o[0]+T*o[1], S, T, q, np.array([(0, 1, 2)]), q.copy(), mat, grupa, warstwa, poly=Polygon(q), **k)
     def element(self, typ_, u, p, rz, obrot=0.0, warstwa="zdjecia", grupa=None, pok=None, skala=None, **par):
         """Wyposażenie: typ, punkt lokalny, rzędna spodu, obrót w stopniach (przeciwnie do wskazówek, 0 = przód na południe lokalne)."""
         e = dict(typ=typ_, poz=u.gl(np.array(p, float), rz), kat=math.radians(obrot + u.kat), warstwa=warstwa, grupa=grupa, pok=pok, par=par, **({'skala': tuple(skala)} if skala is not None else {}))

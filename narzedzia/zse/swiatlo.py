@@ -16,14 +16,14 @@ def gestosc(p): return 2. if p.grupa.startswith('otoczenie') or 'dach' in p.mat 
 # ---------------------------------------------------------------- lampy: strumień w tysiącach lumenów i barwa
 CIEPLA, NEUTRALNA, LED, ZIMNA = (1., .74, .46), (1., .88, .73), (1., .93, .84), (.95, .97, 1.)
 LAMPY = {'raster': (3.4, NEUTRALNA), 'raster_poprzeczne': (3.4, NEUTRALNA), 'led60': (3.8, LED), 'kaseton_raster': (3.2, NEUTRALNA), 'swietlowka': (3.2, NEUTRALNA), 'liniowe': (3.2, LED), 'kule': (2.8, CIEPLA), 'kule_biale': (3., CIEPLA), 'oczka': (.8, CIEPLA), 'plafon': (1.6, CIEPLA), 'arena': (26., ZIMNA), 'naswietlacz': (11., NEUTRALNA),
-         'lampa_hali': (17., ZIMNA), 'kinkiet': (.7, CIEPLA), 'oprawa_elewacyjna': (1.4, CIEPLA), 'latarnia': (5., CIEPLA), 'latarnia_stozek': (7., CIEPLA), 'latarnia_ulica': (17., CIEPLA), 'naswietlacz_para': (9., NEUTRALNA), 'daszek_wejscia': (4.8, CIEPLA)}
-KLUCZE = {'latarnia': ('#f3f1ea|0.35|0|0.35', '#e9e7df|0.4|0|0.3', '#eceadd|0.3|0|0.9'), 'naswietlacz_para': ('#c9ccc9|0.25',), 'kinkiet': ('#ffeeb0|0.5|0|0.9',)}
+         'lampa_hali': (17., ZIMNA), 'kinkiet': (.7, CIEPLA), 'kinkiet_muszla': (1.7, CIEPLA), 'oprawa_elewacyjna': (1.4, CIEPLA), 'latarnia': (5., CIEPLA), 'latarnia_stozek': (7., CIEPLA), 'latarnia_ulica': (17., CIEPLA), 'naswietlacz_para': (9., NEUTRALNA), 'daszek_wejscia': (4.8, CIEPLA)}
+KLUCZE = {'latarnia': ('#f3f1ea|0.35|0|0.35', '#e9e7df|0.4|0|0.3', '#eceadd|0.3|0|0.9'), 'naswietlacz_para': ('#c9ccc9|0.25',), 'kinkiet': ('#ffeeb0|0.5|0|0.9', '#f7f1e3|0.5|0|0.85')}
 BEZ_CIENIA = {'lampa', 'lampa_hali', 'kinkiet', 'oprawa_elewacyjna', 'latarnia', 'naswietlacz_para', 'ryba'}
 STALE = ('korytarz', 'hol', 'klatka', 'hala_kor', 'internat_hol', 'internat_kor', 'wiatrolap', 'izba')      # tu lampy palą się cały dzień, podobnie w salach bez okien
 
 def grupy_lamp(zb):
     """sale, w których lampy palą się przez cały dzień"""
-    okna = {o['k'].wl.id for cz in zb.czesci.values() for o in cz.okna if o.get('k') is not None and hasattr(o['k'].wl, 'id')}; return {r['id'] for r in zb.pomieszczenia if r['styl'].startswith(STALE) or r['id'] not in okna}
+    okna = {o['k'].wl.id for cz in zb.czesci.values() for o in cz.okna if o.get('k') is not None and hasattr(o['k'].wl, 'id')} | {c['r'].id for cz in zb.czesci.values() for o in cz.okna for c in o.get('czesci', [])}; return {r['id'] for r in zb.pomieszczenia if r['styl'].startswith(STALE) or r['id'] not in okna}
 
 # ---------------------------------------------------------------- punkty
 def atlas(zb):

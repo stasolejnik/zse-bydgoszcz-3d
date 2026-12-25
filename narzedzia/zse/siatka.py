@@ -86,6 +86,12 @@ class Siatka:
         pkt = [np.asarray(p, float) for p in pkt]
         for a, b in zip(pkt[:-1], pkt[1:]): self.walec(a, b, r, kol, n, denka=(True, True), mat=mat)
         return self
+    def tasma(self, pkt, h, g, kol, mat='paleta'):
+        """płaskownik ustawiony na sztorc wzdłuż łamanej: pkt = środek dolnej krawędzi, h wysokość, g grubość"""
+        P = np.asarray(pkt, float); d = np.diff(P[:, [0, 2]], axis=0); d /= np.linalg.norm(d, axis=1)[:, None]; k = np.vstack([d[:1], d[:-1]+d[1:], d[-1:]]); k /= np.linalg.norm(k, axis=1)[:, None]
+        c = np.concatenate([[1.], np.abs((k[1:]*d).sum(1))]).clip(.5); b = np.stack([-k[:, 1]/c, 0*c, k[:, 0]/c], 1)*g/2; u = np.array([0, h, 0]); A, B = P+b, P-b      # b wskazuje prawą stronę kierunku łamanej
+        for i in range(len(P)-1): j = i+1; [self.czworokat(q, kol, mat) for q in ([A[i], A[j], A[j]+u, A[i]+u], [B[j], B[i], B[i]+u, B[j]+u], [A[i]+u, A[j]+u, B[j]+u, B[i]+u], [B[i], B[j], A[j], A[i]])]
+        self.czworokat([B[0], A[0], A[0]+u, B[0]+u], kol, mat); self.czworokat([A[-1], B[-1], B[-1]+u, A[-1]+u], kol, mat); return self
     def kula(self, c, r, kol, n=10, m=6, sy=1.0, mat='paleta'):
         c = np.asarray(c, float); P = []; T = []
         for j in range(m+1):

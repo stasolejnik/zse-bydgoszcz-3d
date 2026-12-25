@@ -163,4 +163,17 @@ def tablica_kolka(typ='czujki', w=.95, h=1.75):
     return s
 
 @element('kinkiet')
-def kinkiet(r=.13): s = Siatka(); s.walec((0, 0, 0), (0, 0, .03), r*1.05, 'bialy', 16); s.kula((0, 0, .05), r, '#ffeeb0|0.5|0|0.9', 14, 8, .95); return s
+def kinkiet(r=.13, typ='kula', w=.3, h=.29, d=.12):
+    s = Siatka()
+    if typ == 'plafon':                                               # płaska okrągła oprawa ścienna
+        m = 24; K = [(math.cos(2*math.pi*i/m), math.sin(2*math.pi*i/m)) for i in range(m)]; F = [(1.0, 0), (1.0, .02), (.93, .03), (.93, .045), (.78, .068), (.45, .082), (0, .086)]
+        for j, ((a, za), (b, zb_)) in enumerate(zip(F, F[1:])):
+            for (c, q), (c1, q1) in zip(K, K[1:]+K[:1]): s.czworokat([(r*a*c, r*a*q, za), (r*a*c1, r*a*q1, za), (r*b*c1, r*b*q1, zb_), (r*b*c+1e-6, r*b*q, zb_)], '#e8e4d8|0.5' if j < 2 else '#ffeeb0|0.5|0|0.9')
+        return s
+    if typ == 'kula': s.walec((0, 0, 0), (0, 0, .03), r*1.05, 'bialy', 16); s.kula((0, 0, .05), r, '#ffeeb0|0.5|0|0.9', 14, 8, .95); return s
+    n = 12; T = [(math.cos(math.pi*i/n), math.sin(math.pi*i/n)) for i in range(n+1)]; F = [(0, .34), (.05, .56), (.16, .78), (.32, .92), (.55, 1), (1, 1)]      # muszla: prosta góra, zaokrąglony dół
+    for (t0, f0), (t1, f1) in zip(F, F[1:]):
+        for (a, b), (c, e) in zip(T, T[1:]): s.czworokat([(-a*w/2*f0, h*t0, .008+b*d*f0), (-c*w/2*f0, h*t0, .008+e*d*f0), (-c*w/2*f1, h*t1, .008+e*d*f1), (-a*w/2*f1, h*t1, .008+b*d*f1)], '#f7f1e3|0.5|0|0.85')
+    for t, f in ((0, F[0][1]), (1, 1)):                                # denka
+        for i in range(0, n, 2): q = [(0, h*t, .008)] + [(-a*w/2*f, h*t, .008+b*d*f) for a, b in T[i:i+3]]; s.czworokat(q[::-1] if t else q, '#f7f1e3|0.5|0|0.85')
+    s.pudelko(-w*.42, w*.42, h*.1, h*.97, 0, .008, 'bialy', 't'); return s

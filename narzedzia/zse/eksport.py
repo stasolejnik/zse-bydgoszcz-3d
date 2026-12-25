@@ -9,6 +9,7 @@ from .model import zbuduj
 from .otoczenie import otoczenie
 from .scena import siatka_elementu, obrot, LISCIE
 from .siatka import PALETA
+from .elementy import OKNA
 from .szyldy import SZYLDY
 from .glb import GLB
 from . import tekstury, swiatlo
@@ -18,7 +19,13 @@ def jpg_szary(im, q=88): b = io.BytesIO(); im.convert('L').save(b, 'JPEG', quali
 def png(im): b = io.BytesIO(); im.save(b, 'PNG', optimize=True); return b.getvalue()
 
 # ---------------------------------------------------------------- zapis
-BEZ_KOLIZJI = {'skrzydlo', 'oscieznica', 'lampa', 'parapet', 'krzeslo', 'kosz', 'portal', 'zaslona', 'ryba', 'grzejnik', 'mata', 'wycieraczka', 'szyld', 'okablowanie', 'tiul', 'porecz_scienna', 'skrzydlo_przesuwne', 'kinkiet', 'daszek_wejscia', 'maszty', 'krzak', 'okno_sasiad', 'kanal_dach', 'wiazar', 'stezenie', 'zebra_stropu', 'nagrzewnica', 'tablica_kosz', 'kolka_gim', 'tasma_ostrzegawcza', 'siatka_okienna', 'naswietlacz_para', 'schodki', 'litery', 'krata_okienna', 'rura_spustowa', 'maszt_antenowy', 'zegar_led', 'zegar_brazowy', 'boazeria', 'ekran_zwiniety', 'plansza_nauka', 'doniczka', 'szklo_lab', 'komputer_blat', 'choragiewka', 'wiertarka_stolowa', 'imadlo', 'kuweta', 'kaseta_przycisk', 'gablota_wiszaca'}
+BEZ_KOLIZJI = {'skrzydlo', 'oscieznica', 'lampa', 'parapet', 'krzeslo', 'kosz', 'portal', 'zaslona', 'ryba', 'grzejnik', 'mata', 'wycieraczka', 'szyld', 'okablowanie', 'tiul', 'porecz_scienna', 'skrzydlo_przesuwne', 'kinkiet', 'daszek_wejscia', 'maszty', 'krzak', 'okno_sasiad', 'kanal_dach', 'wiazar', 'stezenie', 'zebra_stropu', 'nagrzewnica', 'tablica_kosz', 'kolka_gim', 'tasma_ostrzegawcza', 'siatka_okienna', 'naswietlacz_para', 'schodki', 'litery', 'krata_okienna', 'rura_spustowa', 'maszt_antenowy', 'zegar_led', 'zegar_brazowy', 'boazeria', 'ekran_zwiniety', 'plansza_nauka', 'doniczka', 'szklo_lab', 'komputer_blat', 'choragiewka', 'wiertarka_stolowa', 'imadlo', 'kuweta', 'kaseta_przycisk', 'gablota_wiszaca', 'lacznik_poreczy'}
+def pola_okna(e):
+    """przeszklenie z drzwiami: kolizje tylko tam, gdzie nie ma skrzydeł"""
+    o = OKNA.get(e['par'].get('uklad'), {}) if e['typ'] == 'okno' else {}
+    if 'puste' not in o: return None
+    w, h = e['par']['w'], e['par']['h']; g = o['g']; k = np.cumsum([0]+o['k'])/sum(o['k'])*(w-g)+g/2-w/2; r = [0]+[z-e['par']['z0'] for z in o['zh']]+[h]
+    return [((k[i], r[j], -.07), (k[i+1], r[j+1], 0)) for i in range(len(k)-1) for j in range(len(r)-1) if (i, j) not in o['puste']]
 def pudla(zb):
     """uproszczone kolizje mebli: obrócone prostopadłościany"""
     V = []; T = []; rzut = []; F = np.array([(0, 1, 3), (0, 3, 2), (4, 6, 7), (4, 7, 5), (0, 4, 5), (0, 5, 1), (2, 3, 7), (2, 7, 6), (0, 2, 6), (0, 6, 4), (1, 5, 7), (1, 7, 3)])
@@ -26,13 +33,14 @@ def pudla(zb):
         if e['typ'] in BEZ_KOLIZJI: continue
         s = siatka_elementu(e)[1]; P = np.vstack([s.tablice(m)[0] for m in s.cz]); a, b = P.min(0), P.max(0); R = obrot(e['kat'])
         if e.get('skala'): a, b = a*e['skala'], b*e['skala']
-        if e['typ'] == 'oczko_wodne': a[1], b[1] = 0, 1.1
+        if e['typ'] == 'oczko_wodne': a[:], b[:] = (.10, 0, -2.17), (1.56, 1.1, 2.17)      # bez pasa pod biegiem schodów
+        if e['typ'] == 'slup_okragly': r = e['par'].get('r', .2); a[0], a[2], b[0], b[2] = -r, -r, r, r
         if e['typ'] == 'drzewo': a[0], a[2], b[0], b[2] = -.2, -.2, .2, .2
         if e['typ'] == 'balustrada' and e['par'].get('dh'):
-            p, _, _, t = s.tablice('paleta'); V.append(p @ R.T+e['poz']); T.append(t+sum(len(v) for v in V[:-1])); continue
+            L, dh = e['par']['L'], e['par']['dh']; V.append(np.array([(x, dh*x/L+y, z) for x in (0, L) for y in (0, 1.05) for z in (-.04, .04)]) @ R.T+e['poz']); T.append(F+sum(len(v) for v in V[:-1])); continue
         dno = e['poz'][1]+a[1]; pod = max([q['z0']-H0 for q in zb.pomieszczenia if q['id'] == e['pok']] or [dno]) if e['typ'] != 'okno' else dno
         if e['typ'] != 'okno' and (dno-pod > 1.3 or e['poz'][1]+b[1]-pod < .35): continue
-        q = np.array([(x, y, z) for x in (a[0], b[0]) for y in (a[1], b[1]) for z in (a[2], b[2])]) @ R.T+e['poz']; T.append(F+sum(len(v) for v in V)); V.append(q); rzut.append((q[:, 1].min(), q[:, 1].max(), Polygon(q[[0, 1, 5, 4]][:, [0, 2]]).buffer(0)))
+        for a, b in pola_okna(e) or [(a, b)]: q = np.array([(x, y, z) for x in (a[0], b[0]) for y in (a[1], b[1]) for z in (a[2], b[2])]) @ R.T+e['poz']; T.append(F+sum(len(v) for v in V)); V.append(q); rzut.append((q[:, 1].min(), q[:, 1].max(), Polygon(q[[0, 1, 5, 4]][:, [0, 2]]).buffer(0)))
     return np.vstack(V), np.vstack(T), rzut
 
 def wersja(kat, pliki):

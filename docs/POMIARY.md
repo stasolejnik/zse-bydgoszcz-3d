@@ -44,6 +44,29 @@ wymiary tego, co stoi przed ścianą. Panorama sprzed wejścia daje te same wart
 * Balustrada z siatki przy samej krawędzi daszku: 4,6 × 0,9 m.
 * Maszty: `x = 22,3`, pierwsze na `y = 57,2` i `y = 64,0`, wysokość ok. 4 m, poprzeczka 2,65 m nad ziemią.
 
+## Klatka zachodnia budynku B
+
+Wymiary policzono z czterech klatek filmu (37,3–37,9 s): kamery dopasowano do okien, drzwi i sufitu holu. Dotyczą III piętra,
+wysokości podano od podłogi holu (46,55). Niższe kondygnacje powtarzają ten układ i są umowne.
+
+* Narożnik holu `x = 6,10`, ściana północna klatki `y = 2,77`, spocznik 1,63 m niżej, górny koniec biegu `x ≈ 4,3`.
+* Przeszklenie od `x = 0,70` do `6,08`, góra na 2,65 m; w narożniku filar 0,25 × 0,49 m; dwie deski przed szybą na 0,54 i 0,89 m.
+* Balustrada: poręcz na 1,06 m, druga na 1,25 m, pręty co ok. 0,17 m, dolna szyna na 0,13 m.
+* Ściany malowane do 2,25 m nad podłogą, biegiem i spocznikiem; deska ochronna od 0,99 do 1,27 m.
+* Żółte drzwi: brązowy pas przy klamce 8 cm u góry i 17 cm przy dolnym rogu, u dołu od 13 do 25 cm.
+
+## Główna klatka budynku B i hole przy niej
+
+Wymiary policzono z klatek filmu (12,2, 13,7, 30,0 i 31,2 s) oraz panoramy 22. Pozycję aparatu w tej panoramie dopasowano do 22 punktów
+posadzki, z błędem 1–5 cm. Ogniskowa w filmie nie jest stała, więc liczono ją osobno dla każdego ujęcia.
+
+* Biegi północne od `y = 3,30` do `5,65`, południowe od `0,67` do `3,05`, stopnie między `x = 34,97` a `38,53`, po 11 podstopni (najniższy bieg południowy: 10).
+* Nadproże między budynkami: 2,65 m na parterze, ok. 2,66 m na I i II piętrze, 2,55 m na III piętrze (rozrzut odczytów na I i II piętrze: 2,57–2,82 m).
+* Hol II piętra: sufit na ok. 3,06 m. Są tam dwie oprawy, każda ok. 1,2 × 0,3 m; w korytarzu wiszą w poprzek co ok. 6,1 m.
+* Górne okna w ścianie północnej tego holu: `x = 0,97–3,62`, od 2,09 do 2,92 m nad podłogą.
+* Tablica na ścianie południowej: dwa pola od `x = 4,1` do `0,5`, wysokość ok. 0,95 m. Rozmieszczenie kartek jest ze zdjęć, ich treść umowna.
+* Pas okien nad zachodnią ścianą korytarza II piętra: spód na ok. 2,2 m. W filmie widać go w północnej części, dalej na południe jest umowny.
+
 ## Skąd wiadomo, gdzie leżą sale
 
 | sala | położenie | na czym oparte |

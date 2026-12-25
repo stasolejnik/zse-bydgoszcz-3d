@@ -22,6 +22,9 @@ Każda sala ma swoją podstawę i źródła w [wykazie sal](SALE.md), a linki do
 * Dawna sala gimnastyczna: wymiary z EGiB i LiDAR, kratownice, galeria i drabinki ze zdjęć (błąd do ok. 0,2 m).
 * Napis i okna na szczycie budynku A oraz okna internatu od strony boiska: położenie obliczone ze zdjęć (błąd do ok. 0,2 m).
 * Wejście główne: podest, daszek, słupki i balustrada obliczone z trzech klatek filmu (błąd do ok. 0,3 m). Krzewy obok: miejsce z ortofotomapy i LiDAR, wygląd z filmu.
+* Klatka zachodnia budynku B: III piętro i hol przed nią obliczone z czterech klatek filmu (błąd ok. 0,1 m). Niżej powtórzono ten sam układ jako umowny.
+* Główna klatka budynku B i hol II piętra: biegi, balustrady, nadproża, okna i lampy obliczone z filmu i panoramy 22 (błąd ok. 0,1 m, przy lampach do ok. 0,3 m). Położenie kratki wentylacyjnej nad biegiem jest umowne.
+* Klatka przy oczku w budynku A: układ z filmu, panoramy 07 i LiDAR; liczba stopni w wyższych biegach umowna.
 * Maszty przy wejściu: miejsce i wysokość z filmu, liczba i rozstaw z panoramy.
 * Drewniany płot od wschodu: przebieg z ortofotomapy, wygląd z panoramy.
 * Piłkochwyty, murek i schodki w ogródku: położenie i wysokość z LiDAR, wygląd ze zdjęć.
