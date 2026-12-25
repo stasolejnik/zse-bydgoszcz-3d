@@ -79,5 +79,7 @@ posadzki, z błędem 1–5 cm. Ogniskowa w filmie nie jest stała, więc liczono
 | 316, TELE 1 (318), CIM | B, III półpiętro | widok z okna 316 na szczyt A; para drzwi CIM–TELE 1 |
 | 312, 313, studio | A, III piętro | drzwi w holu z panoramy 25; za oknem studia bloki po wschodniej stronie |
 
+**Znane błędy:** duża część z sześciu sal – świetlica (5), 110, 213, 306, 309 i 311 – leży w modelu w złym miejscu. Stwierdziła to osoba znająca szkołę; położenia nie poprawiono.
+
 **Uwaga o spacerze ZSE:** panoramy 25 i 30 mają zamienione podpisy. Na zdjęciu 30 schody są po wschodniej
 stronie holu, a szkło po południowej – tak wygląda skrzydło B (III półpiętro). Zdjęcie 25 pokazuje hol A (III piętro).

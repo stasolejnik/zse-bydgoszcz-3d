@@ -1,6 +1,6 @@
 # Wykaz sal
 
-Plik tworzy `python -m zse.dokumentacja`. „Ze zdjęć” znaczy: wygląd odtworzony ze wskazanych źródeł. „Umowne” znaczy: położenie ścian, drzwi i mebli jest założeniem, bo tego miejsca nie widać na żadnym zdjęciu.
+Plik tworzy `python -m zse.dokumentacja`. „Ze zdjęć” znaczy: wygląd odtworzony ze wskazanych źródeł. „Umowne” znaczy: położenie ścian, drzwi i mebli jest założeniem, bo tego miejsca nie widać na żadnym zdjęciu. Uwaga: duża część z sześciu sal – świetlica (5), 110, 213, 306, 309 i 311 – jest w modelu w złym miejscu (patrz [przybliżenia](PRZYBLIZENIA.md)).
 
 ## Budynek A (główny)
 

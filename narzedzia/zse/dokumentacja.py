@@ -20,7 +20,7 @@ def zrodlo(z, pano, ogl={}):
 
 def dokumentacja(pakiet):
     sale = json.load(open(sciezka('model', 'sale.json'), encoding='utf-8')); idx = json.load(open(pakiet+'/03_panoramy/indeks.json', encoding='utf-8')); pano = {q['nr']: q for q in idx['sceny']}; ogl = ogloszenia()
-    o = ['# Wykaz sal', '', 'Plik tworzy `python -m zse.dokumentacja`. „Ze zdjęć” znaczy: wygląd odtworzony ze wskazanych źródeł. „Umowne” znaczy: położenie ścian, drzwi i mebli jest założeniem, bo tego miejsca nie widać na żadnym zdjęciu.', '']
+    o = ['# Wykaz sal', '', 'Plik tworzy `python -m zse.dokumentacja`. „Ze zdjęć” znaczy: wygląd odtworzony ze wskazanych źródeł. „Umowne” znaczy: położenie ścian, drzwi i mebli jest założeniem, bo tego miejsca nie widać na żadnym zdjęciu. Uwaga: duża część z sześciu sal – świetlica (5), 110, 213, 306, 309 i 311 – jest w modelu w złym miejscu (patrz [przybliżenia](PRZYBLIZENIA.md)).', '']
     for c, n in CZESCI.items():
         s = [q for q in sale if q['grupa'][0] == c]
         if not s: continue

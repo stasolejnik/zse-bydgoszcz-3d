@@ -39,7 +39,8 @@ Każda sala ma swoją podstawę i źródła w [wykazie sal](SALE.md), a linki do
 Tego nie widać na zdjęciach albo nie wiadomo dokładnie, gdzie się znajduje. W przeglądarce te miejsca mają gwiazdkę i można je ukryć.
 
 * 102 ze 167 pomieszczeń: podział na sale wynika z rozstawu okien i drzwi, a meble są typowe dla takich sal.
-* Sześć z nich wygląda jak na zdjęciach z ogłoszeń, ale ich miejsce i wymiary są założeniem: świetlica oraz sale 110, 213, 306, 309 i 311. Numery sal dobrano według przedmiotów z planu lekcji.
+* Sześć z nich wygląda jak na zdjęciach z ogłoszeń, ale ich miejsce i wymiary są założeniem: świetlica (sala 5) oraz sale 110, 213, 306, 309 i 311. Numery sal dobrano według przedmiotów z planu lekcji.
+  **Według osoby znającej szkołę duża część z tych sześciu sal jest w złym miejscu.** Nie wiadomo, które dokładnie, i nie są poprawiane, więc nie należy szukać według modelu drogi do żadnej z nich.
 * Piętra internatu: tylko elewacje, za oknami nie ma wnętrz.
 * Piwnica budynku B poza warsztatem i przedsionkiem: nie ma jej w modelu.
 * Okna sąsiednich budynków.

@@ -51,6 +51,8 @@ Przeglądarkę buduje `npm install && npm run build` w katalogu `web`.
 | `zdjecia` | odtworzone z panoram i filmu; ściany zwykle z błędem 0,1–0,2 m, w długich korytarzach do 0,5 m |
 | `umowne` | układ założony, zwykle bez zdjęć. W przeglądarce oznaczony gwiazdką, można go ukryć |
 
+**Znany błąd:** duża część z sześciu sal – świetlica (5), 110, 213, 306, 309 i 311 – jest w modelu w złym miejscu i tak zostaje.
+
 Przybliżone są też kolory, wzory na tablicach, sprzęt na biurkach, gatunki drzew oraz kolory ryb w oczku.
 Samochody stoją tam, gdzie na ortofotomapie, ale nie mają marek ani numerów. Sąsiednie budynki to proste bryły z umownymi oknami, a teren dalej niż 120 × 60 m od środka działki jest tylko tłem.
 Szczegóły: [przybliżenia](docs/PRZYBLIZENIA.md), [wykaz sal ze źródłami](docs/SALE.md), [źródła](docs/ZRODLA.md), [notatki pomiarowe](docs/POMIARY.md). Model nie jest dokumentacją budowlaną ani planem ewakuacji.
